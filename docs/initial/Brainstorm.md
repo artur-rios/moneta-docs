@@ -173,22 +173,7 @@ Stripe: a package and its settings.
 
 ## Open questions
 
-1. **Who sells through Moneta?** Only my apps, each as one seller in a shared Moneta, or other
-   sellers too, as a product?
-2. **How do my apps connect?** Through `ArturRios.Billing.Moneta` and the shared `IBillingProvider`
-   contract, through Moneta's own API directly, or both?
-3. **Which payment companies?** One for card and Pix, or my bank for Pix and a company for cards;
-   and which, after the comparison above.
-4. **Recurring Pix:** Pix Automático from the first version, or a Pix charge each period that the
-   customer pays from a reminder?
-5. **Invoices:** does Moneta issue the NFS-e, and through what?
-6. **Currencies:** BRL only, or other currencies by card?
-7. **What the first version holds:** checkout, renewals and the customer area surely; the seller
-   area, coupons, trials, seats, one-off products and refunds?
-8. **Hosting:** run by me on yggdrasil only, or self-hostable by others?
-9. **Retry and grace policy:** how many retries, how far apart, and how long before a subscription
-   is suspended and then ended?
-10. **The website:** what the home page of `moneta-docs` says, and to whom.
+All answered on 2026-12-10; the answers are in [Decisions](#decisions).
 
 ## Decisions
 
@@ -202,3 +187,46 @@ Stripe: a package and its settings.
 - **The first version runs in the browser**; an Android app comes later from the same repository.
 - **Three repositories**: `moneta-api`, `moneta-ui`, and `moneta-docs`, which holds the home
   website, the documentation, and the issues and milestones.
+
+Settled on 2026-12-10, while specifying:
+
+- **Moneta is a SaaS.** For now only I sell through it, but every seller is a separate tenant, with its own
+  team, catalogue, customers, payment accounts and apps. Sellers join by my invitation only, and Moneta
+  charges them nothing yet.
+- **A seller has a team**: members with their own Heimdall accounts and a role, Owner, Admin or Viewer.
+- **Apps connect both ways**: Moneta's API with a key per app, and an `ArturRios.Billing.Moneta` package
+  implementing `IBillingProvider` over it.
+- **Everything in the brainstorm is in the first version**: checkout, renewals, retries, the customer
+  area, the seller area, coupons, trials, seats, one-off products and refunds.
+- **Payment companies**, each seller connecting its own accounts:
+  - cards: Stripe and PayPal as the international options, Pagar.me and PagBank as the Brazilian ones;
+  - Pix through Stripe, Pagar.me and PagBank, and Pix Automático through Stripe;
+  - PayPal only as paying with a PayPal account: its card processing and card saving do not list
+    Brazil among their countries;
+  - no direct connection to a bank's Pix API (Banco Central's standard): the banks I looked at document
+    none I could use;
+  - a manual Pix fallback, the seller's Pix key on the checkout confirmed by hand, off unless the seller
+    turns it on.
+- **Fallback** is for new checkouts: when a company fails, the next one takes the payment. A saved card
+  is charged only at the company that saved it, and a customer may save a second method, at another
+  company, as a backup.
+- **Pix Automático from the first version**, with a Pix charge emailed each period for customers who do
+  not authorize it.
+- **Currencies: BRL and USD.** Customers in Brazil pay in BRL, everyone else in USD; Pix is BRL only.
+- **Retries**: a failed card again 1, 3 and 7 days later; Pix Automático follows its own retries. After
+  14 days unpaid the subscription is suspended; after 30 days suspended, adjustable per seller, it ends,
+  and the seller may end it sooner.
+- **Refunds**: one asked for within 7 days of a payment is automatic; later ones are the seller's
+  decision.
+- **Invoices (NFS-e)** are a project of their own, **Tabularius**, built alongside Moneta. Mogi das
+  Cruzes, my municipality, is on the national NFS-e system, so Tabularius can issue through the national
+  API.
+- **Data** follows LGPD, GDPR and the legal retention of fiscal records.
+- **Customers have no Heimdall account.** They reach the customer area through a session link from the
+  seller's app, or a one-time link sent by email. All sign-in of the platform and of seller members is
+  Heimdall's.
+- **Emails go through Hermes.**
+- **Hosting**: only I run Moneta, on yggdrasil; it is not self-hostable.
+- **The website** serves customers, sellers and developers: a home page and documentation for each.
+- **Workflow** follows Mosaic's: one use case is one issue in `moneta-docs`, with one branch per
+  repository it touches, and a pause for my approval at every stage.
