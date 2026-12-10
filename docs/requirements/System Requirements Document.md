@@ -1,0 +1,1272 @@
+# System Requirements Document — Moneta
+
+## 1. Introduction
+
+### 1.1 Purpose
+
+This document specifies the functional and non-functional requirements for **Moneta**: the back end
+(`moneta-api`) and the front end (`moneta-ui`).
+
+The concrete technology stack (platform and language versions, libraries, database and tooling) is defined
+in the [Technology Stack Document](Technology%20Stack%20Document.md). This document states requirements
+and refers to that one for specific technologies and versions rather than restating them.
+
+"The system" means `moneta-api` and `moneta-ui` together. Where a requirement belongs to one of them, it
+says "the API" (`moneta-api`, both its App API and the API behind Moneta's pages), "the App API" (the part
+apps call), "the scheduler" (the background service in `moneta-api`), or "the UI" (`moneta-ui`). The
+checkout, the customer area and the seller area are pages of the UI served by the API behind them.
+
+Every requirement carries the use cases of the
+[Use Case Specification Document](Use%20Case%20Specification%20Document.md) that exercise it.
+
+### 1.2 Scope
+
+The requirements cover sign-in and access, sellers and their invitations, members, seller settings,
+payment accounts and their order, the payment-gateway adapters and the companies' notifications,
+integrations and API keys, events and webhooks to apps, the catalogue, coupons, the checkout,
+subscriptions and renewals, payment methods, refunds and disputes, receipts and invoices, the customer
+area, customers and their privacy, reports and change history, and emails. Platform concerns (repository
+layout, configuration, health, CI, deployment and the website) are in the [Operations & Infrastructure
+Document](Operations%20%26%20Infrastructure%20Document.md).
+
+### 1.3 Definitions
+
+The domain terms are defined in the [Vision Document](Vision%20Document.md#13-definitions-and-acronyms).
+The terms below are specific to this document.
+
+| Term | Definition |
+| --- | --- |
+| **Public identifier** | The UUID by which a record is known outside the database: in addresses, the App API, events and the companies' metadata |
+| **Access token** | Heimdall's token for a signed-in platform admin or member, sent on every request of the seller area and the platform pages |
+| **Acting seller** | The seller a member chose to act in; every seller-area request names it |
+| **Session link** | A single-use address that opens a customer session |
+| **Notification** | A message a payment company or Tabularius sends to the API about something that happened on its side |
+| **Notification address** | The API's address that receives one payment account's notifications |
+| **Payment-gateway interface** | Moneta's own interface over the payment companies: save a method, charge it, create a Pix charge, set up Pix Automático, capture a PayPal payment, refund, read and verify a notification |
+| **Adapter** | One payment company's implementation of the payment-gateway interface |
+| **Company failure** | A payment company that cannot be reached, does not answer in time, or answers with an error of its own; not a decline |
+| **Decline** | A card issuer's, PayPal's or the payer's bank's refusal of a payment |
+| **Invoice interface** | Moneta's own interface over the NFS-e service: request an invoice for a paid bill, request its cancellation, read and verify a result |
+| **Idempotency key** | A caller's key that makes a repeated request return the first result and do nothing else |
+| **Delivery** | One attempt to send an event to an integration's endpoint |
+| **Change history** | The record of every change members make, with who, when and what |
+| **Master key** | The key, held in the deployment's secrets and never in the database, that encrypts the sellers' payment credentials and webhook secrets |
+
+---
+
+## 2. System Overview
+
+```mermaid
+graph LR
+    subgraph Clients
+        UI[moneta-ui<br/>checkout, customer area,<br/>seller area, platform pages]
+        APP[Seller's apps]
+    end
+
+    subgraph moneta-api
+        PAGES[API behind the pages]
+        APPAPI[App API]
+        INBOUND[Notification endpoints]
+        CORE[Application and domain<br/>commands and queries]
+        GW[Payment-gateway adapters<br/>Stripe, Pagar.me, PagBank, PayPal]
+        INV[Invoice interface]
+        SCHED[Scheduler<br/>renewals, retries, reminders,<br/>expiries, deliveries, deletions]
+        OUT[Webhook sender]
+    end
+
+    subgraph Infrastructure
+        DB[(PostgreSQL)]
+        HEIMDALL[Heimdall]
+        HERMES[Hermes]
+        TAB[Tabularius]
+        COMP[Payment companies]
+    end
+
+    UI --> PAGES
+    APP --> APPAPI
+    COMP --> INBOUND
+    TAB --> INBOUND
+    PAGES --> CORE
+    APPAPI --> CORE
+    INBOUND --> CORE
+    SCHED --> CORE
+    CORE --> DB
+    CORE --> GW
+    CORE --> INV
+    CORE --> OUT
+    GW --> COMP
+    INV --> TAB
+    OUT --> APP
+    PAGES --> HEIMDALL
+    CORE --> HEIMDALL
+    CORE --> HERMES
+    UI -. card and PayPal fields .-> COMP
+```
+
+The UI loads each payment company's card or PayPal fields from the company itself; the card goes from the
+customer's browser to the company, and only the company's token reaches the API.
+
+---
+
+## 3. Functional Requirements
+
+### 3.1 Authentication and Authorization (AU)
+
+| ID | Requirement | Use cases |
+| --- | --- | --- |
+| FR-AU-01 | The system shall sign the platform admin and members in through Heimdall, relaying their sign-in to Heimdall for Moneta's scope as Heimdall's client systems do, and shall store no password. | UC-01, UC-02, UC-05 |
+| FR-AU-02 | The API shall accept, on the seller area and the platform pages, only access tokens Heimdall issued for Moneta's scope, refusing a missing, expired or foreign token. | UC-01, UC-03, UC-04, UC-07 |
+| FR-AU-03 | The system shall treat the Scope Admins of Moneta's scope in Heimdall as the platform admin, and no one else. | UC-01, UC-03 |
+| FR-AU-04 | The system shall list to a signed-in person only the sellers they are a member of, and let them choose the seller they act in. | UC-02, UC-05, UC-06 |
+| FR-AU-05 | The API shall allow a member's request only when the member's role in the acting seller permits it, as §7 sets out. | UC-04, UC-06, UC-07, UC-08, UC-09, UC-10, UC-11, UC-12, UC-13, UC-14, UC-15, UC-16, UC-17, UC-18, UC-24, UC-28, UC-29, UC-34, UC-40, UC-41, UC-43, UC-44 |
+| FR-AU-06 | The API shall read and change only records of the caller's seller: the acting seller of a member, the seller of an API key, the seller of a customer session or a checkout, or the seller of the payment account a notification arrives for. | UC-13, UC-19, UC-35, UC-37, UC-40 |
+| FR-AU-07 | The API shall answer a request for a record of another seller as if the record did not exist. | UC-19, UC-40 |
+| FR-AU-08 | The App API shall authenticate every request by an API key sent in a request header, which identifies its integration and its seller. | UC-19, UC-25, UC-28, UC-29, UC-37, UC-40 |
+| FR-AU-09 | The App API shall refuse a request whose API key is missing, unknown or revoked. | UC-13, UC-19 |
+| FR-AU-10 | The API shall open a customer session only through a session link, which works once and for 15 minutes. | UC-37, UC-38 |
+| FR-AU-11 | The API shall end a customer session after 30 minutes without a request, or when the customer signs out. | UC-39 |
+| FR-AU-12 | The API shall let a customer session reach only its own customer's records. | UC-28, UC-29, UC-30, UC-31, UC-32, UC-33, UC-39 |
+| FR-AU-13 | The API shall serve a checkout to anyone holding its public identifier, and that checkout only. | UC-20, UC-21, UC-22, UC-23, UC-24 |
+
+### 3.2 Platform and Sellers (PL)
+
+| ID | Requirement | Use cases |
+| --- | --- | --- |
+| FR-PL-01 | The system shall let the platform admin invite a person, by email, to create a seller. | UC-01 |
+| FR-PL-02 | The API shall, for every seller and member invitation, ask Heimdall, as Moneta's application in its scope, to send the address a registration invitation to Moneta's scope, and shall carry on when Heimdall answers that the address is already registered. | UC-01, UC-04 |
+| FR-PL-03 | The API shall email every seller and member invitation through Hermes, with a single-use link valid for 7 days. | UC-01, UC-04 |
+| FR-PL-04 | The API shall refuse a seller invitation to an address that already has an open seller invitation. | UC-01 |
+| FR-PL-05 | The system shall let the platform admin list the seller invitations with their state, and revoke an open one. | UC-01 |
+| FR-PL-06 | The API shall create a seller, with the name and country the invitee gives, only when a signed-in person accepts an open seller invitation sent to their Heimdall email. | UC-02 |
+| FR-PL-07 | The API shall make the person who accepts a seller invitation the new seller's first Owner. | UC-02 |
+| FR-PL-08 | The API shall refuse an invitation that has expired, was used or revoked, or was sent to another email than the signed-in person's. | UC-02, UC-05 |
+| FR-PL-09 | The API shall create a seller with no plan, fee or charge of its own. | UC-02 |
+| FR-PL-10 | The system shall let the platform admin list the sellers with their state, creation date and number of members, and show nothing inside them. | UC-03 |
+| FR-PL-11 | The system shall let the platform admin suspend an active seller and reactivate a suspended one. | UC-03 |
+| FR-PL-12 | The API shall refuse every App API request, and every payment on a checkout, of a suspended seller. | UC-03, UC-19, UC-20, UC-21, UC-22, UC-23, UC-24 |
+| FR-PL-13 | The scheduler shall not renew, retry or remind any subscription of a suspended seller, and shall run the renewals that came due meanwhile when the seller is reactivated. | UC-03, UC-26 |
+| FR-PL-14 | The system shall let a suspended seller's members sign in and read their seller, and change nothing. | UC-03 |
+
+### 3.3 Members (MB)
+
+| ID | Requirement | Use cases |
+| --- | --- | --- |
+| FR-MB-01 | The system shall let an Owner invite a person, by email, to join the seller as an Owner, Admin or Viewer. | UC-04 |
+| FR-MB-02 | The API shall refuse a member invitation to an address that is already a member of the seller or has an open invitation to it. | UC-04 |
+| FR-MB-03 | The system shall list the seller's members, with their names, emails and roles, and its open member invitations. | UC-04, UC-06 |
+| FR-MB-04 | The system shall let an Owner revoke an open member invitation. | UC-04 |
+| FR-MB-05 | The API shall make a signed-in person who accepts an open member invitation sent to their Heimdall email a member of the seller, in the invitation's role. | UC-05 |
+| FR-MB-06 | The system shall let an Owner change a member's role. | UC-06 |
+| FR-MB-07 | The system shall let an Owner remove a member. | UC-06 |
+| FR-MB-08 | The system shall let a member leave a seller. | UC-06 |
+| FR-MB-09 | The API shall refuse a removal, a role change or a departure that would leave the seller without an Owner. | UC-06 |
+| FR-MB-10 | The API shall refuse every request a removed member makes on the seller from then on. | UC-06 |
+
+### 3.4 Seller Settings (ST)
+
+| ID | Requirement | Use cases |
+| --- | --- | --- |
+| FR-ST-01 | The system shall let an Owner or Admin change the seller's name and country. | UC-07 |
+| FR-ST-02 | The system shall let an Owner or Admin set the seller's tax number, refusing one that is not a valid CNPJ or CPF when the seller's country is Brazil. | UC-07 |
+| FR-ST-03 | The API shall refuse clearing the seller's tax number while invoices are on. | UC-07 |
+| FR-ST-04 | The system shall let an Owner or Admin set the suspension period between 1 and 90 days, 30 by default. | UC-07 |
+| FR-ST-05 | The API shall apply a new suspension period to the subscriptions suspended after the change, leaving those already suspended with the end they had. | UC-07 |
+| FR-ST-06 | The system shall let an Owner or Admin set the retention period to 5 years or more, 5 by default. | UC-07 |
+| FR-ST-07 | The system shall let an Owner or Admin allow or forbid customers to type coupon codes on the checkout, forbidden by default. | UC-07 |
+
+### 3.5 Payment Accounts (PA)
+
+| ID | Requirement | Use cases |
+| --- | --- | --- |
+| FR-PA-01 | The system shall let an Owner connect a payment account for Stripe, Pagar.me, PagBank or PayPal, with its credentials and, where the company signs its notifications, its webhook secret. | UC-08 |
+| FR-PA-02 | The API shall refuse a second payment account for a company the seller already connected. | UC-08 |
+| FR-PA-03 | The API shall check new credentials with the company before saving them, and refuse those the company rejects. | UC-08, UC-10 |
+| FR-PA-04 | The API shall store payment credentials and webhook secrets encrypted under the master key. | UC-08, UC-10 |
+| FR-PA-05 | The API shall never return more of a payment credential or webhook secret than its last four characters, to any caller. | UC-08, UC-10 |
+| FR-PA-06 | The system shall show the Owner the account's notification address, to register at the company. | UC-08 |
+| FR-PA-07 | The API shall record, for each payment account, the methods and currencies its company serves, as §5.10 sets out. | UC-08 |
+| FR-PA-08 | The API shall add a newly connected account at the end of every payment order it can serve. | UC-08, UC-09 |
+| FR-PA-09 | The system shall let an Owner order the payment accounts for each method (card, Pix) and each currency. | UC-09 |
+| FR-PA-10 | The system shall let an Owner replace a payment account's credentials and webhook secret. | UC-10 |
+| FR-PA-11 | The system shall let an Owner remove a payment account, taking it out of every payment order and marking its saved payment methods unusable. | UC-10 |
+| FR-PA-12 | The API shall, when a subscription's default method becomes unusable, make its backup the default, or, without a backup, email its bills to be paid. | UC-10, UC-32 |
+| FR-PA-13 | The API shall keep the records of payments made through a removed payment account. | UC-10 |
+| FR-PA-14 | The system shall let an Owner turn manual Pix on, with a valid Pix key, the receiver's name and city, and turn it off. | UC-11 |
+
+### 3.6 Payment Gateway (GW)
+
+| ID | Requirement | Use cases |
+| --- | --- | --- |
+| FR-GW-01 | The API shall reach the payment companies only through the payment-gateway interface, with one adapter per company. | UC-20, UC-21, UC-23, UC-26, UC-34 |
+| FR-GW-02 | The Stripe adapter shall take cards through Stripe's Payment Element, charge saved cards off-session, create Pix charges and Pix Automático mandates and charges, in BRL and USD. | UC-20, UC-21, UC-22, UC-26 |
+| FR-GW-03 | The Pagar.me adapter shall take cards tokenized in the browser with the account's public key, save them to Pagar.me's customer wallet and charge them by card identifier, and create Pix charges, in BRL. | UC-20, UC-21, UC-26 |
+| FR-GW-04 | The PagBank adapter shall take cards encrypted in the browser with the account's public key, store them and charge them as subsequent recurring payments, and create Pix charges, in BRL. | UC-20, UC-21, UC-26 |
+| FR-GW-05 | The PayPal adapter shall capture payments the customer approved with their PayPal account, in BRL and USD, and save the PayPal account for later charges only where PayPal allows it for the seller's account. | UC-23, UC-26 |
+| FR-GW-06 | The API shall send each company an idempotency key with every payment, refund and saved method it creates where the company accepts one, and otherwise look the operation up at the company before retrying it. | UC-26, UC-27 |
+| FR-GW-07 | The API shall receive each payment account's notifications at its own notification address. | UC-20, UC-21, UC-22, UC-23, UC-35 |
+| FR-GW-08 | The API shall verify a Stripe notification by its signature, under the account's webhook secret. | UC-20, UC-21, UC-22, UC-35 |
+| FR-GW-09 | The API shall verify a PagBank notification by its authenticity token, under the account's token. | UC-20, UC-21, UC-35 |
+| FR-GW-10 | The API shall verify a PayPal notification through PayPal's signature verification. | UC-23, UC-35 |
+| FR-GW-11 | The API shall act on a Pagar.me notification only after reading the object it names back from Pagar.me's API. | UC-20, UC-21, UC-35 |
+| FR-GW-12 | The API shall answer a notification that fails verification without changing anything. | UC-20, UC-21, UC-22, UC-23, UC-35 |
+| FR-GW-13 | The API shall apply each notification at most once, by the company's identifier for it. | UC-20, UC-21, UC-22, UC-23, UC-27, UC-35 |
+| FR-GW-14 | The API shall tell a company failure from a decline in every answer an adapter gives. | UC-20, UC-27 |
+
+### 3.7 Integrations (IN)
+
+| ID | Requirement | Use cases |
+| --- | --- | --- |
+| FR-IN-01 | The system shall let an Owner or Admin create an integration with a name. | UC-13 |
+| FR-IN-02 | The system shall let an Owner or Admin create an API key for an integration, and show it in full once. | UC-13 |
+| FR-IN-03 | The API shall store an API key only as a hash, with a short prefix kept to recognize it. | UC-13 |
+| FR-IN-04 | The API shall accept any number of active API keys per integration. | UC-13 |
+| FR-IN-05 | The system shall let an Owner or Admin revoke an API key, refused from the next request on. | UC-13 |
+| FR-IN-06 | The system shall list the integrations and their keys, with each key's prefix, creation and last use, and never the key itself. | UC-13 |
+| FR-IN-07 | The API shall record when each API key was last used. | UC-13, UC-19 |
+| FR-IN-08 | The system shall let an Owner or Admin delete an integration, revoking its keys and ending deliveries to it. | UC-13 |
+
+### 3.8 Events and Webhooks (EV)
+
+| ID | Requirement | Use cases |
+| --- | --- | --- |
+| FR-EV-01 | The system shall let an Owner or Admin set an integration's webhook endpoint, refusing an address that is not `https`. | UC-14 |
+| FR-EV-02 | The API shall generate a signing secret when an endpoint is first set, and show it in full once. | UC-14 |
+| FR-EV-03 | The system shall let an Owner or Admin replace the signing secret, the old one ceasing at once. | UC-14 |
+| FR-EV-04 | The system shall let an Owner or Admin remove an integration's endpoint, ending deliveries to it. | UC-14 |
+| FR-EV-05 | The API shall create an event of each type in §5.9 when what it names happens. | UC-15, UC-20, UC-23, UC-24, UC-25, UC-26, UC-27, UC-28, UC-29, UC-30, UC-33, UC-34, UC-35, UC-36, UC-41 |
+| FR-EV-06 | The scheduler shall deliver every event to each of the seller's integrations that has an endpoint. | UC-15 |
+| FR-EV-07 | The scheduler shall sign every delivery with HMAC-SHA256 under the integration's secret, following the Standard Webhooks specification. | UC-15 |
+| FR-EV-08 | The scheduler shall give every delivery of an event the event's same identifier. | UC-15 |
+| FR-EV-09 | The scheduler shall retry a delivery that is not answered with a 2xx status, at growing intervals for up to 3 days, and then mark it given up. | UC-15 |
+| FR-EV-10 | The system shall record each delivery's time, status code and duration, and list the deliveries to members. | UC-15 |
+| FR-EV-11 | The system shall let an Owner or Admin resend an event to an integration. | UC-15 |
+| FR-EV-12 | The API shall put in each event its identifier, type and time and the object it concerns as the App API returns it, and never a secret or card data. | UC-15 |
+| FR-EV-13 | The API shall state, in every subscription it returns or sends, whether the subscription gives access. | UC-15, UC-26 |
+
+### 3.9 Catalogue (CT)
+
+| ID | Requirement | Use cases |
+| --- | --- | --- |
+| FR-CT-01 | The system shall let an Owner or Admin create a product with a name, a description and a kind: plan or one-off. | UC-16 |
+| FR-CT-02 | The API shall refuse any change to a product's kind. | UC-16 |
+| FR-CT-03 | The system shall let an Owner or Admin change a product's name and description. | UC-16 |
+| FR-CT-04 | The system shall let an Owner or Admin archive a product. | UC-16 |
+| FR-CT-05 | The system shall let an Owner or Admin create a price for a product with an amount in BRL, in USD or both, and, for a plan, an interval, an optional trial and whether it is per seat. | UC-17 |
+| FR-CT-06 | The API shall refuse a price with no amount, a plan's price without a monthly or yearly interval, and a one-off product's price with an interval, a trial or seats. | UC-17 |
+| FR-CT-07 | The API shall refuse any change to a price's amounts, interval, trial or per-seat setting once a checkout has used it. | UC-17 |
+| FR-CT-08 | The system shall let an Owner or Admin archive a price. | UC-17 |
+| FR-CT-09 | The API shall leave archived products and prices out of new checkouts, and keep every subscription on them. | UC-16, UC-17, UC-19 |
+| FR-CT-10 | The App API shall list the seller's products and prices that are not archived. | UC-19 |
+
+### 3.10 Coupons (CP)
+
+| ID | Requirement | Use cases |
+| --- | --- | --- |
+| FR-CP-01 | The system shall let an Owner or Admin create a coupon with a code, a percentage or a fixed amount in one currency, a duration (once, a number of periods, or forever), and optionally an expiry, a limit of uses and the products it applies to. | UC-18 |
+| FR-CP-02 | The API shall refuse a coupon code already used in the seller, ignoring case. | UC-18 |
+| FR-CP-03 | The system shall let an Owner or Admin archive a coupon, leaving subscriptions that use it untouched. | UC-18 |
+| FR-CP-04 | The API shall refuse a coupon that is archived, expired, used up, not for the product, or in another currency than the checkout or subscription. | UC-19, UC-20, UC-28 |
+| FR-CP-05 | The API shall apply a coupon to a subscription's bills for its duration, never bringing a bill below zero. | UC-20, UC-26 |
+| FR-CP-06 | The API shall count a coupon's use when the checkout it was applied to is paid. | UC-20 |
+| FR-CP-07 | The App API shall set or remove a subscription's coupon, a subscription having at most one. | UC-28 |
+| FR-CP-08 | The UI shall let the customer type a coupon code on the checkout only when the seller allows it. | UC-20 |
+
+### 3.11 Checkout (CK)
+
+| ID | Requirement | Use cases |
+| --- | --- | --- |
+| FR-CK-01 | The App API shall open a checkout for one price, a quantity, an optional coupon code, the customer (by public identifier or by email), the app's reference, an expiry of at most 24 hours, and the addresses to return to on success and on cancellation. | UC-19 |
+| FR-CK-02 | The App API shall accept an idempotency key on every request that creates or changes something, answering a repeat within 24 hours with the first result and doing nothing else. | UC-19, UC-28, UC-29 |
+| FR-CK-03 | The App API shall refuse a quantity above 1 for a price that is not per seat. | UC-19 |
+| FR-CK-04 | The App API shall refuse a checkout for an archived product or price. | UC-19 |
+| FR-CK-05 | The App API shall return the checkout's public identifier and the address of its page. | UC-19 |
+| FR-CK-06 | The UI shall show on the checkout the product, the price, the quantity, the discount and the total. | UC-20, UC-21 |
+| FR-CK-07 | The UI shall ask for the customer's email, name and billing country, and for their CPF or CNPJ when they pay by Pix or the seller issues invoices. | UC-20, UC-21 |
+| FR-CK-08 | The API shall set the checkout's currency to BRL for a billing country of Brazil and to USD for any other, and refuse to go on, telling the customer, when the price has no amount in that currency. | UC-20, UC-23 |
+| FR-CK-09 | The API shall offer only the methods the currency allows and an available payment account serves: card, Pix (BRL), Pix Automático (BRL, for a plan, through Stripe) and PayPal. | UC-20, UC-21, UC-22, UC-23 |
+| FR-CK-10 | The API shall use the first available account in the payment order of the method and currency, and, when that company fails before the customer has paid, move the checkout to the next. | UC-20, UC-21, UC-22 |
+| FR-CK-11 | The UI shall load the card fields or library from the payment company, and send the API only the company's token. | UC-20 |
+| FR-CK-12 | The UI shall run the company's own authentication step, such as 3-D Secure, when the company asks for one. | UC-20 |
+| FR-CK-13 | The system shall show a decline to the customer, never retry it at another company, and let the customer try another card or method. | UC-20 |
+| FR-CK-14 | The API shall create a Pix charge at the company and the UI show its QR code, its copy-and-paste code and its expiry, which never passes the checkout's. | UC-21 |
+| FR-CK-15 | The UI shall show the checkout paid when the company confirms the payment, without the customer reloading the page. | UC-21 |
+| FR-CK-16 | The system shall let the customer authorize Pix Automático through the company's own flow, and record the authorization as a payment method. | UC-22 |
+| FR-CK-17 | The API shall, when the customer does not authorize Pix Automático, take the first period by a Pix charge and every later period by an emailed Pix charge. | UC-22 |
+| FR-CK-18 | The UI shall show PayPal's own buttons, loaded from PayPal, and the API capture the payment once the customer approves it. | UC-23 |
+| FR-CK-19 | The API shall offer manual Pix only when it is on, the currency is BRL and no Pix payment account is available, with a BR Code carrying the seller's key, the amount and a reference the API generates. | UC-24 |
+| FR-CK-20 | The API shall keep a manual Pix payment Pending until an Owner or Admin confirms or rejects it from the list of pending manual Pix payments. | UC-24 |
+| FR-CK-21 | The API shall keep a checkout Open until a payment starts, Processing while a payment is pending, Paid when it succeeds, and Failed when it fails, from which the customer may try again until the checkout expires. | UC-20, UC-22 |
+| FR-CK-22 | The API shall, when a checkout is paid, use the seller's customer with that email or create one with the app's reference. | UC-19, UC-20, UC-21, UC-22, UC-23, UC-24 |
+| FR-CK-23 | The API shall, when a checkout for a plan is paid, create the subscription with the payment method used as its default. | UC-20, UC-21, UC-22, UC-23, UC-24 |
+| FR-CK-24 | The API shall, when a checkout for a one-off product is paid, record the paid bill. | UC-20, UC-21, UC-23 |
+| FR-CK-25 | The API shall, for a price with a trial, save the payment method without charging and start the subscription Trialing, unless the customer already had a trial of the product, in which case it charges at once. | UC-20, UC-22 |
+| FR-CK-26 | The API shall start the trial of a customer who pays by Pix each period without a payment method, and email the first Pix charge before the trial ends. | UC-21 |
+| FR-CK-27 | The UI shall return the customer to the app's success address once the checkout is paid, and to its cancellation address when the customer leaves. | UC-20 |
+| FR-CK-28 | The scheduler shall expire a checkout still unpaid at its expiry, cancelling its open Pix charge at the company. | UC-25 |
+| FR-CK-29 | The App API shall cancel an open checkout. | UC-25 |
+| FR-CK-30 | The API shall refund in full, automatically, a payment confirmed for a checkout that had expired or was canceled. | UC-25 |
+| FR-CK-31 | The API shall record a manual Pix payment an Owner or Admin confirms after its checkout expired or was canceled, and show the seller that the money must be returned outside Moneta. | UC-24 |
+
+### 3.12 Subscriptions (SB)
+
+| ID | Requirement | Use cases |
+| --- | --- | --- |
+| FR-SB-01 | The API shall keep a subscription Trialing, Active, PastDue, Suspended or Canceled, with a separate flag and date for a cancellation at the end of the period, and count only Trialing, Active and PastDue as giving access. | UC-26, UC-27 |
+| FR-SB-02 | The API shall start each period on the subscription's start day, ending a month that lacks that day on its last day. | UC-26 |
+| FR-SB-03 | The scheduler shall bill each next period at the end of the current one: the price times the quantity, less the coupon. | UC-26 |
+| FR-SB-04 | The scheduler shall charge a period's bill on the default method and, when that fails, on the backup method at once. | UC-26 |
+| FR-SB-05 | The scheduler shall send a Pix Automático charge to the company early enough for the notice the company requires before the due date. | UC-26 |
+| FR-SB-06 | The scheduler shall email a subscription paid by Pix each period its Pix charge 5 days before the due date. | UC-26 |
+| FR-SB-07 | The API shall keep a subscription Active until its period ends while the next period's bill is open. | UC-26 |
+| FR-SB-08 | The scheduler shall email a renewal reminder 7 days before a yearly renewal, and none before a monthly one. | UC-26 |
+| FR-SB-09 | The scheduler shall create a trial-ending event 3 days before a trial ends, and bill the first period when it ends. | UC-26 |
+| FR-SB-10 | The API shall make a subscription PastDue when its renewal fails. | UC-27 |
+| FR-SB-11 | The scheduler shall retry a failed renewal on a card or PayPal account 1, 3 and 7 days after the first failure, each time on the default and then on the backup method. | UC-27 |
+| FR-SB-12 | The API shall follow the company's own retries for a failed Pix Automático charge. | UC-27 |
+| FR-SB-13 | The scheduler shall email a customer paying by Pix each period a reminder 1, 3 and 7 days after the due date while the bill is unpaid. | UC-27 |
+| FR-SB-14 | The scheduler shall suspend a subscription whose bill is still unpaid 14 days after its due date. | UC-27 |
+| FR-SB-15 | The scheduler shall cancel a subscription at the end of its suspension period, voiding its open bills. | UC-27 |
+| FR-SB-16 | The system shall let an Owner or Admin cancel a suspended subscription at once. | UC-29 |
+| FR-SB-17 | The system shall let a customer pay an overdue bill from the customer area or the email's link, with any method the bill's currency allows. | UC-30 |
+| FR-SB-18 | The API shall make a PastDue subscription Active when its bill is paid. | UC-30 |
+| FR-SB-19 | The API shall make a Suspended subscription Active when its bill is paid, with a new period starting on the day of payment. | UC-30 |
+| FR-SB-20 | The API shall apply at once a change to a price that costs more per period, billing the prorated difference for the rest of the period on the default method. | UC-28 |
+| FR-SB-21 | The API shall apply at once an increase of seats, billing the prorated difference for the rest of the period on the default method. | UC-28 |
+| FR-SB-22 | The API shall apply a change billed to a subscription paid by Pix only once its bill is paid. | UC-28 |
+| FR-SB-23 | The API shall schedule a change to a price that costs less per period, or a decrease of seats, for the next renewal, and show it as scheduled. | UC-28 |
+| FR-SB-24 | The API shall treat a change between monthly and yearly as a change of price, and refuse a price that is archived or has no amount in the subscription's currency. | UC-28 |
+| FR-SB-25 | The API shall, when a change raises a Pix Automático subscription above the authorized amount, ask the customer to authorize again and email its bills until they do. | UC-28 |
+| FR-SB-26 | The system shall let the customer, the app, or an Owner or Admin cancel a subscription at the end of its period, the default, or at once. | UC-29 |
+| FR-SB-27 | The system shall let the customer, the app, or an Owner or Admin undo a cancellation at the end of the period until the period ends. | UC-29 |
+| FR-SB-28 | The API shall void the open bills of a subscription canceled at once, and refund nothing but what FR-RF-01 grants. | UC-29 |
+| FR-SB-29 | The API shall refuse any change to a Canceled subscription. | UC-28, UC-29 |
+| FR-SB-30 | The API shall keep a subscription's currency for its whole life. | UC-28 |
+| FR-SB-31 | The API shall compute prorations in whole minor units, rounded to the nearest. | UC-28 |
+
+### 3.13 Payment Methods (PM)
+
+| ID | Requirement | Use cases |
+| --- | --- | --- |
+| FR-PM-01 | The system shall let a customer save a card through the first account in the card payment order of their currency, typed into the company's own fields. | UC-31 |
+| FR-PM-02 | The system shall let a customer save their PayPal account where PayPal allows it for the seller's account. | UC-31 |
+| FR-PM-03 | The system shall let a customer authorize Pix Automático for a subscription in BRL. | UC-31 |
+| FR-PM-04 | The API shall store of a saved method only the company's token, its company, and, for a card, its brand, last four digits and expiry. | UC-31 |
+| FR-PM-05 | The system shall let a customer choose a default and a backup method for each subscription, the backup different from the default. | UC-31 |
+| FR-PM-06 | The API shall charge a saved method only through the payment account that saved it. | UC-26, UC-31 |
+| FR-PM-07 | The system shall let a customer remove a saved method, removing it at the company too. | UC-32 |
+| FR-PM-08 | The API shall cancel the mandate at the company when a customer removes a Pix Automático authorization. | UC-32 |
+| FR-PM-09 | The API shall mark a method unusable when its company reports it revoked or no longer chargeable, treating its subscriptions as FR-PA-12 sets out. | UC-32 |
+
+### 3.14 Refunds and Disputes (RF)
+
+| ID | Requirement | Use cases |
+| --- | --- | --- |
+| FR-RF-01 | The system shall let a customer ask, within 7 days of a payment, for its refund, and refund it in full automatically. | UC-33 |
+| FR-RF-02 | The API shall refuse an automatic refund of a payment with an open dispute. | UC-33 |
+| FR-RF-03 | The API shall cancel a subscription at once when a payment of its own is refunded under FR-RF-01. | UC-33 |
+| FR-RF-04 | The API shall refund a payment through the payment account that took it. | UC-33, UC-34 |
+| FR-RF-05 | The system shall let an Owner or Admin refund a payment in full or in part, up to what remains unrefunded. | UC-34 |
+| FR-RF-06 | The API shall refuse a refund past the company's time limit, 90 days for Pix. | UC-34 |
+| FR-RF-07 | The system shall let an Owner or Admin record the refund of a manual Pix payment, made outside Moneta. | UC-33, UC-34 |
+| FR-RF-08 | The API shall keep a refund Pending until its company reports it Succeeded or Failed. | UC-33, UC-34 |
+| FR-RF-09 | The API shall record a dispute from its company's notification, with its amount, reason and answer deadline when the company gives them. | UC-35 |
+| FR-RF-10 | The API shall tell the seller's Owners and Admins of a new dispute by email, and its apps by an event. | UC-35 |
+| FR-RF-11 | The API shall mark a dispute Won or Lost when its company reports the outcome. | UC-35 |
+| FR-RF-12 | The API shall suspend a subscription when a dispute on one of its payments is lost. | UC-35 |
+| FR-RF-13 | The UI shall show, for each dispute, a link to answer it at the company. | UC-35 |
+| FR-RF-14 | The API shall never refund a manual Pix payment automatically: a customer's request within 7 days for one is sent to the seller's Owners and Admins, who refund it outside Moneta. | UC-33 |
+
+### 3.15 Receipts and Invoices (IV)
+
+| ID | Requirement | Use cases |
+| --- | --- | --- |
+| FR-IV-01 | The system shall let an Owner turn invoices on, refusing while the seller has no tax number. | UC-12 |
+| FR-IV-02 | The system shall let an Owner turn invoices off, requesting no invoice for bills paid from then on. | UC-12 |
+| FR-IV-03 | The API shall create a receipt for every paid bill, numbered in sequence within the seller. | UC-36 |
+| FR-IV-04 | The API shall email the receipt to the customer, and keep it in the customer area. | UC-36 |
+| FR-IV-05 | The API shall, while invoices are on, request an NFS-e from Tabularius for every paid bill, with the seller's, the customer's and the bill's data. | UC-36 |
+| FR-IV-06 | The API shall reach Tabularius only through the invoice interface, which has one implementation per service and a fake for tests. | UC-36 |
+| FR-IV-07 | The API shall record an invoice's outcome, issued with its number and document or failed with its reason, from Tabularius' verified notification. | UC-36 |
+| FR-IV-08 | The scheduler shall retry a failed invoice request, and never undo the bill's payment for it. | UC-36 |
+| FR-IV-09 | The API shall request the cancellation of a bill's invoice when the bill is refunded in full. | UC-33, UC-34, UC-36 |
+| FR-IV-10 | The system shall show each invoice's state and document to the customer and to the seller's members. | UC-36, UC-39 |
+
+### 3.16 Customer Area (CA)
+
+| ID | Requirement | Use cases |
+| --- | --- | --- |
+| FR-CA-01 | The App API shall create a session link for a customer, named by public identifier or reference, with an optional address to return to. | UC-37 |
+| FR-CA-02 | The system shall email a session link to a customer who asks with the seller's customer area and their email, answering the same way whether or not the email is known. | UC-38 |
+| FR-CA-03 | The API shall open a customer session from an unused, unexpired session link, and refuse a used or expired one. | UC-37, UC-38 |
+| FR-CA-04 | The UI shall show the customer's subscriptions with their state, plan, price, quantity, coupon, next charge date and amount, scheduled change and payment methods. | UC-39 |
+| FR-CA-05 | The UI shall show the customer's bills, payments, refunds, receipts and invoices, and let them download a receipt. | UC-39 |
+| FR-CA-06 | The system shall let the customer change their name, billing country and CPF or CNPJ, without changing the currency of their subscriptions. | UC-39 |
+| FR-CA-07 | The UI shall link back to the app's return address when the session link gave one. | UC-37 |
+| FR-CA-08 | The UI shall let the customer sign out. | UC-39 |
+
+### 3.17 Customers and Privacy (CU)
+
+| ID | Requirement | Use cases |
+| --- | --- | --- |
+| FR-CU-01 | The API shall keep a customer's email unique within the seller, ignoring case. | UC-19, UC-40 |
+| FR-CU-02 | The API shall accept a customer's reference, of at most 200 characters, only from the App API. | UC-19, UC-40 |
+| FR-CU-03 | The App API shall create a customer, and read customers with their subscriptions, bills and payments by public identifier, reference or email. | UC-40 |
+| FR-CU-04 | The system shall let members search customers by email, name or reference, and view their details, subscriptions, bills and payments. | UC-40 |
+| FR-CU-05 | The system shall let an Owner or Admin export a customer's data, on the customer's request, as one file. | UC-40 |
+| FR-CU-06 | The system shall let an Owner or Admin delete a customer's personal data, on the customer's request: their subscriptions canceled at once, their payment methods removed at the companies, and their name, email, tax number and reference erased. | UC-41 |
+| FR-CU-07 | The API shall keep, after such a deletion, the bills, payments, refunds, receipts and invoice references with the data they carry, until their retention period ends. | UC-41 |
+| FR-CU-08 | The API shall create a customer-deleted event when a customer's personal data is deleted. | UC-41 |
+| FR-CU-09 | The scheduler shall delete bills, payments, refunds, disputes, receipts, invoice references and change history entries once the seller's retention period has passed, counted from the end of the year they were made. | UC-42 |
+| FR-CU-10 | The scheduler shall delete a customer left with no record once the retention period has passed. | UC-42 |
+
+### 3.18 Reports and Change History (RP)
+
+| ID | Requirement | Use cases |
+| --- | --- | --- |
+| FR-RP-01 | The system shall show what was charged, refunded and kept, per currency, by day and by month. | UC-43 |
+| FR-RP-02 | The system shall show the failed payments, and the PastDue and Suspended subscriptions. | UC-43 |
+| FR-RP-03 | The system shall show what is due, per currency: the open bills and the renewals in a period the member picks. | UC-43 |
+| FR-RP-04 | The API shall record, for every change a member makes to payment accounts, members, products, prices, coupons, subscriptions, refunds, manual Pix payments, integrations and settings, who made it, when, and the values before and after, without secrets. | UC-44 |
+| FR-RP-05 | The system shall list the change history, filtered by kind of record, member and period. | UC-44 |
+| FR-RP-06 | The API shall record in the seller's change history the platform admin's suspensions and reactivations of the seller. | UC-03, UC-44 |
+
+### 3.19 Emails (EM)
+
+| ID | Requirement | Use cases |
+| --- | --- | --- |
+| FR-EM-01 | The API shall send every email through Hermes. | UC-01, UC-04, UC-21, UC-26, UC-36, UC-38 |
+| FR-EM-02 | The API shall send emails to customers in the seller's name. | UC-26, UC-36, UC-38 |
+| FR-EM-03 | The API shall write emails to customers in Portuguese (Brazil) when their billing country is Brazil and in English otherwise. | UC-26, UC-38 |
+| FR-EM-04 | The UI shall show its pages in Portuguese (Brazil) or English, following the browser's language, and let the visitor switch. | UC-20, UC-39 |
+| FR-EM-05 | The API shall email the customer a receipt for every paid bill. | UC-36 |
+| FR-EM-06 | The API shall email a Pix charge with its QR code, its copy-and-paste code and a link to pay. | UC-21, UC-26 |
+| FR-EM-07 | The API shall email the customer when a payment fails, with a link to pay. | UC-27 |
+| FR-EM-08 | The API shall email the customer when their subscription is suspended and when it is canceled. | UC-27, UC-29 |
+| FR-EM-09 | The API shall email the customer when a refund succeeds. | UC-33, UC-34 |
+| FR-EM-10 | The API shall retry an email Hermes did not accept, never holding back the change that caused it. | UC-26, UC-27, UC-36, UC-38 |
+
+---
+
+## 4. Data Model
+
+### 4.0 Identifier Strategy
+
+Every table has an internal `bigint` key, as Heimdall's tables do, which never leaves the database. Every
+record that is addressed from outside also has a public identifier, a random UUID (version 4) generated by
+the API, used in addresses, the App API, events, the change history and the metadata Moneta sends to the
+payment companies. A member and the platform admin are known by Heimdall's public identity UUID. A seller
+is never derived from an identifier the caller sends: it comes from the caller's access token and acting
+seller, the API key, the customer session, the checkout, or the payment account of a notification
+(FR-AU-06). Receipts also carry a number unique within their seller (FR-IV-03).
+
+Money is stored as `bigint` whole minor units (centavos and cents) beside a three-letter currency code,
+BRL or USD. Times are `timestamptz`, in UTC; a subscription's start day is kept to compute its periods
+(FR-SB-02). Secrets are `bytea`, encrypted with AES-256-GCM under the master key, with the master key's
+version beside them so it can be replaced. API keys and session links are stored as SHA-256 hashes.
+
+### 4.1 Entity Relationship Diagram
+
+```mermaid
+erDiagram
+    SELLER_INVITATION |o--o| SELLER : creates
+    SELLER ||--|{ MEMBER : has
+    SELLER ||--o{ MEMBER_INVITATION : sends
+    SELLER ||--o{ PAYMENT_ACCOUNT : connects
+    PAYMENT_ACCOUNT ||--o{ PAYMENT_ORDER_ENTRY : "is ordered in"
+    SELLER ||--o| MANUAL_PIX : "may have"
+    SELLER ||--o{ INTEGRATION : has
+    INTEGRATION ||--o{ API_KEY : has
+    INTEGRATION ||--o| WEBHOOK_ENDPOINT : "may have"
+    SELLER ||--o{ PRODUCT : sells
+    PRODUCT ||--|{ PRICE : has
+    SELLER ||--o{ COUPON : offers
+    COUPON }o--o{ PRODUCT : "applies to"
+    SELLER ||--o{ CUSTOMER : has
+    CUSTOMER ||--o{ PAYMENT_METHOD : saves
+    PAYMENT_ACCOUNT ||--o{ PAYMENT_METHOD : holds
+    PRICE ||--o{ CHECKOUT : "is bought in"
+    CUSTOMER |o--o{ CHECKOUT : "pays in"
+    CUSTOMER ||--o{ SUBSCRIPTION : has
+    PRICE ||--o{ SUBSCRIPTION : "is subscribed to"
+    COUPON |o--o{ SUBSCRIPTION : discounts
+    SUBSCRIPTION ||--o{ BILL : "is billed by"
+    CUSTOMER ||--o{ BILL : owes
+    BILL ||--|{ BILL_LINE : has
+    BILL ||--o{ PAYMENT : "is paid by"
+    PAYMENT_ACCOUNT |o--o{ PAYMENT : takes
+    PAYMENT ||--o{ REFUND : "is returned by"
+    PAYMENT ||--o| DISPUTE : "is disputed by"
+    BILL ||--o| RECEIPT : has
+    BILL ||--o| INVOICE : has
+    CUSTOMER ||--o{ SESSION_LINK : "signs in with"
+    CUSTOMER ||--o{ CUSTOMER_SESSION : opens
+    SELLER ||--o{ EVENT : produces
+    EVENT ||--o{ WEBHOOK_DELIVERY : "is sent by"
+    WEBHOOK_ENDPOINT ||--o{ WEBHOOK_DELIVERY : receives
+    PAYMENT_ACCOUNT ||--o{ COMPANY_NOTIFICATION : receives
+    SELLER ||--o{ CHANGE_ENTRY : records
+    SELLER ||--o{ IDEMPOTENCY_RECORD : keeps
+```
+
+Every table but `SellerInvitation` carries its seller's internal key, and every query filters by it
+(FR-AU-06).
+
+### 4.2 Seller
+
+| Field | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| Id | bigint | Primary key | Internal key |
+| PublicId | uuid | Required, unique | Exposed identifier |
+| Name | text | Required, at most 100 characters | The seller's name, shown to customers and in emails |
+| Country | char(2) | Required, ISO 3166-1 | The seller's country |
+| TaxNumber | text | Optional; a valid CNPJ or CPF when Country is BR | Required while invoices are on (FR-ST-03, FR-IV-01) |
+| State | text | Required: Active or Suspended | Set by the platform admin (FR-PL-11) |
+| SuspensionDays | integer | Required, 1 to 90, default 30 | How long a subscription stays Suspended (FR-ST-04) |
+| RetentionYears | integer | Required, at least 5, default 5 | How long fiscal records are kept (FR-ST-06) |
+| CustomerCouponCodes | boolean | Required, default false | Whether customers may type coupon codes (FR-ST-07) |
+| InvoicesOn | boolean | Required, default false | Whether Tabularius is asked for NFS-e (FR-IV-01) |
+| NextReceiptNumber | bigint | Required, starts at 1 | The receipt sequence (FR-IV-03) |
+| CreatedAt | timestamptz | Required | When the seller was created |
+
+### 4.3 SellerInvitation and MemberInvitation
+
+| Field | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| Id | bigint | Primary key | Internal key |
+| PublicId | uuid | Required, unique | Exposed identifier |
+| SellerId | bigint | Member invitations only; required | The seller joined |
+| Email | text | Required, a valid email | The address invited |
+| Role | text | Member invitations only: Owner, Admin or Viewer | The role given on acceptance |
+| TokenHash | bytea | Required, unique | Hash of the link's single-use token |
+| State | text | Required: Open, Accepted, Revoked or Expired | The invitation's state |
+| HeimdallResult | text | Required: Sent or AlreadyRegistered | Heimdall's answer to the registration invitation (FR-PL-02) |
+| InvitedBy | uuid | Required | Heimdall identity of the platform admin or Owner who sent it |
+| ExpiresAt | timestamptz | Required, 7 days after creation | When the link stops working |
+| AcceptedAt | timestamptz | Set when accepted | When it was accepted |
+
+### 4.4 Member
+
+| Field | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| Id | bigint | Primary key | Internal key |
+| PublicId | uuid | Required, unique | Exposed identifier |
+| SellerId | bigint | Required | The seller |
+| HeimdallIdentityId | uuid | Required; unique with SellerId | Heimdall's public identity UUID |
+| Name | text | Optional | Copied from Heimdall at each sign-in |
+| Email | text | Required | Copied from Heimdall at each sign-in |
+| Role | text | Required: Owner, Admin or Viewer | The member's role (BR-05) |
+| JoinedAt | timestamptz | Required | When the member joined |
+
+### 4.5 PaymentAccount, PaymentOrderEntry and ManualPix
+
+| Field | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| PaymentAccount.Id | bigint | Primary key | Internal key |
+| PaymentAccount.PublicId | uuid | Required, unique | Exposed identifier; part of the notification address (FR-GW-07) |
+| PaymentAccount.SellerId | bigint | Required | The seller |
+| PaymentAccount.Company | text | Required: Stripe, PagarMe, PagBank or PayPal; unique with SellerId | The company (FR-PA-02) |
+| PaymentAccount.Credentials | bytea | Required, encrypted | The company's keys (FR-PA-04) |
+| PaymentAccount.WebhookSecret | bytea | Optional, encrypted | The company's notification secret or token |
+| PaymentAccount.KeyVersion | integer | Required | The master key version used |
+| PaymentAccount.CredentialsHint | text | Required, 4 characters | The last four characters shown (FR-PA-05) |
+| PaymentAccount.State | text | Required: Active or Removed | Removed accounts keep their payments (FR-PA-13) |
+| PaymentAccount.ConnectedAt | timestamptz | Required | When it was connected |
+| PaymentOrderEntry.SellerId | bigint | Required | The seller |
+| PaymentOrderEntry.Method | text | Required: Card or Pix | The method ordered |
+| PaymentOrderEntry.Currency | char(3) | Required: BRL or USD; Pix only BRL | The currency ordered |
+| PaymentOrderEntry.PaymentAccountId | bigint | Required; unique with Method and Currency | The account |
+| PaymentOrderEntry.Position | integer | Required, from 1, unique with SellerId, Method and Currency | Its place in the order (FR-PA-09) |
+| ManualPix.SellerId | bigint | Primary key | The seller |
+| ManualPix.PixKey | text | Required, a valid Pix key | The seller's Pix key |
+| ManualPix.ReceiverName | text | Required | Name in the BR Code |
+| ManualPix.ReceiverCity | text | Required | City in the BR Code |
+| ManualPix.On | boolean | Required | Whether manual Pix is offered (FR-PA-14) |
+
+### 4.6 Integration, ApiKey and WebhookEndpoint
+
+| Field | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| Integration.Id | bigint | Primary key | Internal key |
+| Integration.PublicId | uuid | Required, unique | Exposed identifier |
+| Integration.SellerId | bigint | Required | The seller |
+| Integration.Name | text | Required, at most 100 characters, unique in the seller ignoring case | The app's name |
+| Integration.DeletedAt | timestamptz | Set when deleted | Its keys are revoked and deliveries end (FR-IN-08) |
+| ApiKey.Id | bigint | Primary key | Internal key |
+| ApiKey.IntegrationId | bigint | Required | The integration |
+| ApiKey.Prefix | text | Required, unique | The first characters, shown to recognize the key |
+| ApiKey.Hash | bytea | Required, unique | SHA-256 of the key (FR-IN-03) |
+| ApiKey.CreatedAt | timestamptz | Required | When it was created |
+| ApiKey.LastUsedAt | timestamptz | Optional | When it was last used (FR-IN-07) |
+| ApiKey.RevokedAt | timestamptz | Set when revoked | From then on it is refused (FR-IN-05) |
+| WebhookEndpoint.IntegrationId | bigint | Primary key | The integration |
+| WebhookEndpoint.Url | text | Required, `https` | The endpoint (FR-EV-01) |
+| WebhookEndpoint.Secret | bytea | Required, encrypted | The signing secret (FR-EV-02) |
+| WebhookEndpoint.KeyVersion | integer | Required | The master key version used |
+
+### 4.7 Product, Price and Coupon
+
+| Field | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| Product.Id | bigint | Primary key | Internal key |
+| Product.PublicId | uuid | Required, unique | Exposed identifier |
+| Product.SellerId | bigint | Required | The seller |
+| Product.Name | text | Required, at most 200 characters | Shown on the checkout |
+| Product.Description | text | Optional | Shown on the checkout |
+| Product.Kind | text | Required: Plan or OneOff; never changed | FR-CT-02 |
+| Product.ArchivedAt | timestamptz | Set when archived | FR-CT-04 |
+| Price.Id | bigint | Primary key | Internal key |
+| Price.PublicId | uuid | Required, unique | Exposed identifier |
+| Price.ProductId | bigint | Required | The product |
+| Price.AmountBrl | bigint | Optional, > 0; one of the two amounts required | In centavos |
+| Price.AmountUsd | bigint | Optional, > 0 | In cents |
+| Price.Interval | text | Monthly or Yearly for a plan; null for a one-off product | FR-CT-06 |
+| Price.TrialDays | integer | Optional, 1 to 365, plans only | FR-CT-05 |
+| Price.PerSeat | boolean | Required, false for a one-off product | FR-CT-05 |
+| Price.UsedAt | timestamptz | Set when a checkout first uses it | From then on the price is frozen (FR-CT-07) |
+| Price.ArchivedAt | timestamptz | Set when archived | FR-CT-08 |
+| Coupon.Id | bigint | Primary key | Internal key |
+| Coupon.PublicId | uuid | Required, unique | Exposed identifier |
+| Coupon.SellerId | bigint | Required | The seller |
+| Coupon.Code | text | Required, at most 50 letters, digits, hyphens and underscores; unique in the seller ignoring case | FR-CP-02 |
+| Coupon.PercentOff | numeric(5,2) | Greater than 0, at most 100; exactly one of PercentOff and AmountOff | The percentage |
+| Coupon.AmountOff | bigint | Greater than 0, in minor units | The fixed amount |
+| Coupon.Currency | char(3) | Required with AmountOff | Its currency |
+| Coupon.Duration | text | Required: Once, Repeating or Forever | FR-CP-01 |
+| Coupon.DurationPeriods | integer | At least 1, required for Repeating | How many periods |
+| Coupon.ExpiresAt | timestamptz | Optional | After it, no new use |
+| Coupon.MaxUses | integer | Optional, at least 1 | The limit of uses |
+| Coupon.Uses | integer | Required, starts at 0 | Counted when a checkout is paid (FR-CP-06) |
+| Coupon.ArchivedAt | timestamptz | Set when archived | FR-CP-03 |
+
+A coupon limited to some products lists them in a `CouponProduct` join table; with none listed, it applies
+to every product.
+
+### 4.8 Customer and PaymentMethod
+
+| Field | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| Customer.Id | bigint | Primary key | Internal key |
+| Customer.PublicId | uuid | Required, unique | Exposed identifier |
+| Customer.SellerId | bigint | Required | The seller |
+| Customer.Email | text | Required, a valid email; unique in the seller ignoring case; erased on deletion | FR-CU-01 |
+| Customer.Name | text | Required, at most 200 characters; erased on deletion | The customer's name |
+| Customer.BillingCountry | char(2) | Required, ISO 3166-1 | Decides the currency (FR-CK-08) and the language (FR-EM-03) |
+| Customer.TaxNumber | text | Optional, a valid CPF or CNPJ; erased on deletion | Required for Pix and invoices (FR-CK-07) |
+| Customer.Reference | text | Optional, at most 200 characters; erased on deletion | The app's reference (FR-CU-02) |
+| Customer.TrialProducts | bigint[] | Required, may be empty | The products the customer already had a trial of (FR-CK-25) |
+| Customer.DeletedAt | timestamptz | Set when personal data is deleted | FR-CU-06 |
+| PaymentMethod.Id | bigint | Primary key | Internal key |
+| PaymentMethod.PublicId | uuid | Required, unique | Exposed identifier |
+| PaymentMethod.CustomerId | bigint | Required | The customer |
+| PaymentMethod.PaymentAccountId | bigint | Required | The account that saved it (FR-PM-06) |
+| PaymentMethod.Kind | text | Required: Card, PayPal or PixAutomatico | The method |
+| PaymentMethod.Token | text | Required | The company's token, card identifier or mandate identifier |
+| PaymentMethod.CardBrand | text | Cards only | The brand |
+| PaymentMethod.CardLast4 | char(4) | Cards only | The last four digits |
+| PaymentMethod.CardExpiry | char(7) | Cards only, `YYYY-MM` | The expiry |
+| PaymentMethod.AuthorizedAmount | bigint | Pix Automático only | The amount the customer authorized (FR-SB-25) |
+| PaymentMethod.State | text | Required: Usable or Unusable | FR-PM-09 |
+
+No other card data is stored (FR-PM-04).
+
+### 4.9 Checkout
+
+| Field | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| Id | bigint | Primary key | Internal key |
+| PublicId | uuid | Required, unique | Exposed identifier; part of the page's address (FR-AU-13) |
+| SellerId | bigint | Required | The seller |
+| IntegrationId | bigint | Required | The integration that opened it |
+| PriceId | bigint | Required | The price bought |
+| Quantity | integer | Required, at least 1; 1 unless per seat | FR-CK-03 |
+| CouponId | bigint | Optional | The coupon applied |
+| CustomerId | bigint | Optional until paid | The customer |
+| Email | text | Optional | The email the app gave or the customer typed |
+| Reference | text | Optional, at most 200 characters | The app's reference |
+| Currency | char(3) | Set once the billing country is known | FR-CK-08 |
+| State | text | Required: Open, Processing, Paid, Failed, Expired or Canceled | FR-CK-21 |
+| SuccessUrl | text | Required, an absolute address | FR-CK-27 |
+| CancelUrl | text | Required, an absolute address | FR-CK-27 |
+| ExpiresAt | timestamptz | Required, at most 24 hours after creation | FR-CK-01 |
+| SubscriptionId | bigint | Set when paid, for a plan | FR-CK-23 |
+| BillId | bigint | Set when a payment starts | The bill being paid |
+
+### 4.10 Subscription
+
+| Field | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| Id | bigint | Primary key | Internal key |
+| PublicId | uuid | Required, unique | Exposed identifier |
+| SellerId | bigint | Required | The seller |
+| CustomerId | bigint | Required | The customer |
+| PriceId | bigint | Required | The current price |
+| Quantity | integer | Required, at least 1 | The seats |
+| CouponId | bigint | Optional | At most one (FR-CP-07) |
+| CouponPeriodsLeft | integer | Optional | For a repeating coupon |
+| Currency | char(3) | Required, never changed | FR-SB-30 |
+| State | text | Required: Trialing, Active, PastDue, Suspended or Canceled | FR-SB-01 |
+| AnchorDay | integer | Required, 1 to 31 | The start day (FR-SB-02) |
+| CurrentPeriodStart | timestamptz | Required | |
+| CurrentPeriodEnd | timestamptz | Required | |
+| TrialEnd | timestamptz | Set while Trialing | |
+| CancelAtPeriodEnd | boolean | Required, default false | FR-SB-26 |
+| CanceledAt | timestamptz | Set when Canceled | |
+| SuspendedAt | timestamptz | Set when Suspended | |
+| SuspensionEndsAt | timestamptz | Set when Suspended, from the seller's suspension period then | FR-ST-05 |
+| DefaultMethodId | bigint | Optional | Without one, bills are emailed (FR-PA-12) |
+| BackupMethodId | bigint | Optional, not the default | FR-PM-05 |
+| PaysByPixEachPeriod | boolean | Required | Whether bills are emailed Pix charges (FR-SB-06) |
+| ScheduledPriceId | bigint | Optional | A change for the next renewal (FR-SB-23) |
+| ScheduledQuantity | integer | Optional | A change for the next renewal |
+| IntegrationId | bigint | Required | The integration whose checkout created it |
+
+### 4.11 Bill, BillLine and Payment
+
+| Field | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| Bill.Id | bigint | Primary key | Internal key |
+| Bill.PublicId | uuid | Required, unique | Exposed identifier; in the pay link (FR-SB-17) |
+| Bill.SellerId | bigint | Required | The seller |
+| Bill.CustomerId | bigint | Required | The customer |
+| Bill.SubscriptionId | bigint | Optional | Absent for a one-off product |
+| Bill.Reason | text | Required: Checkout, Renewal, Change or OneOff | Why it was made |
+| Bill.Currency | char(3) | Required | |
+| Bill.Total | bigint | Required, ≥ 0, minor units | FR-CP-05 |
+| Bill.DueAt | timestamptz | Required | The due date |
+| Bill.State | text | Required: Open, Paid or Void | |
+| Bill.PaidAt | timestamptz | Set when paid | |
+| Bill.PeriodStart, Bill.PeriodEnd | timestamptz | For a subscription's bill | The period paid for |
+| BillLine.BillId | bigint | Required | The bill |
+| BillLine.Description | text | Required | The price, proration or discount |
+| BillLine.Quantity | integer | Required | |
+| BillLine.Amount | bigint | Required, minor units, negative for a discount | |
+| Payment.Id | bigint | Primary key | Internal key |
+| Payment.PublicId | uuid | Required, unique | Exposed identifier; sent to the company as metadata |
+| Payment.BillId | bigint | Required | The bill |
+| Payment.PaymentAccountId | bigint | Optional; absent for manual Pix | The account that took it (FR-RF-04) |
+| Payment.Method | text | Required: Card, Pix, PixAutomatico, PayPal or ManualPix | |
+| Payment.PaymentMethodId | bigint | Optional | The saved method charged |
+| Payment.CompanyReference | text | Optional; unique with PaymentAccountId | The company's identifier |
+| Payment.IdempotencyKey | uuid | Required, unique | Sent to the company (FR-GW-06) |
+| Payment.Amount | bigint | Required, minor units | |
+| Payment.State | text | Required: Pending, Succeeded or Failed | |
+| Payment.FailureKind | text | Optional: Decline or CompanyFailure | FR-GW-14 |
+| Payment.FailureReason | text | Optional | The company's reason |
+| Payment.Attempt | integer | Required, from 1 | Retry number (FR-SB-11) |
+| Payment.ConfirmedBy | uuid | Manual Pix only | The member who confirmed or rejected it (FR-CK-20) |
+| Payment.CreatedAt, Payment.SettledAt | timestamptz | | |
+
+### 4.12 Refund, Dispute, Receipt and Invoice
+
+| Field | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| Refund.Id | bigint | Primary key | Internal key |
+| Refund.PublicId | uuid | Required, unique | Exposed identifier |
+| Refund.PaymentId | bigint | Required | The payment |
+| Refund.Amount | bigint | Required, > 0, at most what remains unrefunded | FR-RF-05 |
+| Refund.Kind | text | Required: Automatic, Seller or ManualPixRecorded | FR-RF-01, FR-RF-05, FR-RF-07 |
+| Refund.State | text | Required: Pending, Succeeded or Failed | FR-RF-08 |
+| Refund.RequestedBy | text | Required | The customer, a member's identity, or the API (FR-CK-30) |
+| Refund.CompanyReference | text | Optional | The company's identifier |
+| Dispute.Id | bigint | Primary key | Internal key |
+| Dispute.PublicId | uuid | Required, unique | Exposed identifier |
+| Dispute.PaymentId | bigint | Required, unique | At most one per payment |
+| Dispute.Amount | bigint | Required | |
+| Dispute.Reason | text | Optional | The company's reason |
+| Dispute.AnswerBy | timestamptz | Optional | The company's deadline |
+| Dispute.State | text | Required: Open, Won or Lost | FR-RF-11 |
+| Dispute.CompanyUrl | text | Optional | Where to answer it (FR-RF-13) |
+| Receipt.Id | bigint | Primary key | Internal key |
+| Receipt.PublicId | uuid | Required, unique | Exposed identifier |
+| Receipt.BillId | bigint | Required, unique | One per paid bill |
+| Receipt.Number | bigint | Required, unique in the seller | FR-IV-03 |
+| Receipt.Content | jsonb | Required | The seller's, the customer's and the bill's data as of payment, kept after a deletion (FR-CU-07) |
+| Invoice.Id | bigint | Primary key | Internal key |
+| Invoice.PublicId | uuid | Required, unique | Exposed identifier; sent to Tabularius |
+| Invoice.BillId | bigint | Required, unique | One per paid bill |
+| Invoice.State | text | Required: Requested, Issued, Failed, CancelRequested or Canceled | |
+| Invoice.Number | text | Set when issued | The NFS-e number |
+| Invoice.DocumentUrl | text | Set when issued | Where the NFS-e can be read |
+| Invoice.FailureReason | text | Set when failed | |
+| Invoice.Attempts | integer | Required | FR-IV-08 |
+
+### 4.13 SessionLink and CustomerSession
+
+| Field | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| SessionLink.Id | bigint | Primary key | Internal key |
+| SessionLink.CustomerId | bigint | Required | The customer |
+| SessionLink.TokenHash | bytea | Required, unique | Hash of the link's token |
+| SessionLink.ReturnUrl | text | Optional | FR-CA-07 |
+| SessionLink.ExpiresAt | timestamptz | Required, 15 minutes after creation | FR-AU-10 |
+| SessionLink.UsedAt | timestamptz | Set when used | Single use |
+| CustomerSession.Id | bigint | Primary key | Internal key |
+| CustomerSession.CustomerId | bigint | Required | The customer |
+| CustomerSession.TokenHash | bytea | Required, unique | Hash of the session token |
+| CustomerSession.LastSeenAt | timestamptz | Required | Ends 30 minutes after (FR-AU-11) |
+| CustomerSession.EndedAt | timestamptz | Set when ended | |
+
+### 4.14 Event, WebhookDelivery, CompanyNotification, IdempotencyRecord and ChangeEntry
+
+| Field | Type | Constraints | Description |
+| --- | --- | --- | --- |
+| Event.Id | bigint | Primary key | Internal key |
+| Event.PublicId | uuid | Required, unique | The event identifier sent to apps (FR-EV-08) |
+| Event.SellerId | bigint | Required | The seller |
+| Event.Type | text | Required, one of §5.9 | |
+| Event.Payload | jsonb | Required | The object as the App API returns it (FR-EV-12) |
+| Event.CreatedAt | timestamptz | Required | |
+| WebhookDelivery.EventId | bigint | Required | The event |
+| WebhookDelivery.IntegrationId | bigint | Required | The integration |
+| WebhookDelivery.State | text | Required: Pending, Delivered or GivenUp | FR-EV-09 |
+| WebhookDelivery.Attempts | integer | Required | |
+| WebhookDelivery.NextAttemptAt | timestamptz | Set while Pending | |
+| WebhookDelivery.LastStatusCode | integer | Optional | FR-EV-10 |
+| WebhookDelivery.LastDurationMs | integer | Optional | FR-EV-10 |
+| CompanyNotification.PaymentAccountId | bigint | Required | The account it arrived for |
+| CompanyNotification.CompanyEventId | text | Required; unique with PaymentAccountId | FR-GW-13 |
+| CompanyNotification.ReceivedAt | timestamptz | Required | |
+| CompanyNotification.AppliedAt | timestamptz | Set when applied | The body is not stored (NFR-08) |
+| IdempotencyRecord.SellerId | bigint | Required | The seller |
+| IdempotencyRecord.Key | text | Required, at most 255 characters; unique with SellerId | FR-CK-02 |
+| IdempotencyRecord.RequestHash | bytea | Required | A repeat with another body is refused |
+| IdempotencyRecord.Response | jsonb | Required | The first result |
+| IdempotencyRecord.ExpiresAt | timestamptz | Required, 24 hours after creation | |
+| ChangeEntry.SellerId | bigint | Required | The seller |
+| ChangeEntry.Actor | uuid | Required | The member's or platform admin's Heimdall identity |
+| ChangeEntry.RecordKind | text | Required | Payment account, member, product, price, coupon, subscription, refund, manual Pix payment, integration, settings, seller state |
+| ChangeEntry.RecordId | uuid | Required | The record's public identifier |
+| ChangeEntry.Before, ChangeEntry.After | jsonb | Optional | Values without secrets (FR-RP-04) |
+| ChangeEntry.At | timestamptz | Required | |
+
+---
+
+## 5. API Endpoints Overview
+
+The API has two surfaces. The **App API**, under `/api/v1/`, is for apps: an API key in a request header
+(FR-AU-08), the seller taken from the key, and an `Idempotency-Key` header accepted on every creating or
+changing request (FR-CK-02). The **page API**, under `/api/`, is for `moneta-ui`: Heimdall access tokens
+for the seller area and the platform pages, a customer session token for the customer area, and nothing
+for a checkout, which is reached by its public identifier. Every answer uses the owner's `DataOutput`
+envelope with stable message codes under `moneta.*`, mapped to HTTP statuses as Heimdall maps its own.
+Seller-area paths start with `/api/sellers/{sellerId}`, the acting seller, which the API checks against the
+caller's memberships (FR-AU-04, FR-AU-05).
+
+### 5.1 Sign-in and Invitations
+
+| Method | Path | Description | Requirement |
+| --- | --- | --- | --- |
+| POST | /api/auth/sign-in | Relay a sign-in to Heimdall for Moneta's scope | FR-AU-01 |
+| POST | /api/auth/google | Relay a Google sign-in to Heimdall for Moneta's scope | FR-AU-01 |
+| POST | /api/auth/refresh | Relay a token renewal to Heimdall | FR-AU-02 |
+| POST | /api/auth/sign-out | End the session at Heimdall | FR-AU-01 |
+| GET | /api/me/sellers | The sellers the person is a member of, with their role | FR-AU-04 |
+| GET | /api/invitations/{token} | Read a seller or member invitation before accepting | FR-PL-08 |
+| POST | /api/invitations/{token}/accept | Accept it: create the seller, or join it | FR-PL-06, FR-PL-07, FR-MB-05 |
+
+### 5.2 Platform
+
+| Method | Path | Description | Requirement |
+| --- | --- | --- | --- |
+| GET | /api/platform/seller-invitations | List seller invitations | FR-PL-05 |
+| POST | /api/platform/seller-invitations | Invite a person to create a seller | FR-PL-01 – FR-PL-04 |
+| DELETE | /api/platform/seller-invitations/{id} | Revoke an open seller invitation | FR-PL-05 |
+| GET | /api/platform/sellers | List sellers with their state | FR-PL-10 |
+| POST | /api/platform/sellers/{id}/suspend | Suspend a seller | FR-PL-11, FR-RP-06 |
+| POST | /api/platform/sellers/{id}/reactivate | Reactivate a seller | FR-PL-11, FR-PL-13, FR-RP-06 |
+
+### 5.3 Members and Settings
+
+| Method | Path | Description | Requirement |
+| --- | --- | --- | --- |
+| GET | /api/sellers/{sellerId}/members | List members and open invitations | FR-MB-03 |
+| POST | /api/sellers/{sellerId}/member-invitations | Invite a member | FR-MB-01, FR-MB-02, FR-PL-02, FR-PL-03 |
+| DELETE | /api/sellers/{sellerId}/member-invitations/{id} | Revoke a member invitation | FR-MB-04 |
+| PUT | /api/sellers/{sellerId}/members/{id}/role | Change a member's role | FR-MB-06, FR-MB-09 |
+| DELETE | /api/sellers/{sellerId}/members/{id} | Remove a member | FR-MB-07, FR-MB-09 |
+| POST | /api/sellers/{sellerId}/leave | Leave the seller | FR-MB-08, FR-MB-09 |
+| GET | /api/sellers/{sellerId}/settings | Read the settings | FR-ST-01 – FR-ST-07 |
+| PUT | /api/sellers/{sellerId}/settings | Change the settings | FR-ST-01 – FR-ST-07 |
+
+### 5.4 Payment Accounts
+
+| Method | Path | Description | Requirement |
+| --- | --- | --- | --- |
+| GET | /api/sellers/{sellerId}/payment-accounts | List payment accounts, without secrets | FR-PA-05, FR-PA-06 |
+| POST | /api/sellers/{sellerId}/payment-accounts | Connect an account | FR-PA-01 – FR-PA-08 |
+| PUT | /api/sellers/{sellerId}/payment-accounts/{id}/credentials | Replace credentials | FR-PA-03, FR-PA-04, FR-PA-10 |
+| DELETE | /api/sellers/{sellerId}/payment-accounts/{id} | Remove an account | FR-PA-11 – FR-PA-13 |
+| GET | /api/sellers/{sellerId}/payment-orders | Read the payment orders | FR-PA-09 |
+| PUT | /api/sellers/{sellerId}/payment-orders | Change the payment orders | FR-PA-09 |
+| PUT | /api/sellers/{sellerId}/manual-pix | Turn manual Pix on, with its key | FR-PA-14 |
+| DELETE | /api/sellers/{sellerId}/manual-pix | Turn manual Pix off | FR-PA-14 |
+| GET | /api/sellers/{sellerId}/manual-pix-payments | List pending manual Pix payments | FR-CK-20 |
+| POST | /api/sellers/{sellerId}/manual-pix-payments/{id}/confirm | Confirm one | FR-CK-20 |
+| POST | /api/sellers/{sellerId}/manual-pix-payments/{id}/reject | Reject one | FR-CK-20 |
+| PUT | /api/sellers/{sellerId}/invoices | Turn invoices on or off | FR-IV-01, FR-IV-02 |
+
+### 5.5 Integrations and Webhooks
+
+| Method | Path | Description | Requirement |
+| --- | --- | --- | --- |
+| GET | /api/sellers/{sellerId}/integrations | List integrations and their keys | FR-IN-06 |
+| POST | /api/sellers/{sellerId}/integrations | Create an integration | FR-IN-01 |
+| DELETE | /api/sellers/{sellerId}/integrations/{id} | Delete an integration | FR-IN-08 |
+| POST | /api/sellers/{sellerId}/integrations/{id}/api-keys | Create an API key, shown once | FR-IN-02 – FR-IN-04 |
+| DELETE | /api/sellers/{sellerId}/integrations/{id}/api-keys/{keyId} | Revoke an API key | FR-IN-05 |
+| PUT | /api/sellers/{sellerId}/integrations/{id}/webhook-endpoint | Set the endpoint | FR-EV-01, FR-EV-02 |
+| DELETE | /api/sellers/{sellerId}/integrations/{id}/webhook-endpoint | Remove the endpoint | FR-EV-04 |
+| POST | /api/sellers/{sellerId}/integrations/{id}/webhook-endpoint/secret | Replace the signing secret | FR-EV-03 |
+| GET | /api/sellers/{sellerId}/integrations/{id}/deliveries | List deliveries | FR-EV-10 |
+| POST | /api/sellers/{sellerId}/integrations/{id}/events/{eventId}/resend | Resend an event | FR-EV-11 |
+
+### 5.6 Seller Area: Catalogue, Customers, Subscriptions, Refunds and Reports
+
+| Method | Path | Description | Requirement |
+| --- | --- | --- | --- |
+| GET | /api/sellers/{sellerId}/products | List products and prices | FR-CT-01 |
+| POST | /api/sellers/{sellerId}/products | Create a product | FR-CT-01 |
+| PUT | /api/sellers/{sellerId}/products/{id} | Change name and description | FR-CT-02, FR-CT-03 |
+| POST | /api/sellers/{sellerId}/products/{id}/archive | Archive a product | FR-CT-04, FR-CT-09 |
+| POST | /api/sellers/{sellerId}/products/{id}/prices | Create a price | FR-CT-05, FR-CT-06 |
+| PUT | /api/sellers/{sellerId}/prices/{id} | Change an unused price | FR-CT-07 |
+| POST | /api/sellers/{sellerId}/prices/{id}/archive | Archive a price | FR-CT-08, FR-CT-09 |
+| GET | /api/sellers/{sellerId}/coupons | List coupons | FR-CP-01 |
+| POST | /api/sellers/{sellerId}/coupons | Create a coupon | FR-CP-01, FR-CP-02 |
+| POST | /api/sellers/{sellerId}/coupons/{id}/archive | Archive a coupon | FR-CP-03 |
+| GET | /api/sellers/{sellerId}/customers | Search customers | FR-CU-04 |
+| GET | /api/sellers/{sellerId}/customers/{id} | A customer with subscriptions, bills and payments | FR-CU-04 |
+| GET | /api/sellers/{sellerId}/customers/{id}/export | Export a customer's data | FR-CU-05 |
+| POST | /api/sellers/{sellerId}/customers/{id}/erase | Delete a customer's personal data | FR-CU-06 – FR-CU-08 |
+| GET | /api/sellers/{sellerId}/subscriptions | List subscriptions | FR-RP-02 |
+| POST | /api/sellers/{sellerId}/subscriptions/{id}/change | Change price, seats or coupon | FR-SB-20 – FR-SB-25 |
+| POST | /api/sellers/{sellerId}/subscriptions/{id}/cancel | Cancel at period end or at once | FR-SB-16, FR-SB-26, FR-SB-28 |
+| POST | /api/sellers/{sellerId}/subscriptions/{id}/uncancel | Undo a cancellation at period end | FR-SB-27 |
+| POST | /api/sellers/{sellerId}/payments/{id}/refunds | Refund a payment | FR-RF-04 – FR-RF-06 |
+| POST | /api/sellers/{sellerId}/payments/{id}/manual-refunds | Record a manual Pix refund | FR-RF-07 |
+| GET | /api/sellers/{sellerId}/disputes | List disputes | FR-RF-09, FR-RF-13 |
+| GET | /api/sellers/{sellerId}/invoices | List invoices and their state | FR-IV-10 |
+| GET | /api/sellers/{sellerId}/reports/charged | Charged, refunded and kept | FR-RP-01 |
+| GET | /api/sellers/{sellerId}/reports/failures | Failed payments, PastDue and Suspended subscriptions | FR-RP-02 |
+| GET | /api/sellers/{sellerId}/reports/due | Open bills and coming renewals | FR-RP-03 |
+| GET | /api/sellers/{sellerId}/history | The change history | FR-RP-05 |
+
+### 5.7 Checkout (anonymous, by public identifier)
+
+| Method | Path | Description | Requirement |
+| --- | --- | --- | --- |
+| GET | /api/checkouts/{publicId} | The checkout: product, price, amounts, state, methods | FR-AU-13, FR-CK-06, FR-CK-09 |
+| PUT | /api/checkouts/{publicId}/customer | The customer's email, name, country and tax number | FR-CK-07, FR-CK-08 |
+| PUT | /api/checkouts/{publicId}/coupon | Apply a typed coupon code | FR-CP-04, FR-CP-08 |
+| POST | /api/checkouts/{publicId}/payments | Start a payment: card token, Pix, Pix Automático, PayPal or manual Pix | FR-CK-10 – FR-CK-19 |
+| GET | /api/checkouts/{publicId}/state | The checkout's state, read until paid | FR-CK-15, FR-CK-21 |
+
+### 5.8 Customer Area
+
+| Method | Path | Description | Requirement |
+| --- | --- | --- | --- |
+| POST | /api/customer-area/{sellerId}/links | Email a session link | FR-CA-02 |
+| POST | /api/customer-area/sessions | Open a session from a link's token | FR-CA-03, FR-AU-10 |
+| DELETE | /api/customer-area/session | Sign out | FR-CA-08, FR-AU-11 |
+| GET | /api/customer-area/subscriptions | Subscriptions and their methods | FR-CA-04 |
+| GET | /api/customer-area/bills | Bills, payments, refunds, receipts and invoices | FR-CA-05, FR-IV-10 |
+| GET | /api/customer-area/receipts/{id} | Download a receipt | FR-CA-05 |
+| PUT | /api/customer-area/details | Change name, country and tax number | FR-CA-06 |
+| POST | /api/customer-area/subscriptions/{id}/change | Change plan or seats | FR-SB-20 – FR-SB-25 |
+| POST | /api/customer-area/subscriptions/{id}/cancel | Cancel | FR-SB-26 |
+| POST | /api/customer-area/subscriptions/{id}/uncancel | Undo a cancellation | FR-SB-27 |
+| PUT | /api/customer-area/subscriptions/{id}/methods | Choose default and backup | FR-PM-05 |
+| GET | /api/customer-area/payment-methods | List saved methods | FR-PM-04 |
+| POST | /api/customer-area/payment-methods | Save a card or PayPal account, or authorize Pix Automático | FR-PM-01 – FR-PM-03 |
+| DELETE | /api/customer-area/payment-methods/{id} | Remove a method | FR-PM-07, FR-PM-08 |
+| POST | /api/customer-area/bills/{id}/payments | Pay an overdue bill | FR-SB-17 |
+| POST | /api/customer-area/payments/{id}/refund | Ask for a refund within 7 days | FR-RF-01 – FR-RF-03 |
+
+A bill's pay link in an email opens `/api/bills/{publicId}` anonymously for that bill only, as a checkout
+is opened (FR-SB-17).
+
+### 5.9 App API and Events
+
+| Method | Path | Description | Requirement |
+| --- | --- | --- | --- |
+| GET | /api/v1/products | Products and prices not archived | FR-CT-10 |
+| POST | /api/v1/checkouts | Open a checkout | FR-CK-01 – FR-CK-05 |
+| GET | /api/v1/checkouts/{id} | Read a checkout | FR-CK-21 |
+| POST | /api/v1/checkouts/{id}/cancel | Cancel an open checkout | FR-CK-29 |
+| POST | /api/v1/customers | Create a customer | FR-CU-01 – FR-CU-03 |
+| GET | /api/v1/customers | Find customers by reference or email | FR-CU-03 |
+| GET | /api/v1/customers/{id} | A customer with subscriptions, bills and payments | FR-CU-03 |
+| POST | /api/v1/customers/{id}/session-links | Create a customer-area session link | FR-CA-01 |
+| GET | /api/v1/subscriptions/{id} | Read a subscription, with whether it gives access | FR-EV-13 |
+| POST | /api/v1/subscriptions/{id}/change | Change price or seats | FR-SB-20 – FR-SB-25 |
+| PUT | /api/v1/subscriptions/{id}/coupon | Set the coupon | FR-CP-07 |
+| DELETE | /api/v1/subscriptions/{id}/coupon | Remove the coupon | FR-CP-07 |
+| POST | /api/v1/subscriptions/{id}/cancel | Cancel at period end or at once | FR-SB-26 |
+| POST | /api/v1/subscriptions/{id}/uncancel | Undo a cancellation | FR-SB-27 |
+
+Events sent to apps (FR-EV-05), under Standard Webhooks:
+
+| Type | When |
+| --- | --- |
+| `checkout.paid` | A checkout is paid |
+| `checkout.failed` | A checkout's payment fails |
+| `checkout.expired` | A checkout expires unpaid |
+| `checkout.canceled` | The app cancels a checkout |
+| `subscription.created` | A paid checkout creates a subscription |
+| `subscription.updated` | Its price, quantity, coupon, cancellation at period end or payment methods change |
+| `subscription.renewed` | A period's bill is paid |
+| `subscription.past_due` | A renewal fails |
+| `subscription.suspended` | It is suspended, unpaid or after a lost dispute |
+| `subscription.reactivated` | A PastDue or Suspended subscription is paid |
+| `subscription.canceled` | It is canceled |
+| `subscription.trial_ending` | Its trial ends in 3 days |
+| `bill.paid` | A bill is paid |
+| `payment.failed` | A payment fails |
+| `refund.succeeded` | A refund succeeds |
+| `refund.failed` | A refund fails |
+| `dispute.opened` | A dispute is opened |
+| `dispute.closed` | A dispute is won or lost |
+| `invoice.issued` | Tabularius issues an invoice |
+| `invoice.canceled` | Tabularius cancels an invoice |
+| `customer.deleted` | A customer's personal data is deleted |
+
+### 5.10 Notifications In, and the Outside Services
+
+| Method | Path | Description | Requirement |
+| --- | --- | --- | --- |
+| POST | /webhooks/{company}/{paymentAccountPublicId} | A payment company's notification | FR-GW-07 – FR-GW-13 |
+| POST | /webhooks/tabularius | Tabularius' result for an invoice | FR-IV-07 |
+
+What each company serves, and how its notifications are verified:
+
+| Company | Card | Pix | Pix Automático | PayPal account | Currencies | Notification verification |
+| --- | --- | --- | --- | --- | --- | --- |
+| Stripe | Payment Element; saved cards charged off-session | ✅ | ✅ | ❌ | BRL, USD | Signature under the webhook secret (FR-GW-08) |
+| Pagar.me | Tokenized in the browser; wallet | ✅ | ❌ | ❌ | BRL | Object read back from the API (FR-GW-11) |
+| PagBank | Encrypted in the browser; stored card | ✅ | ❌ | ❌ | BRL | Authenticity token (FR-GW-09) |
+| PayPal | ❌ | ❌ | ❌ | ✅, saved where PayPal allows | BRL, USD | PayPal's signature verification (FR-GW-10) |
+
+**Heimdall.** The API relays the sign-in of the platform admin and members to Heimdall for Moneta's scope,
+as a client system of Heimdall does, and validates Heimdall's access tokens (FR-AU-01, FR-AU-02). Moneta is
+an application of its own scope in Heimdall. To invite sellers and members it calls Heimdall's
+registration invitations for Moneta's scope as that application (FR-PL-02). **This depends on a change in
+Heimdall**, which today lets only a scope's owners and System Admins send registration invitations: an
+application of an invite-only scope must be able to send them to its scope when the scope's owner allows
+it in Heimdall's UI, tracked in [artur-rios/heimdall-api#341](https://git.techcraftsmen.net/artur-rios/heimdall-api/issues/341). Moneta's scope points its registration invitation address at Moneta's UI. When Moneta
+no longer needs invitations, its scope opens and people register from Moneta's UI through Heimdall.
+
+**Hermes.** Every email goes through Hermes, with Moneta's own API key there (FR-EM-01).
+
+**Tabularius.** Moneta needs three things of it, through the invoice interface (FR-IV-06): to request an
+NFS-e for a paid bill, with the seller's tax number, the customer's name, email, country and tax number,
+the bill's lines, total and date, and Moneta's invoice identifier; to request an invoice's cancellation;
+and to be told each outcome by a signed notification. Tabularius' own specification defines the API that
+carries them.
+
+---
+
+## 6. Non-Functional Requirements
+
+| ID | Category | Requirement |
+| --- | --- | --- |
+| NFR-01 | Performance | The UI shall show a checkout ready to pay within 2 seconds of the customer opening it. |
+| NFR-02 | Performance | The API shall answer 95% of requests within 500 ms, not counting the time the payment companies take. |
+| NFR-03 | Performance | The API shall confirm a payment within 10 seconds of the company's notification arriving. |
+| NFR-04 | Performance | The scheduler shall make the first delivery of an event within 1 minute of the event. |
+| NFR-05 | Performance | The scheduler shall run its work every minute. |
+| NFR-06 | Availability | The first version states no availability target; Moneta runs on the owner's infrastructure. |
+| NFR-07 | Security | No card number, CVV or card data but a saved method's token, brand, last four digits and expiry shall reach the API, its logs or its database; a test inspects every request the checkout sends and the stored data. |
+| NFR-08 | Security | The system shall never log a payment credential, webhook secret, API key, access token, session link or token, invitation token, notification body, CPF or CNPJ. |
+| NFR-09 | Security | The API shall encrypt payment credentials and webhook secrets with AES-256-GCM under a versioned master key held outside the database, and shall be able to re-encrypt them under a new master key. |
+| NFR-10 | Security | The system shall carry all traffic between browsers, apps, the API, the payment companies, Heimdall, Hermes and Tabularius over TLS. |
+| NFR-11 | Security | The API shall rate-limit its anonymous endpoints (checkouts, session link requests, invitations and notifications) per address. |
+| NFR-12 | Security | The checkout page shall run scripts only from Moneta and the payment companies, under a content security policy. |
+| NFR-13 | Isolation | Every endpoint shall have a test showing that a record of another seller answers as if it did not exist. |
+| NFR-14 | Reliability | The scheduler shall be safe with several instances running: each piece of work is claimed by one instance only, and no period is billed or charged twice. |
+| NFR-15 | Reliability | A notification applied twice, or an App API request repeated with its idempotency key, shall change nothing the second time. |
+| NFR-16 | Reliability | A failure at Hermes, Tabularius or an app's endpoint shall never undo or hold back a payment, and shall be retried. |
+| NFR-17 | Correctness | Every amount shall be computed in whole minor units, never in floating point. |
+| NFR-18 | Privacy | The API shall use customers' personal data only to bill them, as the sellers' processor under LGPD and GDPR. |
+| NFR-19 | Recoverability | The production database shall be backed up by the owner's infrastructure, with a written restore procedure. |
+| NFR-20 | Usability | The UI shall be usable from a 360-pixel-wide phone screen to a desktop. |
+| NFR-21 | Usability | The UI shall offer every page in Portuguese (Brazil) and English. |
+| NFR-22 | Observability | The API shall write structured logs, expose metrics for payments, failures, renewals and deliveries, and answer health checks, as the [Operations & Infrastructure Document](Operations%20%26%20Infrastructure%20Document.md) sets out. |
+| NFR-23 | Maintainability | `moneta-api` shall keep merged line coverage at or above 90%; `moneta-ui` shall record its coverage. |
+| NFR-24 | Portability | The UI shall run in current desktop and mobile browsers, and build for Android later from the same code. |
+
+---
+
+## 7. Authorization Matrix
+
+| Operation | Anonymous | Customer | Viewer | Admin | Owner | Platform admin | App | Payment company | Tabularius | Scheduler |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Sign in through Heimdall | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Invite, list and revoke sellers' invitations | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Accept an invitation | ⚠️ signed in, to their own email | ❌ | ⚠️ same | ⚠️ same | ⚠️ same | ⚠️ same | ❌ | ❌ | ❌ | ❌ |
+| List, suspend and reactivate sellers | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Read anything in a seller, but secrets | ❌ | ❌ | ⚠️ own seller | ⚠️ own seller | ⚠️ own seller | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Invite, change and remove members | ❌ | ❌ | ❌ | ❌ | ⚠️ never the last Owner | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Leave a seller | ❌ | ❌ | ✅ | ✅ | ⚠️ not the last Owner | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Change settings | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Connect, order, change and remove payment accounts | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Turn manual Pix and invoices on or off | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Confirm or reject manual Pix payments | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Manage integrations, API keys and endpoints; resend events | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Manage products, prices and coupons | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Read the catalogue | ❌ | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ |
+| Open and cancel checkouts | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ⚠️ expire only |
+| Pay a checkout or an emailed bill | ⚠️ with its public identifier | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Create and read customers | ❌ | ⚠️ themselves | ⚠️ read | ⚠️ read | ⚠️ read | ❌ | ✅ | ❌ | ❌ | ❌ |
+| Export or delete a customer's data | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ⚠️ after retention |
+| Change price, seats or coupon of a subscription | ❌ | ⚠️ own, not the coupon | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ |
+| Cancel a subscription, or undo it | ❌ | ⚠️ own | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ | ❌ | ⚠️ after suspension |
+| Manage payment methods | ❌ | ⚠️ own | ❌ | ❌ | ❌ | ❌ | ❌ | ⚠️ report revoked | ❌ | ❌ |
+| Ask for an automatic refund | ❌ | ⚠️ own payment, within 7 days | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ⚠️ late checkout payment |
+| Refund a payment | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Open a customer session | ⚠️ with a valid session link | ✅ | ❌ | ❌ | ❌ | ❌ | ⚠️ create the link | ❌ | ❌ | ❌ |
+| Read reports and change history | ❌ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Notify payments, refunds, disputes and authorizations | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ⚠️ verified | ❌ | ❌ |
+| Report an invoice's outcome | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ⚠️ verified | ❌ |
+| Renew, retry, remind, suspend, expire, deliver, delete | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
+
+Legend: ✅ allowed · ⚠️ allowed under the stated condition · ❌ denied.
+
+Every allowed operation stays inside one seller (FR-AU-06). The platform admin acts inside a seller only
+as a member of it. A member of a suspended seller may read but change nothing (FR-PL-14).
+
+---
+
+## 8. Lifecycle and Deletion Strategy
+
+```mermaid
+flowchart TD
+    A[Something ends] --> B{What?}
+    B -->|Product, price or coupon| C[Archived: out of new checkouts,<br/>kept for existing subscriptions]
+    B -->|Payment account removed| D[State Removed; out of every order;<br/>its saved methods Unusable;<br/>its payments kept]
+    B -->|API key or integration| E[Revoked or deleted:<br/>refused at once, history kept]
+    B -->|Member removed or leaves| F[Membership deleted;<br/>change history keeps their identity]
+    B -->|Subscription| G{Unpaid or chosen?}
+    G -->|Unpaid 14 days| H[Suspended]
+    H -->|Seller's suspension period passes| I[Canceled; open bills void]
+    G -->|Canceled at once or at period end| I
+    B -->|Customer asks for deletion| J[Subscriptions canceled at once;<br/>methods removed at the companies;<br/>name, email, tax number, reference erased]
+    J --> K[Bills, payments, refunds, receipts,<br/>invoice references kept]
+    I --> K
+    K --> L{Retention period passed,<br/>counted from the year's end?}
+    L -->|No| K
+    L -->|Yes| M[Scheduler deletes them,<br/>and the customer when nothing is left]
+    B -->|Checkout, session link, idempotency record| N[Expire on their own;<br/>deleted by the scheduler]
+```
+
+- Nothing is deleted that tax law requires to keep: fiscal records outlive a customer's personal data, and
+  are deleted only when the seller's retention period has passed (FR-CU-07, FR-CU-09).
+- A price used by a checkout is never changed or deleted; it can only be archived (FR-CT-07, FR-CT-08).
+- A Canceled subscription is never resumed; the customer buys again (FR-SB-29).
+- A seller is never deleted in the first version; the platform admin suspends it (FR-PL-11).
+- Removing a payment account never deletes a payment it took (FR-PA-13).
+- Company notifications keep only their identifier and times, never their bodies, so a repeat is detected
+  without storing what it carried (FR-GW-13, NFR-08).
+
+---
+
+## 9. Traceability
+
+| Feature | Requirements |
+| --- | --- |
+| F-01 Sign-in and access | FR-AU-01 through FR-AU-13 |
+| F-02 Sellers by invitation | FR-PL-01 through FR-PL-14 |
+| F-03 Seller teams | FR-MB-01 through FR-MB-10 |
+| F-04 Seller settings | FR-ST-01 through FR-ST-07 |
+| F-05 Payment accounts and fallback | FR-PA-01 through FR-PA-14, FR-GW-01 through FR-GW-14 |
+| F-06 Apps | FR-IN-01 through FR-IN-08 |
+| F-07 Webhooks to apps | FR-EV-01 through FR-EV-13 |
+| F-08 Catalogue | FR-CT-01 through FR-CT-10 |
+| F-09 Coupons | FR-CP-01 through FR-CP-08 |
+| F-10 Checkout | FR-CK-01 through FR-CK-31 |
+| F-11 Subscriptions and renewals | FR-SB-01 through FR-SB-31 |
+| F-12 Payment methods | FR-PM-01 through FR-PM-09 |
+| F-13 Refunds and disputes | FR-RF-01 through FR-RF-14 |
+| F-14 Receipts and invoices | FR-IV-01 through FR-IV-10 |
+| F-15 Customer area | FR-CA-01 through FR-CA-08 |
+| F-16 Customers and privacy | FR-CU-01 through FR-CU-10 |
+| F-17 Seller insight | FR-RP-01 through FR-RP-06 |
+| F-18 Emails | FR-EM-01 through FR-EM-10 |
+
+| Area | Use cases that exercise its requirements |
+| --- | --- |
+| AU | UC-01, UC-02, UC-03, UC-04, UC-05, UC-06, UC-07, UC-08, UC-09, UC-10, UC-11, UC-12, UC-13, UC-14, UC-15, UC-16, UC-17, UC-18, UC-19, UC-20, UC-21, UC-22, UC-23, UC-24, UC-25, UC-28, UC-29, UC-30, UC-31, UC-32, UC-33, UC-34, UC-35, UC-37, UC-38, UC-39, UC-40, UC-41, UC-43, UC-44 |
+| PL | UC-01, UC-02, UC-03, UC-04, UC-05, UC-19, UC-20, UC-21, UC-22, UC-23, UC-24, UC-26 |
+| MB | UC-04, UC-05, UC-06 |
+| ST | UC-07 |
+| PA | UC-08, UC-09, UC-10, UC-11, UC-32 |
+| GW | UC-20, UC-21, UC-22, UC-23, UC-26, UC-27, UC-34, UC-35 |
+| IN | UC-13, UC-19 |
+| EV | UC-14, UC-15, UC-20, UC-23, UC-24, UC-25, UC-26, UC-27, UC-28, UC-29, UC-30, UC-33, UC-34, UC-35, UC-36, UC-41 |
+| CT | UC-16, UC-17, UC-19 |
+| CP | UC-18, UC-19, UC-20, UC-26, UC-28 |
+| CK | UC-19, UC-20, UC-21, UC-22, UC-23, UC-24, UC-25, UC-28, UC-29 |
+| SB | UC-26, UC-27, UC-28, UC-29, UC-30 |
+| PM | UC-26, UC-31, UC-32 |
+| RF | UC-33, UC-34, UC-35 |
+| IV | UC-12, UC-33, UC-34, UC-36, UC-39 |
+| CA | UC-37, UC-38, UC-39 |
+| CU | UC-19, UC-40, UC-41, UC-42 |
+| RP | UC-03, UC-43, UC-44 |
+| EM | UC-01, UC-04, UC-20, UC-21, UC-26, UC-27, UC-29, UC-33, UC-34, UC-36, UC-38, UC-39 |
+
+| Business Rule | Realized by |
+| --- | --- |
+| BR-01 | FR-AU-06, FR-AU-07, FR-AU-12, FR-AU-13, NFR-13 |
+| BR-02 | FR-PL-01, FR-PL-06 |
+| BR-03 | FR-PL-09 |
+| BR-04 | FR-AU-01, FR-AU-02, FR-AU-10 |
+| BR-05 | FR-AU-05, FR-PA-05 |
+| BR-06 | FR-MB-06, FR-MB-07, FR-MB-08, FR-MB-09 |
+| BR-07 | FR-PL-10, FR-PL-11, FR-PL-12, FR-PL-13, FR-PL-14 |
+| BR-08 | FR-PA-01, FR-GW-01 |
+| BR-09 | FR-PA-07, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-05 |
+| BR-10 | FR-PA-04, FR-PA-05, NFR-08, NFR-09 |
+| BR-11 | FR-PA-09, FR-CK-10, FR-CK-13 |
+| BR-12 | FR-PM-05, FR-PM-06 |
+| BR-13 | FR-CK-11, FR-PM-04, NFR-07 |
+| BR-14 | FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-10, FR-GW-11, FR-GW-12, FR-GW-13 |
+| BR-15 | FR-PA-14, FR-CK-19, FR-CK-20, FR-CK-31 |
+| BR-16 | FR-CT-05, FR-CK-08 |
+| BR-17 | FR-SB-30 |
+| BR-18 | FR-CK-09 |
+| BR-19 | FR-CT-01, FR-CT-02, FR-CT-06 |
+| BR-20 | FR-CT-07 |
+| BR-21 | FR-CT-09 |
+| BR-22 | FR-CT-05, FR-CK-25 |
+| BR-23 | FR-CK-25, FR-CK-26 |
+| BR-24 | FR-CK-03, FR-SB-03 |
+| BR-25 | FR-CP-01, FR-CP-05, FR-CP-07 |
+| BR-26 | FR-CP-08, FR-ST-07, FR-CK-01 |
+| BR-27 | FR-CK-01, FR-CK-28 |
+| BR-28 | FR-CK-09 |
+| BR-29 | FR-CK-07 |
+| BR-30 | FR-CK-16, FR-CK-17, FR-SB-06 |
+| BR-31 | FR-SB-01, FR-EV-13 |
+| BR-32 | FR-SB-02 |
+| BR-33 | FR-SB-03, FR-SB-04, FR-SB-05, FR-SB-06, FR-SB-07 |
+| BR-34 | FR-SB-10, FR-SB-11, FR-SB-12, FR-SB-13, FR-SB-17 |
+| BR-35 | FR-SB-14 |
+| BR-36 | FR-SB-15, FR-SB-16, FR-SB-19, FR-ST-04 |
+| BR-37 | FR-SB-20, FR-SB-21, FR-SB-22, FR-SB-23, FR-SB-24 |
+| BR-38 | FR-SB-25 |
+| BR-39 | FR-SB-26, FR-SB-27, FR-SB-28, FR-SB-29 |
+| BR-40 | FR-RF-01, FR-RF-03, FR-RF-14 |
+| BR-41 | FR-RF-05, FR-RF-06 |
+| BR-42 | FR-RF-09, FR-RF-10, FR-RF-11, FR-RF-12, FR-RF-13 |
+| BR-43 | FR-IV-03, FR-IV-04 |
+| BR-44 | FR-IV-01, FR-IV-05, FR-IV-07, FR-IV-08, FR-IV-09 |
+| BR-45 | FR-AU-10, FR-AU-11, FR-CA-01, FR-CA-02, FR-CA-03 |
+| BR-46 | FR-CU-01, FR-CU-02 |
+| BR-47 | FR-IN-02, FR-IN-03, FR-IN-05 |
+| BR-48 | FR-EV-05, FR-EV-06, FR-EV-07, FR-EV-08, FR-EV-09 |
+| BR-49 | FR-CK-02 |
+| BR-50 | FR-SB-31, NFR-17 |
+| BR-51 | FR-EM-02, FR-EM-03, FR-EM-04 |
+| BR-52 | FR-CU-05, FR-CU-06, FR-CU-07, FR-CU-08, NFR-18 |
+| BR-53 | FR-ST-06, FR-CU-07, FR-CU-09 |
+| BR-54 | FR-RP-04, FR-RP-05 |
