@@ -123,8 +123,12 @@ moneta-api/
 │   │                                                 the registration of each company's gateway package and factory)
 │   └── Presentation/ArturRios.Moneta.WebApi         (controllers, inbound webhooks, scheduler)
 ├── tests/                      (see the Testing Specification)
+├── tools/ArturRios.Moneta.OpenApiGen   (writes the OpenAPI document without a running API)
 ├── docs/openapi/moneta.json    (the committed OpenAPI document)
+├── docs/operations/            (backup and restore)
 ├── ci/                         (check scripts, coverage gate)
+├── scripts/                    (the OpenAPI document, coverage and vulnerability checks)
+├── docker/                     (the image's entrypoint)
 ├── .config/dotnet-tools.json
 ├── Directory.Packages.props
 ├── Dockerfile
@@ -156,10 +160,14 @@ moneta-ui/
 │   │       └── (each: data/, domain/, presentation/)
 │   └── shared/                 (money and date formatting, widgets, the session)
 ├── packages/moneta_api_client/ (generated from moneta-api's OpenAPI document)
+├── api/moneta.json             (the copy of moneta-api's OpenAPI document the client is generated from)
+├── tool/                       (the client's generator)
 ├── l10n/                       (Portuguese (Brazil) and English)
 ├── test/
 ├── integration_test/
+├── test_driver/                (flutter drive's entry point for the journeys)
 ├── web/                        (index.html, icons)
+├── docker/                     (the image's nginx configuration and Content Security Policy)
 ├── ci/
 ├── Dockerfile
 ├── yggdrasil.yml
@@ -178,6 +186,7 @@ moneta-docs/
 ├── static/api/openapi/         (a copy of moneta-api's OpenAPI document)
 ├── assets/, layouts/, i18n/
 ├── hugo.toml, go.mod, package.json
+├── scripts/                    (the site checker and its required pages)
 ├── ci/
 ├── Dockerfile
 ├── yggdrasil.yml
@@ -189,7 +198,7 @@ moneta-docs/
 
 | ID | Requirement |
 | --- | --- |
-| IR-01 | `moneta-api` shall be a .NET solution with the Domain, Command, Query, Shared, Data, Infrastructure, four Payments and WebApi projects of §2.3, sharing their target framework and compiler settings through `Directory.Build.props` and their package versions through `Directory.Packages.props`. |
+| IR-01 | `moneta-api` shall be a .NET solution with the Domain, Command, Query, Shared, Data, Infrastructure and WebApi projects of §2.3, sharing their target framework and compiler settings through `Directory.Build.props` and their package versions through `Directory.Packages.props`. |
 | IR-02 | `moneta-api` shall start through `ArturRios.Util.WebApi`'s `WebApiStartup`, with controllers, Swagger in the environments that allow it, forwarded headers, and CORS for the configured `moneta-ui` origins. |
 | IR-03 | `moneta-api` shall serve two API surfaces: the App API under `/api/v1/`, authenticated by API key, and the UI API under `/api/`, authenticated by Heimdall's tokens for members and the platform admin, by Moneta's customer session tokens for the customer area, and anonymously for a checkout by its public identifier; and inbound webhooks under `/webhooks/`, anonymous and verified by each handler before anything else. |
 | IR-04 | `moneta-api` shall apply its EF Core migrations with a `--migrate` command, check its configuration with `--validate-configuration`, and refuse to start when a required setting is missing. |
@@ -208,7 +217,7 @@ moneta-docs/
 | IR-17 | `moneta-ui`'s web build shall be served by a static server image answering `/healthz`, with a Content Security Policy that allows scripts and frames only from Moneta and the payment companies' documented addresses. |
 | IR-18 | `moneta-ui` shall have a `yggdrasil.yml` defining the checks `analyze-and-test` (formatting, analysis, tests with coverage and no threshold), `api-client-drift`, `integration` and `build-web`; the file is the owner's to merge. |
 | IR-19 | `moneta-docs` shall hold a Hugo site with the Docsy theme, in English and Portuguese (Brazil): a home page that says what Moneta is and for whom, and three documentation sections, for customers (paying, the customer area, refunds), for sellers (the seller area, payment accounts, invoices) and for developers (the App API, webhooks, `ArturRios.Billing.Moneta`). |
-| IR-20 | `moneta-docs`' developer documentation shall publish `moneta-api`'s OpenAPI document, copied into the site by yggdrasil's sync from `moneta-api` on every push to its `main`, as `heimdall-docs` receives Heimdall's. |
+| IR-20 | `moneta-docs`' developer documentation shall publish `moneta-api`'s OpenAPI document, copied into the site by yggdrasil's sync from `moneta-api` on every push to its `main`, as `heimdall-docs` receives Heimdall's. The sync comes with the `moneta` system (IR-26); until then the copy is committed by hand. |
 | IR-21 | `moneta-docs` shall build its site into a static server image answering `/healthz`, with a `yggdrasil.yml` defining the check `build`, as `fortuna-docs` does. |
 | IR-22 | Heimdall shall have a Moneta scope owned by the owner, with registration mode `InviteOnly`, its registration-invitation and password-reset link bases pointing at `moneta-ui`'s pages, and Moneta registered as an application of the scope with a secret, documented in `moneta-api`'s README. |
 | IR-23 | Heimdall shall let an application of an invite-only scope send registration invitations to that scope when the scope's owner allows it in Heimdall's UI. This is a change to Heimdall, delivered in Heimdall's repositories before UC-01 and tracked in [artur-rios/heimdall-api#341](https://git.techcraftsmen.net/artur-rios/heimdall-api/issues/341). |
@@ -257,7 +266,7 @@ seller area, and they are stored encrypted (IR-07).
 | Heimdall | `MONETA_HEIMDALL_BASE_URL`, `MONETA_HEIMDALL_SCOPE_ID`, `MONETA_HEIMDALL_JWKS_URL`, `MONETA_HEIMDALL_TOKEN_ISSUER`, `MONETA_HEIMDALL_TOKEN_AUDIENCE`, `MONETA_HEIMDALL_APPLICATION_ID`, `MONETA_HEIMDALL_APPLICATION_SECRET` (secret), `MONETA_HEIMDALL_CALLER_KEY` (secret, optional) | Members' tokens are verified against the keys Heimdall publishes; the application's secret is exchanged for an application token to send invitations; the caller key is one of Heimdall's `HEIMDALL_TRUSTED_CALLER_KEYS`, as in `fortuna-api` |
 | Platform admin | none | The platform admin is recognized from Heimdall's token: the Scope Admin role in Moneta's scope (BR-04) |
 | Customer sessions | `MONETA_CUSTOMER_SESSION_SIGNING_KEY` (secret), `MONETA_CUSTOMER_SESSION_SIGNING_KEY_PREVIOUS` (secret, optional), `MONETA_CUSTOMER_LINK_MINUTES`, `MONETA_CUSTOMER_SESSION_IDLE_MINUTES` | 15 and 30 |
-| Hermes | `MONETA_HERMES_BASE_URL`, `MONETA_HERMES_API_KEY` (secret), `MONETA_EMAIL_FROM_ADDRESS` | Emails go out in the seller's name from Moneta's address |
+| Hermes | `MONETA_HERMES_BASE_URL`, `MONETA_HERMES_API_KEY` (secret), `MONETA_EMAIL_FROM_ADDRESS` | Emails go out in the seller's name from Moneta's address. Hermes takes the sender from its API key and has no `from` field, so the address is checked at startup but not sent |
 | Tabularius *(later release)* | `MONETA_TABULARIUS_BASE_URL`, `MONETA_TABULARIUS_API_KEY` (secret), `MONETA_TABULARIUS_WEBHOOK_SECRET` (secret), `MONETA_INVOICES_ENABLED` | Until Tabularius exists, `MONETA_INVOICES_ENABLED=false` hides the invoices setting |
 | Public addresses | `MONETA_UI_BASE_URL`, `MONETA_API_PUBLIC_URL` | Links in emails and checkouts; the inbound webhook addresses shown to sellers when they connect a payment account |
 | Scheduler | `MONETA_SCHEDULER_ENABLED`, `MONETA_SCHEDULER_INTERVAL_SECONDS` | `true` and 60; turned off in functional tests, which run one pass by hand |
@@ -266,7 +275,7 @@ seller area, and they are stored encrypted (IR-07).
 | Idempotency | `MONETA_IDEMPOTENCY_RETENTION_HOURS` | At least 24 |
 | Outbound HTTP | `MONETA_HTTP_TIMEOUT_SECONDS`, `MONETA_HTTP_MAX_RESPONSE_BYTES` | Bounds on every typed client |
 | Rate limits | `MONETA_RATE_LIMIT_*` | Per address and per target on the anonymous endpoints |
-| Web | `MONETA_CORS_ORIGINS` | `moneta-ui`'s origins |
+| Web | `MONETA_CORS_ORIGINS`, `MONETA_TRUSTED_PROXIES` | `moneta-ui`'s origins; the reverse proxies, as addresses or networks, whose `X-Forwarded-For` and `X-Forwarded-Proto` the API believes (none by default), so the rate limits count the client's address |
 | Logging | `MONETA_LOG_PATH`, `MONETA_LOG_RETENTION_DAYS` | |
 | Metrics | `MONETA_METRICS_PORT` | 9464, never published; `0` turns metrics and detailed health off |
 

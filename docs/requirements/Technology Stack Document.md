@@ -46,7 +46,7 @@ belongs to.
 
 | Concern | Choice | Notes |
 | --- | --- | --- |
-| Back-end runtime | **.NET 10** (`net10.0`): SDK `10.0.404` (`global.json`, `rollForward: latestFeature`), ASP.NET Core runtime `10.0.15` | ASP.NET Core; the Web API uses `Microsoft.NET.Sdk.Web`, libraries `Microsoft.NET.Sdk` |
+| Back-end runtime | **.NET 10** (`net10.0`): SDK `10.0.404` (`global.json`, `rollForward: latestFeature`), ASP.NET Core runtime `10.0.16` | ASP.NET Core; the Web API uses `Microsoft.NET.Sdk.Web`, libraries `Microsoft.NET.Sdk` |
 | Back-end language | **C# 14** | The framework default, not set explicitly; `Nullable` and `ImplicitUsings` enabled in `Directory.Build.props` |
 | Front-end framework | **Flutter `3.50.1`** (stable), pinned in `ci/flutter-env.sh` as in `fortuna-ui` | Built for the web in the first version; Android later from the same repository |
 | Front-end language | **Dart**, SDK constraint `^3.13.2` | The Dart that ships with the pinned Flutter |
@@ -64,22 +64,22 @@ Pinned at the versions `heimdall-api` runs.
 | Package | Version | Used by | Role |
 | --- | --- | --- | --- |
 | **ArturRios.Util** | `2.3.2` | Domain, Command, Shared, Data | `DataOutput<T>`, HTTP helpers, cryptographically strong random text |
-| **ArturRios.Util.WebApi** | `6.0.2` | WebApi | `WebApiStartup`, environment configuration, the security stack, Swagger and `ToActionResult` |
-| **ArturRios.Jwt** | `1.5.0` | WebApi | Validates Heimdall's ES256 tokens against the keys Heimdall publishes, and signs Moneta's customer session tokens |
+| **ArturRios.Util.WebApi** | `6.0.3` | WebApi | `WebApiStartup`, environment configuration, the security stack, Swagger and `ToActionResult` |
+| **ArturRios.Jwt** | `1.5.1` | WebApi | Validates Heimdall's ES256 tokens against the keys Heimdall publishes, and signs Moneta's customer session tokens |
 | **ArturRios.Mediator** | `2.0.4` | Command, Query, WebApi | CQRS command and query dispatch |
 | **ArturRios.Data.Relational.Core** | `5.0.4` | Domain, Command, Query, Shared | Entities, repositories and the EF Core context base |
 | **ArturRios.Data.PostgreSql** | `4.0.4` | Data | PostgreSQL binding for the relational core, which brings the Npgsql EF Core provider |
-| **ArturRios.Util.Test** | `6.1.2` | every test project | Test attributes, `WebApiTest<TEntryPoint>`, repository fakes, `CustomAssert` |
+| **ArturRios.Util.Test** | `6.1.3` | every test project | Test attributes, `WebApiTest<TEntryPoint>`, repository fakes, `CustomAssert` |
 | **ArturRios.Billing.Gateway** | `0.1.0` | Shared, Application, Infrastructure | The payment-gateway interface (FR-GW-01): `IPaymentGateway`, `ICardGateway`, `IPixGateway`, `IPaymentGatewayFactory`, the gateway records and results. Released with `ArturRios.Billing`, from `dotnet-billing` |
 | **ArturRios.Billing.Stripe.Gateway** | `0.1.0` | Infrastructure (registration only) | Stripe's adapter (FR-GW-02), with `StripePaymentGatewayFactory`; from `dotnet-billing-stripe`. Pagar.me's, PagBank's and PayPal's packages come in later releases |
-| **ArturRios.Billing.Testing** | `0.1.0` | the API's test projects | `FakePaymentGateway` and `FakePaymentGatewayFactory`, standing in for the companies; two fakes for fallback |
+| **ArturRios.Billing.Testing** | `0.2.0` | the API's test projects | `FakePaymentGateway` and `FakePaymentGatewayFactory`, standing in for the companies; two fakes for fallback |
 
 ### 3.2 Back end (`moneta-api`): third-party libraries
 
 | Package | Version | Used by | Role |
 | --- | --- | --- | --- |
 | **Stripe.net** | `53.2.1` | `ArturRios.Billing.Stripe.Gateway`, not Moneta | Stripe's official .NET library, used inside the Stripe gateway package; `moneta-api` references no Stripe.net type |
-| **Microsoft.Extensions.Http** | `10.0.15` | Infrastructure | `IHttpClientFactory` for the typed clients of Heimdall, Hermes, Tabularius and the payment companies |
+| **Microsoft.Extensions.Http** | `10.0.16` | Infrastructure | `IHttpClientFactory` for the typed clients of Heimdall, Hermes, Tabularius and the payment companies |
 | **Microsoft.IdentityModel.JsonWebTokens** | `8.25.0` | WebApi | Token handling under `ArturRios.Jwt` |
 | **Swashbuckle.AspNetCore** | `11.0.1` | WebApi | The OpenAPI document from which `moneta-ui`'s API client is generated |
 
@@ -126,7 +126,7 @@ Pinned at the constraints `fortuna-ui` and `heimdall-ui` use.
 
 | Concern | Choice |
 | --- | --- |
-| Database | **PostgreSQL `18`**, the only supported database: sellers, members, invitations, payment accounts (credentials encrypted), integrations (API keys hashed, secrets encrypted), catalogue, coupons, customers, payment methods (tokens only), checkouts, subscriptions, bills, payments, refunds, disputes, receipts, invoice references, events and their deliveries, idempotency records, processed company notifications and the change history |
+| Database | **PostgreSQL `19`**, the only supported database: sellers, members, invitations, payment accounts (credentials encrypted), integrations (API keys hashed, secrets encrypted), catalogue, coupons, customers, payment methods (tokens only), checkouts, subscriptions, bills, payments, refunds, disputes, receipts, invoice references, events and their deliveries, idempotency records, processed company notifications and the change history |
 | Secrets at rest | **AES-256-GCM** with a 96-bit random nonce per value, under a master key from the deployment's secrets, each ciphertext naming the key version that encrypted it so the key can be rotated (§6) |
 | API keys at rest | **SHA-256** of the key; the key itself is shown once |
 | Browser | The member's and the customer's session tokens, as `heimdall-ui` keeps its own |
@@ -140,8 +140,8 @@ The back end's functional tests run against the same PostgreSQL engine, in a con
 
 | Concern | Choice | Version |
 | --- | --- | --- |
-| ORM | **Entity Framework Core**, code-first, with the Npgsql provider brought by `ArturRios.Data.PostgreSql` | `10.0.15` |
-| Migrations | `Microsoft.EntityFrameworkCore.Design` (`dotnet ef`, pinned in `.config/dotnet-tools.json`) | `10.0.15` |
+| ORM | **Entity Framework Core**, code-first, with the Npgsql provider brought by `ArturRios.Data.PostgreSql` | `10.0.16` |
+| Migrations | `Microsoft.EntityFrameworkCore.Design` (`dotnet ef`, pinned in `.config/dotnet-tools.json`) | `10.0.16` |
 | Naming convention | `EFCore.NamingConventions`: `snake_case`, singular | `10.0.1` |
 | Scheduled work | Row locks with `FOR UPDATE SKIP LOCKED` through EF Core's raw SQL | see above |
 
@@ -159,7 +159,7 @@ project, with one implementation each in Infrastructure.
 | --- | --- | --- | --- |
 | Input validation | **FluentValidation** | `12.2.0` | One `IValidator<TCommand>` per command, invoked in the handlers |
 | Logging | **Serilog** (`Serilog`, `Serilog.AspNetCore`) | `4.4.2`; `Serilog.AspNetCore` `10.0.0` | Structured JSON logs; directory and retention from environment variables |
-| Metrics | **OpenTelemetry**: `OpenTelemetry.Extensions.Hosting`, `OpenTelemetry.Instrumentation.AspNetCore`, `OpenTelemetry.Instrumentation.Http`, and the Prometheus exporter `OpenTelemetry.Exporter.Prometheus.AspNetCore` | `1.21.0`, `1.20.2`, `1.20.2`; the exporter `1.20.1-beta.1`, which has no stable release | ASP.NET Core, HTTP client, runtime, EF Core and Npgsql meters and Moneta's own, on the private metrics port |
+| Metrics | **OpenTelemetry**: `OpenTelemetry.Extensions.Hosting`, `OpenTelemetry.Instrumentation.AspNetCore`, `OpenTelemetry.Instrumentation.Http`, and the Prometheus exporter `OpenTelemetry.Exporter.Prometheus.AspNetCore` | `1.21.0`; the exporter `1.21.0-beta.1`, which has no stable release | ASP.NET Core, HTTP client, runtime, EF Core and Npgsql meters and Moneta's own, on the private metrics port |
 | Identity | **Heimdall** | the deployed Heimdall | Members and the platform admin sign in through Heimdall in Moneta's scope; Moneta validates Heimdall's ES256 tokens against its published keys, and calls Heimdall as an application of the scope, with an application token from its secret, to send registration invitations |
 | Customer sessions | **JWT** through `ArturRios.Jwt` | see §3.1 | Short-lived tokens Moneta signs for one customer of one seller, after a single-use link |
 | App authentication | API keys | — | A random key with a seller-visible prefix, sent in the `Authorization` header as a bearer token, matched by its SHA-256 |
@@ -193,7 +193,7 @@ list of the tools.
 | Back-end helpers and doubles | **ArturRios.Util.Test** | see §3.1 | `[UnitFact]`, `[FunctionalFact]`, `WebApiTest<TEntryPoint>`, repository fakes |
 | Back-end mocking | **Moq** | `4.21.0` | The single mocking library for non-repository collaborators |
 | Back-end test data | **Bogus** | `35.6.5` | `Faker<T>` for entities, commands and payloads |
-| Database in tests | **Testcontainers** (`Testcontainers.PostgreSql`) | `4.16.0`, with the `postgres:18-alpine` image | A throwaway PostgreSQL per functional test class |
+| Database in tests | **Testcontainers** (`Testcontainers.PostgreSql`) | `4.17.0`, with the `postgres:19-alpine` image | A throwaway PostgreSQL per functional test class |
 | Payment companies in tests | `FakePaymentGateway` and `FakePaymentGatewayFactory` from `ArturRios.Billing.Testing` | see §3.1 | Scripted outcomes, recorded calls, signed notifications; two fakes for fallback. The gateway packages carry their own tests against their companies' stubs |
 | Outside services in tests | Fake HTTP handlers and local stub endpoints of Moneta's own | — | Heimdall, Hermes and Tabularius answer from recorded responses; nothing reaches the internet |
 | Front-end tests | **flutter_test** (Flutter SDK), **mocktail** `^1.0.5`, **fake_async** `^1.3.3` | as listed | Unit and widget tests; coverage recorded, no threshold |
@@ -207,7 +207,7 @@ list of the tools.
 
 | Category | Package / Tool | Version |
 | --- | --- | --- |
-| Platform | .NET | `10` (`net10.0`): SDK `10.0.404`, runtime `10.0.15` |
+| Platform | .NET | `10` (`net10.0`): SDK `10.0.404`, runtime `10.0.16` |
 | Platform | Flutter | `3.50.1` (stable) |
 | Language | C# | `14` (framework default) |
 | Language | Dart | SDK `^3.13.2` |
@@ -218,23 +218,24 @@ list of the tools.
 | Website | Node.js | LTS |
 | Database | PostgreSQL | `18` |
 | First-party | ArturRios.Util | `2.3.2` |
-| First-party | ArturRios.Util.WebApi | `6.0.2` |
-| First-party | ArturRios.Jwt | `1.5.0` |
+| First-party | ArturRios.Util.WebApi | `6.0.3` |
+| First-party | ArturRios.Jwt | `1.5.1` |
 | First-party | ArturRios.Mediator | `2.0.4` |
 | First-party | ArturRios.Data.Relational.Core | `5.0.4` |
 | First-party | ArturRios.Data.PostgreSql | `4.0.4` |
-| First-party | ArturRios.Util.Test | `6.1.2` |
-| Data | Entity Framework Core, Microsoft.EntityFrameworkCore.Design | `10.0.15` |
+| First-party | ArturRios.Util.Test | `6.1.3` |
+| Data | Entity Framework Core, Microsoft.EntityFrameworkCore.Design | `10.0.16` |
 | Data | EFCore.NamingConventions | `10.0.1` |
-| Back end | Microsoft.Extensions.Http | `10.0.15` |
+| Back end | Microsoft.Extensions.Http | `10.0.16` |
 | Back end | Microsoft.IdentityModel.JsonWebTokens | `8.25.0` |
 | Back end | Swashbuckle.AspNetCore | `11.0.1` |
 | Validation | FluentValidation | `12.2.0` |
 | Logging | Serilog, Serilog.AspNetCore | `4.4.2`, `10.0.0` |
 | Metrics | OpenTelemetry.Extensions.Hosting | `1.21.0` |
-| Metrics | OpenTelemetry.Instrumentation.AspNetCore, OpenTelemetry.Instrumentation.Http | `1.20.2` |
-| Metrics | OpenTelemetry.Exporter.Prometheus.AspNetCore | `1.20.1-beta.1` |
-| Payments | ArturRios.Billing.Gateway, ArturRios.Billing.Stripe.Gateway, ArturRios.Billing.Testing | `0.1.0` |
+| Metrics | OpenTelemetry.Instrumentation.AspNetCore, OpenTelemetry.Instrumentation.Http | `1.21.0` |
+| Metrics | OpenTelemetry.Exporter.Prometheus.AspNetCore | `1.21.0-beta.1` |
+| Payments | ArturRios.Billing.Gateway, ArturRios.Billing.Stripe.Gateway | `0.1.0` |
+| Payments | ArturRios.Billing.Testing | `0.2.0` |
 | Payments | Stripe.net (inside the Stripe gateway package) | `53.2.1` |
 | Payments | Stripe API | `2026-11-18.endive`, as Stripe.net pins it |
 | Payments | Pagar.me API *(later release)* | v5 |
@@ -256,11 +257,11 @@ list of the tools.
 | Back-end tests | coverlet.collector, ReportGenerator | `10.1.1`, `5.6.0` |
 | Back-end tests | Moq | `4.21.0` |
 | Back-end tests | Bogus | `35.6.5` |
-| Back-end tests | Testcontainers.PostgreSql | `4.16.0` (image `postgres:18-alpine`) |
+| Back-end tests | Testcontainers.PostgreSql | `4.17.0` (image `postgres:19-alpine`) |
 | Front-end tests | mocktail, fake_async | `^1.0.5`, `^1.3.3` |
 | Front-end build | build_runner, json_serializable, retrofit_generator, swagger_parser | `^2.17.1`, `^6.15.2`, `^10.3.3`, `^2.3.0` |
 | Front-end lints | flutter_lints | `^6.0.0` |
-| Images | Back-end build and runtime | `mcr.microsoft.com/dotnet/sdk:10.0.404`, `mcr.microsoft.com/dotnet/aspnet:10.0.15` |
+| Images | Back-end build and runtime | `mcr.microsoft.com/dotnet/sdk:10.0.404`, `mcr.microsoft.com/dotnet/aspnet:10.0.16` |
 | Images | Front-end runtime | `nginxinc/nginx-unprivileged:1.31.7-alpine` |
 | Images | Front-end CI | `ghcr.io/cirruslabs/flutter:3.44.0`, with Flutter `3.50.1` fetched by `ci/flutter-env.sh` |
 | Images | Website build and runtime | `hugomods/hugo:debian-node-lts-0.165.0`, `joseluisq/static-web-server:2.44.1` |
