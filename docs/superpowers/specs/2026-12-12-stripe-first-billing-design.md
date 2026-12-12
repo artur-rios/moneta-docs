@@ -335,10 +335,10 @@ which keep their requirements and use cases and move to later releases:
 **UC-36** in the first release issues the **receipt** only (FR-IV-03, FR-IV-04). Its invoice
 steps come with NFS-e.
 
-**Pix through Stripe** (UC-21, and UC-22 *Pix Automático*) is in the first release **if Stripe
-enables Pix on the owner's account**. Otherwise it moves to the next release with no change to the
-design, since the contract already has it. **Manual Pix** (UC-11, UC-24) needs no payment company
-and stays in the first release.
+**Pix**, through Stripe (UC-21) or manual (UC-11, UC-24), and **Pix Automático** (UC-22) also move to
+later releases: the owner decided after this design was approved that the first release takes
+**cards only** (see the amendments at the end). The contract keeps `IPixGateway`, so adding Pix later
+changes no design.
 
 The milestones keep their order:
 
@@ -412,7 +412,8 @@ Later releases:
   `ArturRios.Billing.Stripe.Gateway` as a second package in `dotnet-billing-stripe`, rather than
   new repositories.
 - Tabularius, NFS-e and PayPal out of the first release.
-- Pix through Stripe in the first release only if Stripe enables it.
+- Pix through Stripe in the first release only if Stripe enables it. *(Superseded: the owner chose
+  cards only for the first release.)*
 - Milestones kept in their order.
 - `Price` carrying one amount per currency, and Heimdall showing both (sections 5.3 and 5.5).
 - Brazilian cards refused on USD checkouts, with BR-16 kept (section 5.3).
@@ -424,17 +425,41 @@ Later releases:
 
 - The exact method names, records and enums of `IPaymentGateway`.
 - Whether Stripe's adapter supports Pix Automático. Settle this from Stripe's documentation; Moneta
-  already plans Pix Automático through Stripe only.
+  already plans Pix Automático through Stripe only. *(Settled: Stripe's support pages say Brazilian
+  accounts cannot use it, so it is a later release.)*
 - The gateway conformance kit's cases.
 - `ArturRios.Billing.Moneta`'s mapping of `IBillingProvider`'s operations to Moneta's App API.
 
 ## 9. The owner's own tasks
 
 - Open the Stripe Brasil account as an individual. Test mode works at once; live mode waits on
-  verification. Ask Stripe to enable Pix.
+  verification. Asking Stripe to enable Pix waits for the release that takes Pix.
 - Create the `dotnet-billing-moneta` repository on Forgejo, with `main` and `develop`.
 - Confirm with the accountant how the income is declared, and what selling as an individual
   requires.
 - Ship heimdall-api#341, which Moneta's seller and member invitations already need.
 - The Moneta foundation's existing owner tasks: the Heimdall scope and application, the Hermes key,
   the master key, branch protection and the yggdrasil catalog entries.
+
+## 10. Amendments after approval (2026-12-12)
+
+Made while writing the specifications, after the whole-change review, and recorded here so this
+design and the specifications agree.
+
+- **Cards only in the first release.** The owner's decision: Pix, through Stripe or manual, joins
+  Pix Automático, PayPal, Pagar.me, PagBank and NFS-e in the later releases.
+- **Unknown outcomes.** A charge that times out, or meets a server error after reaching the company,
+  may have charged. The contract's Unavailable now says whether the outcome is known
+  (`OutcomeUnknown`), and `FindPaymentAsync` finds a payment by the engine's reference. Moneta falls
+  back, or charges the backup method, only after a failure whose outcome is known; otherwise it settles
+  what happened first, from the company's notification, the same idempotency key, or the look-up
+  (Moneta's FR-GW-16). This refines the "unavailable … triggers fallback" line of section 5.2.
+- **Cards saved after 3-D Secure.** A card confirmation now carries its company id, read back by
+  `GetCardConfirmationAsync`, with MethodSaved and MethodSaveFailed events, so Moneta stores a card
+  whose saving needed the customer (Moneta's FR-GW-17).
+- **Disputes.** A dispute event names the disputed payment, with the dispute's own id beside it.
+- **What Moneta keeps of a card.** The company's customer token and the card's issuing country join
+  the token, brand, last four digits and expiry of section 5.2: the first is needed to charge the
+  card off-session, the second to refuse a Brazilian card as a USD subscription's method.
+- **Seller-side failures.** Stripe's 401 and 403 answers (a revoked or under-privileged key) are a
+  company failure whose outcome is known, not a decline of the customer's card.
