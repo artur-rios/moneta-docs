@@ -70,17 +70,20 @@ Pinned at the versions `heimdall-api` runs.
 | **ArturRios.Data.Relational.Core** | `5.0.4` | Domain, Command, Query, Shared | Entities, repositories and the EF Core context base |
 | **ArturRios.Data.PostgreSql** | `4.0.4` | Data | PostgreSQL binding for the relational core, which brings the Npgsql EF Core provider |
 | **ArturRios.Util.Test** | `6.1.2` | every test project | Test attributes, `WebApiTest<TEntryPoint>`, repository fakes, `CustomAssert` |
+| **ArturRios.Billing.Gateway** | `0.1.0` | Shared, Application, Infrastructure | The payment-gateway interface (FR-GW-01): `IPaymentGateway`, `ICardGateway`, `IPixGateway`, `IPaymentGatewayFactory`, the gateway records and results. Released with `ArturRios.Billing`, from `dotnet-billing` |
+| **ArturRios.Billing.Stripe.Gateway** | `0.1.0` | Infrastructure (registration only) | Stripe's adapter (FR-GW-02), with `StripePaymentGatewayFactory`; from `dotnet-billing-stripe`. Pagar.me's, PagBank's and PayPal's packages come in later releases |
+| **ArturRios.Billing.Testing** | `0.1.0` | the API's test projects | `FakePaymentGateway` and `FakePaymentGatewayFactory`, standing in for the companies; two fakes for fallback |
 
 ### 3.2 Back end (`moneta-api`): third-party libraries
 
 | Package | Version | Used by | Role |
 | --- | --- | --- | --- |
-| **Stripe.net** | `53.2.1` | Stripe adapter | Stripe's official .NET library: PaymentIntents and SetupIntents (cards saved and charged off-session), Pix and Pix Automático mandates, refunds, disputes, and webhook verification through `EventUtility`. Its types never leave the adapter |
+| **Stripe.net** | `53.2.1` | `ArturRios.Billing.Stripe.Gateway`, not Moneta | Stripe's official .NET library, used inside the Stripe gateway package; `moneta-api` references no Stripe.net type |
 | **Microsoft.Extensions.Http** | `10.0.15` | Infrastructure | `IHttpClientFactory` for the typed clients of Heimdall, Hermes, Tabularius and the payment companies |
 | **Microsoft.IdentityModel.JsonWebTokens** | `8.25.0` | WebApi | Token handling under `ArturRios.Jwt` |
 | **Swashbuckle.AspNetCore** | `11.0.1` | WebApi | The OpenAPI document from which `moneta-ui`'s API client is generated |
 
-Pagar.me, PagBank and PayPal publish no .NET library that was verified for this stack. Their adapters call
+*(Later release.)* Pagar.me, PagBank and PayPal publish no .NET library that was verified for this stack. Their adapters, gateway packages of the `dotnet-billing` family like Stripe's, call
 the companies' REST APIs through `HttpClient`, with request and response types of Moneta's own inside each
 adapter. Webhook signatures are verified with the .NET base library: `HMACSHA256` and `SHA256` in
 `System.Security.Cryptography`, and, for PayPal, either its verification endpoint or its certificate-based
@@ -144,8 +147,9 @@ The back end's functional tests run against the same PostgreSQL engine, in a con
 
 The back end follows Heimdall's access pattern: handlers depend on the repository abstractions of
 `ArturRios.Data.Relational.Core`, which the unit tests replace with `ArturRios.Util.Test` fakes. Payment
-companies, Heimdall, Hermes and Tabularius are reached only through interfaces in the Shared project, with
-one implementation per company or service in Infrastructure.
+companies are reached only through `IPaymentGateway` from `ArturRios.Billing.Gateway`, one gateway package
+per company registered in Infrastructure; Heimdall, Hermes and Tabularius through interfaces in the Shared
+project, with one implementation each in Infrastructure.
 
 ---
 
@@ -162,13 +166,13 @@ one implementation per company or service in Infrastructure.
 | Result / error model | `DataOutput<T>` | see §3.1 | Handlers return success, errors and data; `ToActionResult` maps it to HTTP, with Moneta's message codes |
 | API documentation | **OpenAPI** through `ArturRios.Util.WebApi` and Swashbuckle | see §3.2 | Generated in the environments that allow it, committed, and the source of `moneta-ui`'s client |
 | Webhooks to apps | **Standard Webhooks** specification | the specification's current version | HMAC-SHA256 over `id.timestamp.body` under the integration's secret, in the `webhook-id`, `webhook-timestamp` and `webhook-signature` headers; Moneta's own signer over the base library |
-| Stripe | **Stripe API** through Stripe.net | the API version Stripe.net `53.2.1` pins (`2025-03-31.basil` or later), confirmed at implementation time to include Pix and Pix Automático | Cards (Payment Element on the checkout, SetupIntents, off-session PaymentIntents), Pix, Pix Automático, refunds, disputes; webhooks verified with the endpoint's secret through `EventUtility` |
-| Pagar.me | **Pagar.me API v5**, REST | API v5 | Card tokenization in the browser with the account's public key, the customer's wallet, charges by saved card, Pix orders, cancellations as refunds, disputes; notifications read back from the API before they are acted on, since no notification signature was verified in its documentation |
-| PagBank | **PagBank Orders API**, REST | latest stable at implementation time | Card encryption in the browser with PagBank's JavaScript SDK, stored cards charged as recurring, Pix orders, cancellations as refunds, chargeback notifications; notifications checked with the `x-authenticity-token` header (SHA-256 of the token and the body) |
-| PayPal | **PayPal REST APIs**: Orders v2, Payments v2 (captures and refunds), Webhooks | Orders v2, Payments v2 | Payment with the customer's PayPal account through PayPal's JavaScript SDK on the checkout; refunds; disputes; webhooks verified by PayPal's verification endpoint or its certificate-based check. Saving a PayPal account for later charges (Payment Method Tokens) is confirmed for a Brazilian account at implementation time |
-| Card fields in the browser | **Stripe.js with the Payment Element**, **Pagar.me's card tokenization**, **PagBank's JavaScript SDK** (`encryptCard`), **PayPal's JavaScript SDK** | each loaded from the company at the version it serves, as each company requires | Loaded only on the checkout and payment-method pages, from the companies' own addresses, and reached from Dart through the `web` package behind one Dart interface per company |
+| Stripe | **Stripe API** through `ArturRios.Billing.Stripe.Gateway` | the version that package pins (`2026-11-18.endive` for Stripe.net `53.2.1`) | Cards (Payment Element on the checkout, confirmation tokens, SetupIntents, off-session PaymentIntents), Pix, refunds, disputes; webhooks verified with the endpoint's secret. A Brazilian card is charged in BRL only. Pix Automático is not offered to Brazilian accounts (later release) |
+| Pagar.me *(later release)* | **Pagar.me API v5**, REST | API v5 | Card tokenization in the browser with the account's public key, the customer's wallet, charges by saved card, Pix orders, cancellations as refunds, disputes; notifications read back from the API before they are acted on, since no notification signature was verified in its documentation |
+| PagBank *(later release)* | **PagBank Orders API**, REST | latest stable at implementation time | Card encryption in the browser with PagBank's JavaScript SDK, stored cards charged as recurring, Pix orders, cancellations as refunds, chargeback notifications; notifications checked with the `x-authenticity-token` header (SHA-256 of the token and the body) |
+| PayPal *(later release)* | **PayPal REST APIs**: Orders v2, Payments v2 (captures and refunds), Webhooks | Orders v2, Payments v2 | Payment with the customer's PayPal account through PayPal's JavaScript SDK on the checkout; refunds; disputes; webhooks verified by PayPal's verification endpoint or its certificate-based check. Saving a PayPal account for later charges (Payment Method Tokens) is confirmed for a Brazilian account at implementation time |
+| Card fields in the browser | **Stripe.js with the Payment Element** in the first release; **Pagar.me's card tokenization**, **PagBank's JavaScript SDK** (`encryptCard`) and **PayPal's JavaScript SDK** later | each loaded from the company at the version it serves, as each company requires | Loaded only on the checkout and payment-method pages, from the companies' own addresses, and reached from Dart through the `web` package: one widget per company behind one Dart interface (FR-CK-33) |
 | Hermes | **Hermes' REST API** | the deployed Hermes | Every email, with Moneta's own API key, as Hermes authenticates calling projects |
-| Tabularius | **Tabularius' API**, behind Moneta's invoice interface | the deployed Tabularius | Issue and cancel an NFS-e for a bill; results come back on Moneta's webhook. Its API is defined in Tabularius' own specification |
+| Tabularius *(later release)* | **Tabularius' API**, behind Moneta's invoice interface | the deployed Tabularius | Issue and cancel an NFS-e for a bill; results come back on Moneta's webhook. Its API is defined in Tabularius' own specification |
 | Configuration | `.env.<environment>` files and `MONETA_*` environment variables | — | Loaded by the `ArturRios.Util.WebApi` configuration loader |
 | Configuration (front end) | Dart defines at build time (`--dart-define`) | — | The API's address and other public values |
 
@@ -190,7 +194,8 @@ list of the tools.
 | Back-end mocking | **Moq** | `4.21.0` | The single mocking library for non-repository collaborators |
 | Back-end test data | **Bogus** | `35.6.5` | `Faker<T>` for entities, commands and payloads |
 | Database in tests | **Testcontainers** (`Testcontainers.PostgreSql`) | `4.16.0`, with the `postgres:18-alpine` image | A throwaway PostgreSQL per functional test class |
-| Outside services in tests | Fake HTTP handlers and local stub endpoints of Moneta's own | — | Stripe, Pagar.me, PagBank, PayPal, Heimdall, Hermes and Tabularius answer from recorded responses and the companies' documented webhook payloads; nothing reaches the internet |
+| Payment companies in tests | `FakePaymentGateway` and `FakePaymentGatewayFactory` from `ArturRios.Billing.Testing` | see §3.1 | Scripted outcomes, recorded calls, signed notifications; two fakes for fallback. The gateway packages carry their own tests against their companies' stubs |
+| Outside services in tests | Fake HTTP handlers and local stub endpoints of Moneta's own | — | Heimdall, Hermes and Tabularius answer from recorded responses; nothing reaches the internet |
 | Front-end tests | **flutter_test** (Flutter SDK), **mocktail** `^1.0.5`, **fake_async** `^1.3.3` | as listed | Unit and widget tests; coverage recorded, no threshold |
 | Front-end integration tests | **integration_test** (Flutter SDK) with `flutter drive` on Chrome | Flutter SDK | The checkout, customer-area and seller-area journeys against a stubbed API |
 | Front-end code generation | **build_runner** `^2.17.1`, **json_serializable** `^6.15.2`, **retrofit_generator** `^10.3.3`, **swagger_parser** `^2.3.0` | as listed | The API client generated from `moneta-api`'s OpenAPI document |
@@ -229,12 +234,13 @@ list of the tools.
 | Metrics | OpenTelemetry.Extensions.Hosting | `1.21.0` |
 | Metrics | OpenTelemetry.Instrumentation.AspNetCore, OpenTelemetry.Instrumentation.Http | `1.20.2` |
 | Metrics | OpenTelemetry.Exporter.Prometheus.AspNetCore | `1.20.1-beta.1` |
-| Payments | Stripe.net | `53.2.1` |
-| Payments | Stripe API | the version Stripe.net pins, `2025-03-31.basil` or later |
-| Payments | Pagar.me API | v5 |
-| Payments | PagBank Orders API | latest stable at implementation time |
-| Payments | PayPal Orders and Payments APIs | v2 |
-| Payments | Stripe.js, Pagar.me tokenization, PagBank JavaScript SDK, PayPal JavaScript SDK | as each company serves them |
+| Payments | ArturRios.Billing.Gateway, ArturRios.Billing.Stripe.Gateway, ArturRios.Billing.Testing | `0.1.0` |
+| Payments | Stripe.net (inside the Stripe gateway package) | `53.2.1` |
+| Payments | Stripe API | `2026-11-18.endive`, as Stripe.net pins it |
+| Payments | Pagar.me API *(later release)* | v5 |
+| Payments | PagBank Orders API *(later release)* | latest stable at implementation time |
+| Payments | PayPal Orders and Payments APIs *(later release)* | v2 |
+| Payments | Stripe.js; later, Pagar.me tokenization, PagBank JavaScript SDK, PayPal JavaScript SDK | as each company serves them |
 | Webhooks | Standard Webhooks | the specification's current version |
 | Front end | material_ui, cupertino_icons | `^1.11.0`, `^2.0.0` |
 | Front end | flutter_riverpod | `^3.5.0` |

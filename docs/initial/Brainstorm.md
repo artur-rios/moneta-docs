@@ -230,3 +230,28 @@ Settled on 2026-12-10, while specifying:
 - **The website** serves customers, sellers and developers: a home page and documentation for each.
 - **Workflow** follows Mosaic's: one use case is one issue in `moneta-docs`, with one branch per
   repository it touches, and a pause for my approval at every stage.
+
+## Decided on 2026-12-12
+
+The [Stripe-first billing design](https://git.techcraftsmen.net/artur-rios/moneta-docs/src/branch/develop/docs/superpowers/specs/2026-12-12-stripe-first-billing-design.md) records these, with their reasons:
+
+- **Stripe on my personal account.** I sell as an individual (CPF) on a Stripe Brasil account, with no
+  CNPJ and no notas fiscais for now: BRL for customers in Brazil, USD for everyone else.
+- **Moneta decides everything about payment.** Renewals, retries, suspension, cancellation for
+  non-payment, refunds and disputes are Moneta's; Heimdall, its first app, keeps only its own domain and
+  follows Moneta's events. Heimdall's Paddle work is replaced by the Moneta integration.
+- **The payment-gateway interface comes from the `dotnet-billing` family**: `IPaymentGateway` and its
+  method interfaces in `ArturRios.Billing.Gateway`, and one gateway package per company, Stripe's
+  (`ArturRios.Billing.Stripe.Gateway`) first. They are built before Moneta, and Moneta's tests run
+  against the kit's `FakePaymentGateway`. A new company is a package.
+- **First release: Stripe only.** Moneta is built as specified, but its first release connects only
+  Stripe accounts. Pagar.me, PagBank, PayPal (UC-23), Tabularius and NFS-e (UC-12, and UC-36's invoice
+  steps) move to later releases, keeping their requirements and use cases. Pix through Stripe (UC-21) is
+  in the first release if Stripe enables Pix on my account. Pix Automático (UC-22) moves to a later
+  release: Stripe does not offer it to Brazilian accounts. Manual Pix stays.
+- **A Brazilian card pays in BRL only**, as Stripe requires: the checkout asks the billing country before
+  the card fields load, and a Brazilian card on a USD checkout or subscription is refused as a decline,
+  never as a company failure, telling the customer to choose Brazil and pay in BRL.
+- **Card fields**: one widget per company in `moneta-ui`, behind one Dart interface.
+- **Real-service tests by hand**, against Stripe's test mode, on the release checklist.
+- The milestones keep their order; Heimdall starts charging only after Moneta's first release.

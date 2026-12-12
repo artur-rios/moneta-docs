@@ -33,8 +33,8 @@ are in a third, `moneta-docs`:
 | JSON | `json_annotation` and `json_serializable` |
 | Money and dates | `decimal` and `intl` |
 | Pix QR codes | `qr_flutter` |
-| Card fields | Each card company's own browser library, loaded from the company on the checkout page: Stripe's Payment Element, Pagar.me's card tokenization and PagBank's card encryption |
-| PayPal | PayPal's JavaScript SDK, from PayPal, on the checkout page |
+| Card fields | Each card company's own browser library, loaded from the company on the checkout page, through one widget per company behind one Dart interface: Stripe's Payment Element in the first release; Pagar.me's card tokenization and PagBank's card encryption in later releases |
+| PayPal | PayPal's JavaScript SDK, from PayPal, on the checkout page (later release) |
 | Languages | Flutter's localization, in Portuguese (Brazil) and English |
 
 - **`ArturRios.Billing.Moneta`**: a NuGet package implementing `IBillingProvider` from `ArturRios.Billing`
@@ -86,7 +86,9 @@ Tests are named Given-When-Then. `moneta-api` keeps Heimdall's coverage floor, m
 above 90%; `moneta-ui` records its coverage without a threshold, as the owner's other Flutter
 repositories do. Tests never call a payment company: each adapter is tested against recorded responses and
 the companies' documented webhook payloads, and the companies' sandboxes are used by hand before an
-adapter is released.
+adapter is released. In `moneta-api`, the companies are faked with `ArturRios.Billing.Testing`'s
+`FakePaymentGateway`, two of them for fallback; the gateway packages carry their own tests. Before each
+Moneta release, a run by hand against Stripe's test mode is on the release checklist.
 
 ## External Dependencies
 
@@ -94,14 +96,17 @@ adapter is released.
 | --- | --- |
 | Heimdall | Identity and authorization of the platform admin and seller members |
 | Hermes | Every email Moneta sends |
-| Tabularius | Issuing and cancelling NFS-e for the sellers that turn invoices on |
-| Stripe | Cards (Payment Element, saved cards charged off-session), Pix, Pix Automático, BRL and USD |
-| Pagar.me | Cards (tokenized in the browser, saved to its wallet) and Pix, BRL |
-| PagBank | Cards (encrypted in the browser, stored for later charges) and Pix, BRL |
-| PayPal | Payments with the customer's PayPal account, BRL and USD |
+| Tabularius | Issuing and cancelling NFS-e for the sellers that turn invoices on (later release) |
+| Stripe | Cards (Payment Element, saved cards charged off-session) and Pix, BRL and USD; Pix Automático in a later release, as Stripe does not offer it to Brazilian accounts |
+| Pagar.me | Cards (tokenized in the browser, saved to its wallet) and Pix, BRL (later release) |
+| PagBank | Cards (encrypted in the browser, stored for later charges) and Pix, BRL (later release) |
+| PayPal | Payments with the customer's PayPal account, BRL and USD (later release) |
 
-Each payment company is behind one payment-gateway interface of Moneta's own, with one adapter per
-company, so adding or dropping a company is an adapter, not a rewrite.
+Each payment company is behind one payment-gateway interface, `IPaymentGateway` and its method
+interfaces from the NuGet package `ArturRios.Billing.Gateway`, with one adapter per company from the
+`dotnet-billing` family's gateway packages: `ArturRios.Billing.Stripe.Gateway` first. `moneta-api`
+creates each payment account's gateway from its stored credentials through the company's
+`IPaymentGatewayFactory`, so adding or dropping a company is a package, not a rewrite.
 
 Two facts to confirm while building the adapters, recorded here so they are not forgotten: whether
 Pagar.me and PagBank offer card fields hosted by them, without which the checkout page itself is in the

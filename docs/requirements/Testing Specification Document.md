@@ -22,7 +22,8 @@ when the tests run in the delivery flow is defined in the
 1. **Behavior-driven.** Tests describe *behavior*, not implementation: what the customer, the member, the
    app or the payment company sees.
 2. **Test at the right layer.** In `moneta-api`, handlers, validators, domain rules (states, periods,
-   proration, coupons, retries) and payment adapters are unit-tested, and every endpoint, inbound webhook and
+   proration, coupons, retries) and the use of the payment-gateway interface are unit-tested (the gateway
+   packages test their own companies), and every endpoint, inbound webhook and
    scheduled job is tested end to end through HTTP against a real PostgreSQL. In `moneta-ui`, providers,
    formatters and widgets are unit- and widget-tested, and the main journeys of the checkout, the customer
    area and the seller area run as integration tests in Chrome against a stubbed API.
@@ -30,12 +31,14 @@ when the tests run in the delivery flow is defined in the
    collaborators by Moq on the back end; the API client, the clock and the payment companies' browser
    libraries are replaced by mocktail doubles behind their Dart interfaces on the front end.
 4. **Realism in functional tests.** The back end's functional tests run the real host against a real
-   PostgreSQL in a container. Only the outside services are replaced: Stripe, Pagar.me, PagBank, PayPal,
-   Heimdall, Hermes and Tabularius, by local stand-ins that answer from recorded responses and the companies'
-   documented webhook payloads, signatures, failures and repeats included.
+   PostgreSQL in a container. Only the outside services are replaced. The payment companies are
+   `ArturRios.Billing.Testing`'s `FakePaymentGateway`, created by `FakePaymentGatewayFactory` in place of
+   each company's factory, with two of them to exercise fallback; their signed notifications are posted to
+   Moneta's inbound endpoints, signatures, failures and repeats included. Heimdall, Hermes and Tabularius
+   are local stand-ins that answer from recorded responses.
 5. **Tests never call a payment company.** No test, in any repository or check, reaches a payment company,
-   Heimdall, Hermes or Tabularius over the internet. The companies' sandboxes are used by hand before an
-   adapter is released (§8).
+   Heimdall, Hermes or Tabularius over the internet. Stripe's test mode is used by hand before each Moneta
+   release, on the release checklist (§8.2).
 6. **Money and tenants are asserted, not assumed.** Every test that charges asserts the amount in minor
    units and that nothing was charged twice; every functional test of a seller's data also asserts that
    another seller's member, app or customer is refused; no test fixture, log assertion or recorded response
@@ -50,7 +53,8 @@ when the tests run in the delivery flow is defined in the
 | Validator | Unit | The handler's test project |
 | Message-to-status maps and other shared code | Unit | `moneta-api/tests/Application/ArturRios.Moneta.Shared.Tests` |
 | Domain rule (subscription states and transitions, periods and month ends, proration, coupon application, trial eligibility, retry schedule, suspension and end, refund window, currency choice, idempotency) | Unit | `moneta-api/tests/Domain/ArturRios.Moneta.Domain.Tests` |
-| Payment adapter (Stripe, Pagar.me, PagBank, PayPal): requests, response mapping, error mapping, notification verification and parsing | Unit, against a fake HTTP handler | `moneta-api/tests/Infrastructure/ArturRios.Moneta.Payments.<Company>.Tests` |
+| Use of the payment-gateway interface: choosing the account and its gateway, fallback on an Unavailable whose outcome is known and never on Declined (`billing.card_currency_mismatch` included), no charge elsewhere after an unknown outcome until it is settled (FR-GW-16), NeedsCustomer and the confirmation read back after it (FR-GW-17), idempotency keys, notifications read and applied once | Unit, with `FakePaymentGateway` | the handler's test project |
+| Registration of each company's gateway package and factory | Unit | `moneta-api/tests/Infrastructure/ArturRios.Moneta.Infrastructure.Tests` |
 | Heimdall, Hermes and Tabularius clients | Unit, against a fake HTTP handler | `moneta-api/tests/Infrastructure/ArturRios.Moneta.Infrastructure.Tests` |
 | Secret encryption and key rotation | Unit | `moneta-api/tests/Infrastructure/ArturRios.Moneta.Infrastructure.Tests` |
 | Entity maps and migrations | Functional, against PostgreSQL | `moneta-api/tests/Infrastructure/ArturRios.Moneta.Data.Tests` |
@@ -83,12 +87,8 @@ moneta-api/
     ├── Application/ArturRios.Moneta.Shared.Tests
     ├── Infrastructure/ArturRios.Moneta.Data.Tests
     ├── Infrastructure/ArturRios.Moneta.Infrastructure.Tests
-    ├── Infrastructure/ArturRios.Moneta.Payments.Stripe.Tests
-    ├── Infrastructure/ArturRios.Moneta.Payments.PagarMe.Tests
-    ├── Infrastructure/ArturRios.Moneta.Payments.PagBank.Tests
-    ├── Infrastructure/ArturRios.Moneta.Payments.PayPal.Tests
     ├── Presentation/ArturRios.Moneta.WebApi.Tests
-    └── Fixtures/                          (recorded responses and documented webhook payloads, per company)
+    └── Fixtures/                          (recorded responses of Heimdall, Hermes and Tabularius)
 
 moneta-ui/
 ├── lib/
@@ -185,8 +185,12 @@ For each production unit, walk this list:
       customer link, 30 minutes of idle session, and a period starting on the 29th, 30th or 31st.
 - [ ] For money: amounts in minor units, rounding of prorations, coupons that would take a bill below zero,
       percentage and fixed coupons, BRL and USD.
-- [ ] For payment adapters: success, decline, the company unreachable, a timeout, an error of the company's
-      own, an unexpected response shape, and the mapping of each documented status.
+- [ ] For payments, through `FakePaymentGateway`: success, decline, needs the customer (then
+      `CompleteCustomerStep`, a card saved after 3-D Secure included), unavailable with its outcome known
+      (with fallback to a second fake), unavailable after the fake acted (`ScriptActedButUnknown`: found by
+      reference, nothing charged at the second fake or on the backup method), a Brazilian card on USD
+      (`billing.card_currency_mismatch`, never a fallback) and as a USD subscription's default, a payment
+      still pending, and a retry with the same idempotency key.
 - [ ] For notifications: a valid signature, a missing one, a forged one, a stale timestamp where the company
       signs one, a repeat, an out-of-order delivery, and, for a company that signs nothing, a read-back that
       disagrees with the notification.
@@ -207,7 +211,7 @@ sent to the stand-ins, and the events queued for apps.
 | Dependency | In functional tests |
 | --- | --- |
 | PostgreSQL | A real container through Testcontainers, one per test class, migrated at start |
-| Stripe, Pagar.me, PagBank, PayPal | Local stub endpoints started in the test host, answering from the recorded responses of each company: success, decline, unavailable, and the error shapes each documents; notifications posted to Moneta's inbound endpoints with test secrets |
+| Payment companies | `FakePaymentGateway` instances created by `FakePaymentGatewayFactory`, registered in the test host in place of the companies' factories, two of them for fallback; scripted to succeed, decline, need the customer or be unavailable; their signed notifications posted to Moneta's inbound endpoints, repeats and forgeries included |
 | Heimdall | A local stub of the identity endpoints Moneta uses, and tokens signed locally with a key the test host's key set publishes, as `fortuna-api`'s tests do; the registration-invitation call answers `Sent`, `AlreadyRegistered` or an error |
 | Hermes | A local stub that records each email Moneta asks it to send, and can answer unavailable |
 | Tabularius | A local stub of the invoice interface's HTTP side that records requests and posts results back to Moneta's webhook |
@@ -247,11 +251,13 @@ The suite runs with `flutter drive` on Chrome in CI's image (the `integration` c
 
 ### 8.2 Sandboxes, by hand
 
-Before a payment adapter is first released, and before a release that changes it, the adapter is exercised
-by hand against the company's sandbox, in development or homologation: a card payment, a decline, a saved card
-charged later, a Pix payment and its expiry, Pix Automático (Stripe), a PayPal payment, a refund, and a
-dispute where the sandbox can simulate one. The result is recorded in the release's pull request. Recorded
-responses that differ from what the sandbox answered are updated in the same pull request.
+Before each Moneta release, the release checklist includes a run by hand against **Stripe's test mode**, in
+development or homologation, with test-mode keys only: a card payment; a 3-D Secure card; a decline; a
+Brazilian test card on a USD checkout, refused with the customer told to pay in BRL; a card saved and charged
+later; a Pix payment and its expiry, when Stripe has enabled Pix on the account; a refund; and a dispute,
+which test mode can simulate. The result is recorded in the release's pull request. Each later company's
+sandbox joins the checklist with its gateway package. The gateway packages' own releases run the same
+checks against their companies (the by-hand run on `dotnet-billing-stripe`'s release checklist).
 
 ## 9. Per-use-case workflow
 

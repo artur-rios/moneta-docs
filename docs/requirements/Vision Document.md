@@ -38,6 +38,10 @@ Moneta is three repositories:
 - The customer area, reached through links only, and the seller area with its reports and change history.
 - Emails through Hermes, privacy under LGPD and GDPR, and the legal retention of fiscal records.
 
+The **first release** (decided 2026-12-12) takes cards only, through Stripe accounts; Pix (through a company
+or manual), Pix Automático, PayPal, Pagar.me, PagBank and NFS-e through Tabularius come in later
+releases, as the System Requirements Document §1.2, *Releases*, lists.
+
 **Out of scope** (from the [Project Overview](../initial/Project%20Overview.md)):
 
 - Public sign-up of sellers, and fees for sellers.
@@ -230,6 +234,8 @@ browser to the company and never through Moneta.
 | F-16 | Customers and privacy | Customers per seller, found and viewed by members and apps; their data exported and deleted on request; fiscal records deleted after their retention |
 | F-17 | Seller insight | What was charged, what failed and what is due, and the history of every member's changes |
 | F-18 | Emails | Every email through Hermes, in the seller's name, in Portuguese or English |
+
+F-05, F-10, F-11, F-12 and F-14 are delivered in part in the first release: see the note in §1.2 above.
 
 ---
 
