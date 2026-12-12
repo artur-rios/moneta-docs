@@ -217,7 +217,7 @@ moneta-docs/
 | IR-17 | `moneta-ui`'s web build shall be served by a static server image answering `/healthz`, with a Content Security Policy that allows scripts and frames only from Moneta and the payment companies' documented addresses. |
 | IR-18 | `moneta-ui` shall have a `yggdrasil.yml` defining the checks `analyze-and-test` (formatting, analysis, tests with coverage and no threshold), `api-client-drift`, `integration` and `build-web`; the file is the owner's to merge. |
 | IR-19 | `moneta-docs` shall hold a Hugo site with the Docsy theme, in English and Portuguese (Brazil): a home page that says what Moneta is and for whom, and three documentation sections, for customers (paying, the customer area, refunds), for sellers (the seller area, payment accounts, invoices) and for developers (the App API, webhooks, `ArturRios.Billing.Moneta`). |
-| IR-20 | `moneta-docs`' developer documentation shall publish `moneta-api`'s OpenAPI document, copied into the site by yggdrasil's sync from `moneta-api` on every push to its `main`, as `heimdall-docs` receives Heimdall's. The sync comes with the `moneta` system (IR-26); until then the copy is committed by hand. |
+| IR-20 | `moneta-docs`' developer documentation shall publish `moneta-api`'s OpenAPI document, copied into the site by yggdrasil's sync from `moneta-api` on every push to its `main`, as `heimdall-docs` receives Heimdall's. The sync comes with the `moneta` system (IR-26) and pushes straight to `moneta-docs`' `main`, which, as a site deployed from `main`, is under yggdrasil's basic rules. |
 | IR-21 | `moneta-docs` shall build its site into a static server image answering `/healthz`, with a `yggdrasil.yml` defining the check `build`, as `fortuna-docs` does. |
 | IR-22 | Heimdall shall have a Moneta scope owned by the owner, with registration mode `InviteOnly`, its registration-invitation and password-reset link bases pointing at `moneta-ui`'s pages, and Moneta registered as an application of the scope with a secret, documented in `moneta-api`'s README. |
 | IR-23 | Heimdall shall let an application of an invite-only scope send registration invitations to that scope when the scope's owner allows it in Heimdall's UI. This is a change to Heimdall, delivered in Heimdall's repositories before UC-01 and tracked in [artur-rios/heimdall-api#341](https://git.techcraftsmen.net/artur-rios/heimdall-api/issues/341). |
@@ -327,7 +327,9 @@ and shows in the metrics.
 ```
 
 `/internal/health` adds `"heimdall"`, `"hermes"` and `"scheduler"`, each
-`"Healthy | Degraded | Unhealthy"`, with each check's duration; the later release that takes invoices adds
+`"Healthy | Degraded | Unhealthy"`, with each check's duration, and lists every check again as `"services"`,
+`[{ "name": "heimdall", "status": "Healthy" }, …]`, the form yggdrasil's status API reads (the catalog's
+integrations with Heimdall and Hermes name those entries); the later release that takes invoices adds
 `"tabularius"`. A failing Heimdall or Hermes makes the API degraded, not unhealthy: checkouts and renewals go
 on, and invitations and emails wait and are retried; from that later release, a failing Tabularius degrades it
 the same way, and invoices are retried (BR-44). A scheduler that has not run for five intervals is unhealthy.

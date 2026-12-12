@@ -10,9 +10,10 @@ the [Development Workflow Document](docs/requirements/Development%20Workflow%20D
 - `README.md`: the roadmap and the backlog. A use case's pull request in this repository marks it done there.
 - `content/en/` and `content/pt-br/`: the website. Every page exists in both languages, under the same path; a use
   case that changes what customers, sellers or developers see adds or changes its pages in both.
-- `static/api/openapi/moneta.json`: a copy of moneta-api's `docs/openapi/moneta.json`, never edited here. Until
-  yggdrasil's sync copies it on every push to moneta-api's `main` (IR-20, with the `moneta` system of IR-26), it is
-  copied by hand in the pull request that follows an API release.
+- `static/api/openapi/moneta.json`: a copy of moneta-api's `docs/openapi/moneta.json`, never edited here.
+  yggdrasil's sync copies it on every push to moneta-api's `main` (IR-20) with a commit straight to this
+  repository's `main`, so never change it on `develop` either: a release would carry an older copy into `main`.
+  Until the `moneta` system is merged in yggdrasil, the copy is the one the foundation committed.
 
 ## Build and check the site
 
