@@ -115,6 +115,7 @@ number, marked withdrawn, and new rules take the next free number.
 | BR-54 | Every change a member makes to payment accounts, members, prices, coupons, subscriptions and refunds is recorded with who made it and when. | Money needs a trail. |
 | BR-55 | A card issued in Brazil is charged only in BRL. On a USD checkout, or when saved to a USD subscription, it is refused as a decline, never as a company failure, so it never moves the payment to another company, and the customer is told to choose Brazil as their billing country and pay in BRL. The billing country, and so the currency, is settled before the card fields load. | Stripe charges Brazilian cards only in BRL; the currency follows the billing country (BR-16). |
 | BR-56 | An app may give a checkout metadata: at most 20 entries, each a key of at most 40 characters and a text value of at most 500. Moneta stores it unread, copies it to the subscription the checkout creates, and returns it in the checkout and the subscription, and so in their events. | The `ArturRios.Billing` contract believes an app's reference only with its signed proof, which travels in metadata, as it does at Stripe and Polar. |
+| BR-57 | The App API's requests, answers and events are a contract: within `/api/v1/` a field may be added, never renamed, removed or given another meaning, and an app ignores the fields it does not know. | Apps and the `ArturRios.Billing.Moneta` package are built against these shapes, and must not break when Moneta grows. |
 
 ## Validation Constraints
 

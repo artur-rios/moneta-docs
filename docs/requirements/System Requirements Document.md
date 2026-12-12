@@ -141,7 +141,7 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-AU-05 | The API shall allow a member's request only when the member's role in the acting seller permits it, as §7 sets out. | UC-04, UC-06, UC-07, UC-08, UC-09, UC-10, UC-11, UC-12, UC-13, UC-14, UC-15, UC-16, UC-17, UC-18, UC-24, UC-28, UC-29, UC-34, UC-40, UC-41, UC-43, UC-44 |
 | FR-AU-06 | The API shall read and change only records of the caller's seller: the acting seller of a member, the seller of an API key, the seller of a customer session or a checkout, or the seller of the payment account a notification arrives for. | UC-13, UC-19, UC-35, UC-37, UC-40 |
 | FR-AU-07 | The API shall answer a request for a record of another seller as if the record did not exist. | UC-19, UC-40 |
-| FR-AU-08 | The App API shall authenticate every request by an API key sent in a request header, which identifies its integration and its seller. | UC-19, UC-25, UC-28, UC-29, UC-37, UC-40 |
+| FR-AU-08 | The App API shall authenticate every request by an API key sent in the `Authorization` header as a bearer token, which identifies its integration and its seller. | UC-19, UC-25, UC-28, UC-29, UC-37, UC-40 |
 | FR-AU-09 | The App API shall refuse a request whose API key is missing, unknown or revoked. | UC-13, UC-19 |
 | FR-AU-10 | The API shall open a customer session only through a session link, which works once and for 15 minutes. | UC-37, UC-38 |
 | FR-AU-11 | The API shall end a customer session after 30 minutes without a request, or when the customer signs out. | UC-39 |
@@ -265,6 +265,7 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-EV-11 | The system shall let an Owner or Admin resend an event to an integration. | UC-15 |
 | FR-EV-12 | The API shall put in each event its identifier, type and time and the object it concerns as the App API returns it, and never a secret or card data. | UC-15 |
 | FR-EV-13 | The API shall state, in every subscription it returns or sends, whether the subscription gives access. | UC-15, UC-26 |
+| FR-EV-14 | The App API shall shape its requests, answers and events as §5.11 lays out, and shall only add fields to them within `/api/v1/`. | UC-15, UC-19, UC-25, UC-28, UC-29, UC-37, UC-40 |
 
 ### 3.9 Catalogue (CT)
 
@@ -423,7 +424,7 @@ customer's browser to the company, and only the company's token reaches the API.
 
 | ID | Requirement | Use cases |
 | --- | --- | --- |
-| FR-CA-01 | The App API shall create a session link for a customer, named by public identifier or reference, with an optional address to return to. | UC-37 |
+| FR-CA-01 | The App API shall create a session link for a customer, named by public identifier, with an optional address to return to; an app that holds only its reference finds the customer's public identifier through FR-CU-03 first. | UC-37 |
 | FR-CA-02 | The system shall email a session link to a customer who asks with the seller's customer area and their email, answering the same way whether or not the email is known. | UC-38 |
 | FR-CA-03 | The API shall open a customer session from an unused, unexpired session link, and refuse a used or expired one. | UC-37, UC-38 |
 | FR-CA-04 | The UI shall show the customer's subscriptions with their state, plan, price, quantity, coupon, next charge date and amount, scheduled change and payment methods. | UC-39 |
@@ -875,8 +876,8 @@ No other card data is stored (FR-PM-04).
 
 ## 5. API Endpoints Overview
 
-The API has two surfaces. The **App API**, under `/api/v1/`, is for apps: an API key in a request header
-(FR-AU-08), the seller taken from the key, and an `Idempotency-Key` header accepted on every creating or
+The API has two surfaces. The **App API**, under `/api/v1/`, is for apps: an API key in the `Authorization` header as a bearer
+token (FR-AU-08), the seller taken from the key, and an `Idempotency-Key` header accepted on every creating or
 changing request (FR-CK-02). The **page API**, under `/api/`, is for `moneta-ui`: Heimdall access tokens
 for the seller area and the platform pages, a customer session token for the customer area, and nothing
 for a checkout, which is reached by its public identifier. Every answer uses the owner's `DataOutput`
@@ -1095,6 +1096,82 @@ the bill's lines, total and date, and Moneta's invoice identifier; to request an
 and to be told each outcome by a signed notification. Tabularius' own specification defines the API that
 carries them.
 
+### 5.11 App API Payloads
+
+The App API's requests, answers and events have the shapes below (FR-EV-14). They are a contract with every
+app, `ArturRios.Billing.Moneta` included: within `/api/v1/` a field may be added, never renamed, removed or
+given another meaning, and an app ignores the fields it does not know (BR-57).
+
+**Conventions.**
+
+- JSON, with camelCase field names. Every field listed is always present; an optional value that is not set
+  is `null`, and an empty list or map is `[]` or `{}`.
+- A record is known by its public identifier, a UUID, as `id`; a field naming another record holds that
+  record's public identifier (`customerId`, `priceId`, …).
+- Times are ISO 8601 in UTC, ending in `Z`. Amounts are whole numbers of minor units, and currencies ISO 4217
+  codes in upper case.
+- States, kinds, reasons and intervals are spelled exactly as in §4 (`Open`, `PastDue`, `Monthly`, `OneOff`).
+
+**Headers.** `Authorization: Bearer <API key>` on every request (FR-AU-08); `Idempotency-Key: <key>`, at most
+255 characters, on every request that creates or changes something (FR-CK-02).
+
+**Envelope.** Every answer is the owner's `DataOutput`:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `data` | object, list or `null` | What was asked; `null` on a refusal |
+| `messages` | list of text | Notes, by `moneta.*` code |
+| `errors` | list of text | Empty on success; on a refusal, the `moneta.*` codes, the main one first |
+| `success` | boolean | Whether `errors` is empty |
+| `timestamp` | time | When the answer was made |
+
+**Requests.**
+
+| Request | Body | `data` |
+| --- | --- | --- |
+| `GET /products` | — | A list of Product, each with its prices not archived |
+| `POST /checkouts` | `priceId` (required); `quantity` (default 1); `couponCode`; `customerId`; `email`; `reference`; `metadata`; `expiresAt` (24 hours after creation when absent); `successUrl` and `cancelUrl` (required) | Checkout |
+| `GET /checkouts/{id}` | — | Checkout |
+| `POST /checkouts/{id}/cancel` | — | Checkout |
+| `POST /customers` | `email`, `name` and `billingCountry` (required); `taxNumber`; `reference` | Customer |
+| `GET /customers?reference=…` or `?email=…` | — | A list of Customer |
+| `GET /customers/{id}` | — | Customer, with `subscriptions`, `bills` and `payments`, lists of those objects |
+| `POST /customers/{id}/session-links` | `returnUrl` | Session link |
+| `GET /subscriptions/{id}` | — | Subscription |
+| `POST /subscriptions/{id}/change` | `priceId` and `quantity`, at least one | Subscription; a change for the next renewal shows in `scheduledPriceId` and `scheduledQuantity` |
+| `PUT /subscriptions/{id}/coupon` | `couponCode` (required) | Subscription |
+| `DELETE /subscriptions/{id}/coupon` | — | Subscription |
+| `POST /subscriptions/{id}/cancel` | `timing`: `AtPeriodEnd` (the default) or `Immediately` | Subscription |
+| `POST /subscriptions/{id}/uncancel` | — | Subscription |
+
+Every path is under `/api/v1`. `{id}` is the record's public identifier.
+
+**Objects.**
+
+| Object | Fields |
+| --- | --- |
+| Product | `id`, `name`, `description`, `kind`, `prices` (a list of Price) |
+| Price | `id`, `productId`, `amounts` (a list of `{ "currency", "amount" }`, one per currency), `interval`, `trialDays`, `perSeat` |
+| Checkout | `id`, `url` (its page), `state`, `priceId`, `quantity`, `couponCode`, `customerId`, `email`, `reference`, `metadata`, `currency`, `total` (set with the currency), `successUrl`, `cancelUrl`, `expiresAt`, `subscriptionId`, `billId` |
+| Customer | `id`, `email`, `name`, `billingCountry`, `reference`, `deletedAt`; after a deletion (FR-CU-06) the erased fields are `null` |
+| Subscription | `id`, `customerId`, `priceId`, `quantity`, `couponCode`, `currency`, `state`, `givesAccess` (FR-EV-13), `currentPeriodStart`, `currentPeriodEnd`, `trialEnd`, `cancelAtPeriodEnd`, `canceledAt`, `suspendedAt`, `scheduledPriceId`, `scheduledQuantity`, `metadata` |
+| Bill | `id`, `customerId`, `subscriptionId`, `reason`, `currency`, `total`, `dueAt`, `state`, `paidAt`, `periodStart`, `periodEnd`, `lines` (a list of `{ "description", "quantity", "amount" }`) |
+| Payment | `id`, `billId`, `method`, `amount`, `currency`, `state`, `failureKind`, `failureReason`, `attempt`, `createdAt`, `settledAt` |
+| Refund | `id`, `paymentId`, `amount`, `currency`, `kind`, `state` |
+| Dispute | `id`, `paymentId`, `amount`, `currency`, `reason`, `answerBy`, `state` |
+| Invoice | `id`, `billId`, `state`, `number`, `documentUrl` |
+| Session link | `url`, `expiresAt` |
+
+**Events.** A webhook's body is not an envelope but the event itself, signed under Standard Webhooks
+(FR-EV-07):
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | uuid | The event's identifier, equal to the `webhook-id` header (FR-EV-08) |
+| `type` | text | One of the types in §5.9 |
+| `createdAt` | time | When the event happened |
+| `data` | object | The object it concerns: a Checkout for `checkout.*`, a Subscription for `subscription.*`, a Bill for `bill.paid`, a Payment for `payment.failed`, a Refund for `refund.*`, a Dispute for `dispute.*`, an Invoice for `invoice.*`, and a Customer, its personal data erased, for `customer.deleted` |
+
 ---
 
 ## 6. Non-Functional Requirements
@@ -1211,7 +1288,7 @@ flowchart TD
 | F-04 Seller settings | FR-ST-01 through FR-ST-07 |
 | F-05 Payment accounts and fallback | FR-PA-01 through FR-PA-14, FR-GW-01 through FR-GW-17 |
 | F-06 Apps | FR-IN-01 through FR-IN-08 |
-| F-07 Webhooks to apps | FR-EV-01 through FR-EV-13 |
+| F-07 Webhooks to apps | FR-EV-01 through FR-EV-14 |
 | F-08 Catalogue | FR-CT-01 through FR-CT-10 |
 | F-09 Coupons | FR-CP-01 through FR-CP-08 |
 | F-10 Checkout | FR-CK-01 through FR-CK-35 |
@@ -1304,3 +1381,4 @@ flowchart TD
 | BR-54 | FR-RP-04, FR-RP-05 |
 | BR-55 | FR-GW-15, FR-CK-32, FR-PM-05, FR-PM-10 |
 | BR-56 | FR-CK-34, FR-CK-35 |
+| BR-57 | FR-EV-14 |

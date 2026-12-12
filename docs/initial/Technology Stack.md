@@ -66,7 +66,7 @@ extensions, logging, mediator, output, validation, web API utilities, JWT) as He
 - **Customers**: no account. The customer area opens through a single-use session link that an app asks
   Moneta's API for, or through a single-use sign-in link emailed to the customer; either starts a short
   session limited to that customer.
-- **Apps**: API keys, each belonging to one integration of one seller, sent in a request header, as Hermes
+- **Apps**: API keys, each belonging to one integration of one seller, sent in the `Authorization` header as a bearer token, as Hermes
   authenticates its calling projects.
 - **Payment companies to Moneta**: each company's webhook verification: Stripe's signature, PagBank's
   authenticity token, PayPal's signature verification; and, where a company signs nothing, Moneta reads

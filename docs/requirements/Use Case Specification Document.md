@@ -238,21 +238,21 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | UC-12: Turn invoices on or off | Owner | FR-AU-05, FR-IV-01, FR-IV-02 |
 | UC-13: Create an integration and manage its API keys | Admin | FR-AU-05, FR-AU-06, FR-AU-09, FR-IN-01, FR-IN-02, FR-IN-03, FR-IN-04, FR-IN-05, FR-IN-06, FR-IN-07, FR-IN-08 |
 | UC-14: Set an integration's webhook endpoint | Admin | FR-AU-05, FR-EV-01, FR-EV-02, FR-EV-03, FR-EV-04 |
-| UC-15: Deliver events to apps, and resend them | Scheduler; Admin | FR-AU-05, FR-EV-05, FR-EV-06, FR-EV-07, FR-EV-08, FR-EV-09, FR-EV-10, FR-EV-11, FR-EV-12, FR-EV-13 |
+| UC-15: Deliver events to apps, and resend them | Scheduler; Admin | FR-AU-05, FR-EV-05, FR-EV-06, FR-EV-07, FR-EV-08, FR-EV-09, FR-EV-10, FR-EV-11, FR-EV-12, FR-EV-13, FR-EV-14 |
 | UC-16: Create and archive a product | Admin | FR-AU-05, FR-CT-01, FR-CT-02, FR-CT-03, FR-CT-04, FR-CT-09 |
 | UC-17: Create and archive a price | Admin | FR-AU-05, FR-CT-05, FR-CT-06, FR-CT-07, FR-CT-08, FR-CT-09 |
 | UC-18: Create and archive a coupon | Admin | FR-AU-05, FR-CP-01, FR-CP-02, FR-CP-03 |
-| UC-19: Open a checkout | App | FR-AU-06, FR-AU-07, FR-AU-08, FR-AU-09, FR-PL-12, FR-IN-07, FR-CT-09, FR-CT-10, FR-CP-04, FR-CK-01, FR-CK-02, FR-CK-03, FR-CK-04, FR-CK-05, FR-CK-22, FR-CU-01, FR-CU-02, FR-CK-34, FR-CK-35 |
+| UC-19: Open a checkout | App | FR-AU-06, FR-AU-07, FR-AU-08, FR-AU-09, FR-PL-12, FR-IN-07, FR-CT-09, FR-CT-10, FR-CP-04, FR-CK-01, FR-CK-02, FR-CK-03, FR-CK-04, FR-CK-05, FR-CK-22, FR-CU-01, FR-CU-02, FR-CK-34, FR-CK-35, FR-EV-14 |
 | UC-20: Pay by card | Customer | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-11, FR-GW-12, FR-GW-13, FR-GW-14, FR-GW-15, FR-GW-16, FR-GW-17, FR-EV-05, FR-CP-04, FR-CP-05, FR-CP-06, FR-CP-08, FR-CK-06, FR-CK-07, FR-CK-08, FR-CK-09, FR-CK-10, FR-CK-11, FR-CK-12, FR-CK-13, FR-CK-21, FR-CK-22, FR-CK-23, FR-CK-24, FR-CK-25, FR-CK-27, FR-CK-32, FR-CK-33, FR-EM-04, FR-CK-35 |
 | UC-21: Pay by Pix | Customer | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-11, FR-GW-12, FR-GW-13, FR-CK-06, FR-CK-07, FR-CK-09, FR-CK-10, FR-CK-14, FR-CK-15, FR-CK-22, FR-CK-23, FR-CK-24, FR-CK-26, FR-EM-01, FR-EM-06 |
 | UC-22: Authorize Pix Automático | Customer | FR-AU-13, FR-PL-12, FR-GW-02, FR-GW-07, FR-GW-08, FR-GW-12, FR-GW-13, FR-CK-09, FR-CK-10, FR-CK-16, FR-CK-17, FR-CK-21, FR-CK-22, FR-CK-23, FR-CK-25 |
 | UC-23: Pay with PayPal | Customer | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-05, FR-GW-07, FR-GW-10, FR-GW-12, FR-GW-13, FR-EV-05, FR-CK-08, FR-CK-09, FR-CK-18, FR-CK-22, FR-CK-23, FR-CK-24 |
 | UC-24: Pay by manual Pix and confirm it | Customer; Admin | FR-AU-05, FR-AU-13, FR-PL-12, FR-EV-05, FR-CK-19, FR-CK-20, FR-CK-22, FR-CK-23, FR-CK-31 |
-| UC-25: Expire or cancel a checkout | Scheduler; App | FR-AU-08, FR-EV-05, FR-CK-28, FR-CK-29, FR-CK-30 |
+| UC-25: Expire or cancel a checkout | Scheduler; App | FR-AU-08, FR-EV-05, FR-CK-28, FR-CK-29, FR-CK-30, FR-EV-14 |
 | UC-26: Renew a subscription | Scheduler | FR-PL-13, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-05, FR-GW-06, FR-GW-16, FR-EV-05, FR-EV-13, FR-CP-05, FR-SB-01, FR-SB-02, FR-SB-03, FR-SB-04, FR-SB-05, FR-SB-06, FR-SB-07, FR-SB-08, FR-SB-09, FR-PM-06, FR-EM-01, FR-EM-02, FR-EM-03, FR-EM-06, FR-EM-10 |
 | UC-27: Retry a failed renewal, suspend and end | Scheduler | FR-GW-06, FR-GW-13, FR-GW-14, FR-GW-16, FR-EV-05, FR-SB-01, FR-SB-10, FR-SB-11, FR-SB-12, FR-SB-13, FR-SB-14, FR-SB-15, FR-EM-07, FR-EM-08, FR-EM-10 |
-| UC-28: Change plan or seats | Customer; App; Admin | FR-AU-05, FR-AU-08, FR-AU-12, FR-EV-05, FR-CP-04, FR-CP-07, FR-CK-02, FR-SB-20, FR-SB-21, FR-SB-22, FR-SB-23, FR-SB-24, FR-SB-25, FR-SB-29, FR-SB-30, FR-SB-31 |
-| UC-29: Cancel a subscription or undo the cancellation | Customer; App; Admin | FR-AU-05, FR-AU-08, FR-AU-12, FR-EV-05, FR-CK-02, FR-SB-16, FR-SB-26, FR-SB-27, FR-SB-28, FR-SB-29, FR-EM-08 |
+| UC-28: Change plan or seats | Customer; App; Admin | FR-AU-05, FR-AU-08, FR-AU-12, FR-EV-05, FR-CP-04, FR-CP-07, FR-CK-02, FR-SB-20, FR-SB-21, FR-SB-22, FR-SB-23, FR-SB-24, FR-SB-25, FR-SB-29, FR-SB-30, FR-SB-31, FR-EV-14 |
+| UC-29: Cancel a subscription or undo the cancellation | Customer; App; Admin | FR-AU-05, FR-AU-08, FR-AU-12, FR-EV-05, FR-CK-02, FR-SB-16, FR-SB-26, FR-SB-27, FR-SB-28, FR-SB-29, FR-EM-08, FR-EV-14 |
 | UC-30: Pay an overdue bill | Customer | FR-AU-12, FR-EV-05, FR-SB-17, FR-SB-18, FR-SB-19 |
 | UC-31: Add a payment method and choose the default and backup | Customer | FR-AU-12, FR-GW-15, FR-GW-17, FR-CK-33, FR-PM-01, FR-PM-02, FR-PM-03, FR-PM-04, FR-PM-05, FR-PM-06, FR-PM-10 |
 | UC-32: Remove a payment method | Customer | FR-AU-12, FR-PA-12, FR-PM-07, FR-PM-08, FR-PM-09 |
@@ -260,10 +260,10 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | UC-34: Refund a payment | Admin | FR-AU-05, FR-GW-01, FR-EV-05, FR-RF-04, FR-RF-05, FR-RF-06, FR-RF-07, FR-RF-08, FR-IV-09, FR-EM-09 |
 | UC-35: Record a dispute | Payment company | FR-AU-06, FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-10, FR-GW-11, FR-GW-12, FR-GW-13, FR-EV-05, FR-RF-09, FR-RF-10, FR-RF-11, FR-RF-12, FR-RF-13 |
 | UC-36: Issue a paid bill's receipt and invoice | Scheduler; Tabularius | FR-EV-05, FR-IV-03, FR-IV-04, FR-IV-05, FR-IV-06, FR-IV-07, FR-IV-08, FR-IV-09, FR-IV-10, FR-EM-01, FR-EM-02, FR-EM-05, FR-EM-10 |
-| UC-37: Open the customer area from an app | App; Customer | FR-AU-06, FR-AU-08, FR-AU-10, FR-CA-01, FR-CA-03, FR-CA-07 |
+| UC-37: Open the customer area from an app | App; Customer | FR-AU-06, FR-AU-08, FR-AU-10, FR-CA-01, FR-CA-03, FR-CA-07, FR-EV-14 |
 | UC-38: Sign in to the customer area by email | Customer | FR-AU-10, FR-CA-02, FR-CA-03, FR-EM-01, FR-EM-02, FR-EM-03, FR-EM-10 |
 | UC-39: See subscriptions, bills, receipts and invoices, and update billing details | Customer | FR-AU-11, FR-AU-12, FR-IV-10, FR-CA-04, FR-CA-05, FR-CA-06, FR-CA-08, FR-EM-04 |
-| UC-40: Find and view customers | Member; App | FR-AU-05, FR-AU-06, FR-AU-07, FR-AU-08, FR-CU-01, FR-CU-02, FR-CU-03, FR-CU-04, FR-CU-05 |
+| UC-40: Find and view customers | Member; App | FR-AU-05, FR-AU-06, FR-AU-07, FR-AU-08, FR-CU-01, FR-CU-02, FR-CU-03, FR-CU-04, FR-CU-05, FR-EV-14 |
 | UC-41: Delete a customer's personal data | Admin | FR-AU-05, FR-EV-05, FR-CU-06, FR-CU-07, FR-CU-08 |
 | UC-42: Delete records past their retention | Scheduler | FR-CU-09, FR-CU-10 |
 | UC-43: See what was charged, what failed and what is due | Member | FR-AU-05, FR-RP-01, FR-RP-02, FR-RP-03 |
@@ -876,8 +876,8 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | **Description** | Moneta records an event for everything an app may need to know, delivers it signed to every integration's endpoint with retries, and lets an Owner or Admin see the deliveries and resend an event |
 | **Preconditions** | Something an event names happened, such as a checkout paid or a subscription renewed |
 | **Postconditions** | Every integration with an endpoint received the event, signed, under its one identifier, or the delivery was given up after 3 days; every attempt is recorded |
-| **Business rules** | BR-05, BR-31, BR-48 |
-| **Requirements** | FR-AU-05, FR-EV-05, FR-EV-06, FR-EV-07, FR-EV-08, FR-EV-09, FR-EV-10, FR-EV-11, FR-EV-12, FR-EV-13 |
+| **Business rules** | BR-05, BR-31, BR-48, BR-57 |
+| **Requirements** | FR-AU-05, FR-EV-05, FR-EV-06, FR-EV-07, FR-EV-08, FR-EV-09, FR-EV-10, FR-EV-11, FR-EV-12, FR-EV-13, FR-EV-14 |
 
 **Main Flow**
 
@@ -1033,13 +1033,13 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | **Description** | An app opens a checkout for one of the seller's prices, for a customer, and sends the customer to its page |
 | **Preconditions** | The app holds an active API key of an integration of an active seller; the price exists and is not archived |
 | **Postconditions** | An Open checkout exists, expiring within 24 hours; the app has its public identifier and the address of its page |
-| **Business rules** | BR-01, BR-07, BR-21, BR-24, BR-26, BR-27, BR-46, BR-49, BR-56 |
-| **Requirements** | FR-AU-06, FR-AU-07, FR-AU-08, FR-AU-09, FR-PL-12, FR-IN-07, FR-CT-09, FR-CT-10, FR-CP-04, FR-CK-01, FR-CK-02, FR-CK-03, FR-CK-04, FR-CK-05, FR-CK-22, FR-CU-01, FR-CU-02, FR-CK-34, FR-CK-35 |
+| **Business rules** | BR-01, BR-07, BR-21, BR-24, BR-26, BR-27, BR-46, BR-49, BR-56, BR-57 |
+| **Requirements** | FR-AU-06, FR-AU-07, FR-AU-08, FR-AU-09, FR-PL-12, FR-IN-07, FR-CT-09, FR-CT-10, FR-CP-04, FR-CK-01, FR-CK-02, FR-CK-03, FR-CK-04, FR-CK-05, FR-CK-22, FR-CU-01, FR-CU-02, FR-CK-34, FR-CK-35, FR-EV-14 |
 
 **Main Flow**
 
 1. The app reads the seller's products and prices that are not archived (`GET /api/v1/products`, FR-CT-10).
-2. The app calls `POST /api/v1/checkouts` with its API key in the request header (FR-AU-08) and an
+2. The app calls `POST /api/v1/checkouts` with its API key in the `Authorization` header (FR-AU-08) and an
    idempotency key (FR-CK-02), giving the price, the quantity, an optional coupon code, the customer (by
    public identifier, or by email), the app's reference for the customer, an expiry of at most 24 hours,
    the addresses to return to on success and on cancellation (FR-CK-01), and optional metadata, which the
@@ -1349,8 +1349,8 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | **Description** | A checkout nobody paid ends at its expiry, or when the app that opened it cancels it |
 | **Preconditions** | The checkout is Open or Failed |
 | **Postconditions** | The checkout is Expired or Canceled; any open Pix charge of it is cancelled at its company; a payment confirmed afterwards is refunded |
-| **Business rules** | BR-27, BR-48 |
-| **Requirements** | FR-AU-08, FR-EV-05, FR-CK-28, FR-CK-29, FR-CK-30 |
+| **Business rules** | BR-27, BR-48, BR-57 |
+| **Requirements** | FR-AU-08, FR-EV-05, FR-CK-28, FR-CK-29, FR-CK-30, FR-EV-14 |
 
 **Main Flow (expiry)**
 
@@ -1484,8 +1484,8 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | **Description** | A subscription moves to another price, monthly or yearly, or changes its number of seats or its coupon; increases apply at once, decreases at the next renewal |
 | **Preconditions** | The subscription is Trialing, Active or PastDue; the actor reaches it: the customer in a customer session, the app with its API key, or an Owner or Admin in the seller area |
 | **Postconditions** | An increase is applied, with its prorated bill, or waits for that bill when paid by Pix; a decrease is scheduled for the next renewal; a coupon is set or removed |
-| **Business rules** | BR-01, BR-05, BR-17, BR-25, BR-37, BR-38, BR-39, BR-48, BR-49, BR-50 |
-| **Requirements** | FR-AU-05, FR-AU-08, FR-AU-12, FR-EV-05, FR-CP-04, FR-CP-07, FR-CK-02, FR-SB-20, FR-SB-21, FR-SB-22, FR-SB-23, FR-SB-24, FR-SB-25, FR-SB-29, FR-SB-30, FR-SB-31 |
+| **Business rules** | BR-01, BR-05, BR-17, BR-25, BR-37, BR-38, BR-39, BR-48, BR-49, BR-50, BR-57 |
+| **Requirements** | FR-AU-05, FR-AU-08, FR-AU-12, FR-EV-05, FR-CP-04, FR-CP-07, FR-CK-02, FR-SB-20, FR-SB-21, FR-SB-22, FR-SB-23, FR-SB-24, FR-SB-25, FR-SB-29, FR-SB-30, FR-SB-31, FR-EV-14 |
 
 **Main Flow**
 
@@ -1530,8 +1530,8 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | **Description** | A subscription is canceled at the end of its period, by default, or at once, and a cancellation at the end of the period can be undone until then |
 | **Preconditions** | The subscription is not Canceled; the actor reaches it |
 | **Postconditions** | The subscription is set to cancel at its period's end, or Canceled with its open bills voided, or its cancellation undone; the app has been told |
-| **Business rules** | BR-01, BR-05, BR-36, BR-39, BR-48, BR-49 |
-| **Requirements** | FR-AU-05, FR-AU-08, FR-AU-12, FR-EV-05, FR-CK-02, FR-SB-16, FR-SB-26, FR-SB-27, FR-SB-28, FR-SB-29, FR-EM-08 |
+| **Business rules** | BR-01, BR-05, BR-36, BR-39, BR-48, BR-49, BR-57 |
+| **Requirements** | FR-AU-05, FR-AU-08, FR-AU-12, FR-EV-05, FR-CK-02, FR-SB-16, FR-SB-26, FR-SB-27, FR-SB-28, FR-SB-29, FR-EM-08, FR-EV-14 |
 
 **Main Flow**
 
@@ -1838,14 +1838,15 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | **Description** | A customer signed in to the seller's app reaches their customer area without any password: the app asks Moneta for a session link |
 | **Preconditions** | The customer exists in the app's seller; the app holds a valid API key |
 | **Postconditions** | The customer is in a customer session limited to their own records |
-| **Business rules** | BR-01, BR-04, BR-45 |
-| **Requirements** | FR-AU-06, FR-AU-08, FR-AU-10, FR-CA-01, FR-CA-03, FR-CA-07 |
+| **Business rules** | BR-01, BR-04, BR-45, BR-57 |
+| **Requirements** | FR-AU-06, FR-AU-08, FR-AU-10, FR-CA-01, FR-CA-03, FR-CA-07, FR-EV-14 |
 
 **Main Flow**
 
 1. The customer, signed in to the app, asks to manage their billing.
 2. The app's server calls the App API, with its API key, to create a session link for the customer, named by
-   public identifier or by the app's reference, with an optional address to return to.
+   public identifier, with an optional address to return to. An app that holds only its own reference first
+   finds the customer with `GET /api/v1/customers?reference=…` (FR-CU-03), since references are not unique.
 3. The API checks that the customer belongs to the key's seller, and answers with a link that works once and
    for 15 minutes.
 4. The app sends the customer to the link; `moneta-ui` opens it, and the API opens a customer session.
@@ -1940,8 +1941,8 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | **Description** | Members search the seller's customers and see their records; apps create and read customers through the App API; an Owner or Admin exports a customer's data on request |
 | **Preconditions** | The member belongs to the seller, or the app holds a valid API key |
 | **Postconditions** | The customer was found, shown, created or exported |
-| **Business rules** | BR-01, BR-05, BR-46, BR-52 |
-| **Requirements** | FR-AU-05, FR-AU-06, FR-AU-07, FR-AU-08, FR-CU-01, FR-CU-02, FR-CU-03, FR-CU-04, FR-CU-05 |
+| **Business rules** | BR-01, BR-05, BR-46, BR-52, BR-57 |
+| **Requirements** | FR-AU-05, FR-AU-06, FR-AU-07, FR-AU-08, FR-CU-01, FR-CU-02, FR-CU-03, FR-CU-04, FR-CU-05, FR-EV-14 |
 
 **Main Flow (seller area)**
 
@@ -2120,21 +2121,21 @@ realize, as the [System Requirements Document](System%20Requirements%20Document.
 | UC-12: Turn invoices on or off | FR-AU-05, FR-IV-01, FR-IV-02 | BR-05, BR-44 |
 | UC-13: Create an integration and manage its API keys | FR-AU-05, FR-AU-06, FR-AU-09, FR-IN-01, FR-IN-02, FR-IN-03, FR-IN-04, FR-IN-05, FR-IN-06, FR-IN-07, FR-IN-08 | BR-01, BR-05, BR-47 |
 | UC-14: Set an integration's webhook endpoint | FR-AU-05, FR-EV-01, FR-EV-02, FR-EV-03, FR-EV-04 | BR-05 |
-| UC-15: Deliver events to apps, and resend them | FR-AU-05, FR-EV-05, FR-EV-06, FR-EV-07, FR-EV-08, FR-EV-09, FR-EV-10, FR-EV-11, FR-EV-12, FR-EV-13 | BR-05, BR-31, BR-48 |
+| UC-15: Deliver events to apps, and resend them | FR-AU-05, FR-EV-05, FR-EV-06, FR-EV-07, FR-EV-08, FR-EV-09, FR-EV-10, FR-EV-11, FR-EV-12, FR-EV-13 | BR-05, BR-31, BR-48, FR-EV-14 |
 | UC-16: Create and archive a product | FR-AU-05, FR-CT-01, FR-CT-02, FR-CT-03, FR-CT-04, FR-CT-09 | BR-05, BR-19, BR-21 |
 | UC-17: Create and archive a price | FR-AU-05, FR-CT-05, FR-CT-06, FR-CT-07, FR-CT-08, FR-CT-09 | BR-05, BR-16, BR-19, BR-20, BR-21, BR-22 |
 | UC-18: Create and archive a coupon | FR-AU-05, FR-CP-01, FR-CP-02, FR-CP-03 | BR-05, BR-25 |
-| UC-19: Open a checkout | FR-AU-06, FR-AU-07, FR-AU-08, FR-AU-09, FR-PL-12, FR-IN-07, FR-CT-09, FR-CT-10, FR-CP-04, FR-CK-01, FR-CK-02, FR-CK-03, FR-CK-04, FR-CK-05, FR-CK-22, FR-CU-01, FR-CU-02 | BR-01, BR-07, BR-21, BR-24, BR-26, BR-27, BR-46, BR-49, FR-CK-34, FR-CK-35 |
+| UC-19: Open a checkout | FR-AU-06, FR-AU-07, FR-AU-08, FR-AU-09, FR-PL-12, FR-IN-07, FR-CT-09, FR-CT-10, FR-CP-04, FR-CK-01, FR-CK-02, FR-CK-03, FR-CK-04, FR-CK-05, FR-CK-22, FR-CU-01, FR-CU-02 | BR-01, BR-07, BR-21, BR-24, BR-26, BR-27, BR-46, BR-49, FR-CK-34, FR-CK-35, FR-EV-14 |
 | UC-20: Pay by card | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-11, FR-GW-12, FR-GW-13, FR-GW-14, FR-GW-15, FR-GW-16, FR-GW-17, FR-EV-05, FR-CP-04, FR-CP-05, FR-CP-06, FR-CP-08, FR-CK-06, FR-CK-07, FR-CK-08, FR-CK-09, FR-CK-10, FR-CK-11, FR-CK-12, FR-CK-13, FR-CK-21, FR-CK-22, FR-CK-23, FR-CK-24, FR-CK-25, FR-CK-27, FR-CK-32, FR-CK-33, FR-EM-04 | BR-01, BR-07, BR-08, BR-09, BR-11, BR-13, BR-14, BR-16, BR-18, BR-22, BR-23, BR-25, BR-26, BR-28, BR-29, BR-48, BR-51, BR-55, FR-CK-35 |
 | UC-21: Pay by Pix | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-11, FR-GW-12, FR-GW-13, FR-CK-06, FR-CK-07, FR-CK-09, FR-CK-10, FR-CK-14, FR-CK-15, FR-CK-22, FR-CK-23, FR-CK-24, FR-CK-26, FR-EM-01, FR-EM-06 | BR-01, BR-07, BR-08, BR-09, BR-11, BR-14, BR-18, BR-23, BR-28, BR-29 |
 | UC-22: Authorize Pix Automático | FR-AU-13, FR-PL-12, FR-GW-02, FR-GW-07, FR-GW-08, FR-GW-12, FR-GW-13, FR-CK-09, FR-CK-10, FR-CK-16, FR-CK-17, FR-CK-21, FR-CK-22, FR-CK-23, FR-CK-25 | BR-01, BR-07, BR-09, BR-11, BR-14, BR-18, BR-22, BR-23, BR-28, BR-30 |
 | UC-23: Pay with PayPal | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-05, FR-GW-07, FR-GW-10, FR-GW-12, FR-GW-13, FR-EV-05, FR-CK-08, FR-CK-09, FR-CK-18, FR-CK-22, FR-CK-23, FR-CK-24 | BR-01, BR-07, BR-08, BR-09, BR-14, BR-16, BR-18, BR-28, BR-48 |
 | UC-24: Pay by manual Pix and confirm it | FR-AU-05, FR-AU-13, FR-PL-12, FR-EV-05, FR-CK-19, FR-CK-20, FR-CK-22, FR-CK-23, FR-CK-31 | BR-01, BR-05, BR-07, BR-15, BR-48 |
-| UC-25: Expire or cancel a checkout | FR-AU-08, FR-EV-05, FR-CK-28, FR-CK-29, FR-CK-30 | BR-27, BR-48 |
+| UC-25: Expire or cancel a checkout | FR-AU-08, FR-EV-05, FR-CK-28, FR-CK-29, FR-CK-30 | BR-27, BR-48, FR-EV-14 |
 | UC-26: Renew a subscription | FR-PL-13, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-05, FR-GW-06, FR-GW-16, FR-EV-05, FR-EV-13, FR-CP-05, FR-SB-01, FR-SB-02, FR-SB-03, FR-SB-04, FR-SB-05, FR-SB-06, FR-SB-07, FR-SB-08, FR-SB-09, FR-PM-06, FR-EM-01, FR-EM-02, FR-EM-03, FR-EM-06, FR-EM-10 | BR-07, BR-08, BR-09, BR-12, BR-24, BR-25, BR-30, BR-31, BR-32, BR-33, BR-48, BR-51 |
 | UC-27: Retry a failed renewal, suspend and end | FR-GW-06, FR-GW-13, FR-GW-14, FR-GW-16, FR-EV-05, FR-SB-01, FR-SB-10, FR-SB-11, FR-SB-12, FR-SB-13, FR-SB-14, FR-SB-15, FR-EM-07, FR-EM-08, FR-EM-10 | BR-14, BR-31, BR-34, BR-35, BR-36, BR-48 |
-| UC-28: Change plan or seats | FR-AU-05, FR-AU-08, FR-AU-12, FR-EV-05, FR-CP-04, FR-CP-07, FR-CK-02, FR-SB-20, FR-SB-21, FR-SB-22, FR-SB-23, FR-SB-24, FR-SB-25, FR-SB-29, FR-SB-30, FR-SB-31 | BR-01, BR-05, BR-17, BR-25, BR-37, BR-38, BR-39, BR-48, BR-49, BR-50 |
-| UC-29: Cancel a subscription or undo the cancellation | FR-AU-05, FR-AU-08, FR-AU-12, FR-EV-05, FR-CK-02, FR-SB-16, FR-SB-26, FR-SB-27, FR-SB-28, FR-SB-29, FR-EM-08 | BR-01, BR-05, BR-36, BR-39, BR-48, BR-49 |
+| UC-28: Change plan or seats | FR-AU-05, FR-AU-08, FR-AU-12, FR-EV-05, FR-CP-04, FR-CP-07, FR-CK-02, FR-SB-20, FR-SB-21, FR-SB-22, FR-SB-23, FR-SB-24, FR-SB-25, FR-SB-29, FR-SB-30, FR-SB-31 | BR-01, BR-05, BR-17, BR-25, BR-37, BR-38, BR-39, BR-48, BR-49, BR-50, FR-EV-14 |
+| UC-29: Cancel a subscription or undo the cancellation | FR-AU-05, FR-AU-08, FR-AU-12, FR-EV-05, FR-CK-02, FR-SB-16, FR-SB-26, FR-SB-27, FR-SB-28, FR-SB-29, FR-EM-08 | BR-01, BR-05, BR-36, BR-39, BR-48, BR-49, FR-EV-14 |
 | UC-30: Pay an overdue bill | FR-AU-12, FR-EV-05, FR-SB-17, FR-SB-18, FR-SB-19 | BR-01, BR-34, BR-36, BR-48 |
 | UC-31: Add a payment method and choose the default and backup | FR-AU-12, FR-GW-15, FR-GW-17, FR-CK-33, FR-PM-01, FR-PM-02, FR-PM-03, FR-PM-04, FR-PM-05, FR-PM-06, FR-PM-10 | BR-01, BR-12, BR-13, BR-55 |
 | UC-32: Remove a payment method | FR-AU-12, FR-PA-12, FR-PM-07, FR-PM-08, FR-PM-09 | BR-01 |
@@ -2142,10 +2143,10 @@ realize, as the [System Requirements Document](System%20Requirements%20Document.
 | UC-34: Refund a payment | FR-AU-05, FR-GW-01, FR-EV-05, FR-RF-04, FR-RF-05, FR-RF-06, FR-RF-07, FR-RF-08, FR-IV-09, FR-EM-09 | BR-05, BR-08, BR-41, BR-44, BR-48 |
 | UC-35: Record a dispute | FR-AU-06, FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-10, FR-GW-11, FR-GW-12, FR-GW-13, FR-EV-05, FR-RF-09, FR-RF-10, FR-RF-11, FR-RF-12, FR-RF-13 | BR-01, BR-14, BR-42, BR-48 |
 | UC-36: Issue a paid bill's receipt and invoice | FR-EV-05, FR-IV-03, FR-IV-04, FR-IV-05, FR-IV-06, FR-IV-07, FR-IV-08, FR-IV-09, FR-IV-10, FR-EM-01, FR-EM-02, FR-EM-05, FR-EM-10 | BR-43, BR-44, BR-48, BR-51 |
-| UC-37: Open the customer area from an app | FR-AU-06, FR-AU-08, FR-AU-10, FR-CA-01, FR-CA-03, FR-CA-07 | BR-01, BR-04, BR-45 |
+| UC-37: Open the customer area from an app | FR-AU-06, FR-AU-08, FR-AU-10, FR-CA-01, FR-CA-03, FR-CA-07 | BR-01, BR-04, BR-45, FR-EV-14 |
 | UC-38: Sign in to the customer area by email | FR-AU-10, FR-CA-02, FR-CA-03, FR-EM-01, FR-EM-02, FR-EM-03, FR-EM-10 | BR-04, BR-45, BR-51 |
 | UC-39: See subscriptions, bills, receipts and invoices, and update billing details | FR-AU-11, FR-AU-12, FR-IV-10, FR-CA-04, FR-CA-05, FR-CA-06, FR-CA-08, FR-EM-04 | BR-01, BR-45, BR-51 |
-| UC-40: Find and view customers | FR-AU-05, FR-AU-06, FR-AU-07, FR-AU-08, FR-CU-01, FR-CU-02, FR-CU-03, FR-CU-04, FR-CU-05 | BR-01, BR-05, BR-46, BR-52 |
+| UC-40: Find and view customers | FR-AU-05, FR-AU-06, FR-AU-07, FR-AU-08, FR-CU-01, FR-CU-02, FR-CU-03, FR-CU-04, FR-CU-05 | BR-01, BR-05, BR-46, BR-52, FR-EV-14 |
 | UC-41: Delete a customer's personal data | FR-AU-05, FR-EV-05, FR-CU-06, FR-CU-07, FR-CU-08 | BR-05, BR-48, BR-52, BR-53 |
 | UC-42: Delete records past their retention | FR-CU-09, FR-CU-10 | BR-53 |
 | UC-43: See what was charged, what failed and what is due | FR-AU-05, FR-RP-01, FR-RP-02, FR-RP-03 | BR-05 |
