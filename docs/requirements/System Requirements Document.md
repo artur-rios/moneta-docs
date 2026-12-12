@@ -41,10 +41,9 @@ is everything except what is marked **(later release)**:
 | PayPal | FR-GW-05, FR-GW-10, FR-CK-18, FR-PM-02, and PayPal in FR-PA-01 and FR-CK-09 | UC-23; UC-31's PayPal step | PayPal is a later company. |
 | Pagar.me and PagBank | FR-GW-03, FR-GW-04, FR-GW-09, FR-GW-11, and both in FR-PA-01 | — | Later companies. |
 | Pix Automático | FR-CK-16, FR-CK-17, FR-PM-03, FR-PM-08, FR-SB-05, FR-SB-12, FR-SB-25, and Pix Automático in FR-GW-02 and FR-CK-09 | UC-22; UC-31's Pix Automático step | Stripe does not offer it to Brazilian accounts (checked 2026-12-12). |
+| Pix, through a company or manual | FR-PA-14, FR-CK-14, FR-CK-15, FR-CK-19, FR-CK-20, FR-CK-26, FR-CK-31, FR-SB-06, FR-SB-13, FR-SB-22, FR-RF-07, FR-RF-14, FR-EM-06, and Pix in FR-GW-02, FR-CK-07, FR-CK-09 and FR-CK-28 | UC-11, UC-21, UC-24 | The owner's call (2026-12-12): the first release takes cards only. |
 
-**Pix through Stripe** (UC-21, FR-CK-14, and Pix in FR-GW-02) is in the first release **if Stripe enables
-Pix on the owner's account**; otherwise it moves to the next release with no other change. **Manual Pix**
-(UC-11, UC-24) needs no company and is in the first release.
+The first release therefore **takes cards only**, in BRL and USD.
 
 The first release connects **Stripe accounts only**, through `ArturRios.Billing.Stripe.Gateway`. Payment
 orders (UC-09) and fallback (BR-11) are built as specified, and tested with two fake gateways; with one
@@ -212,7 +211,7 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-PA-11 | The system shall let an Owner remove a payment account, taking it out of every payment order and marking its saved payment methods unusable. | UC-10 |
 | FR-PA-12 | The API shall, when a subscription's default method becomes unusable, make its backup the default, or, without a backup, email its bills to be paid. | UC-10, UC-32 |
 | FR-PA-13 | The API shall keep the records of payments made through a removed payment account. | UC-10 |
-| FR-PA-14 | The system shall let an Owner turn manual Pix on, with a valid Pix key, the receiver's name and city, and turn it off. | UC-11 |
+| FR-PA-14 | **(later release)** The system shall let an Owner turn manual Pix on, with a valid Pix key, the receiver's name and city, and turn it off. | UC-11 |
 
 ### 3.6 Payment Gateway (GW)
 
@@ -233,6 +232,8 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-GW-13 | The API shall apply each notification at most once, by the company's identifier for it. | UC-20, UC-21, UC-22, UC-23, UC-27, UC-35 |
 | FR-GW-14 | The API shall tell a company failure from a decline in every answer an adapter gives. | UC-20, UC-27 |
 | FR-GW-15 | The API shall treat a card refused for its issuing country, `billing.card_currency_mismatch`, as a decline and never as a company failure, so it never moves the payment to the next account of the order (BR-55). | UC-20, UC-31 |
+| FR-GW-16 | The API shall, after a gateway answers Unavailable with its outcome unknown for a payment or a saved card, charge that checkout or bill nowhere else until it settles what happened: from the company's notification about its reference, by repeating the call with the same idempotency key within the company's key lifetime, or by `FindPaymentAsync` once the gateway package's search delay has passed; a payment found is applied as if the call had answered it. | UC-20, UC-26, UC-27 |
+| FR-GW-17 | The API shall, after a card confirmation answers NeedsCustomer, keep its `ConfirmationId` with the checkout or the method being added, and complete it from the company's payment, MethodSaved or MethodSaveFailed notification, or by `GetCardConfirmationAsync` when the customer returns from the step, storing the saved card from the complete confirmation. | UC-20, UC-31 |
 
 ### 3.7 Integrations (IN)
 
@@ -306,28 +307,28 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-CK-07 | The UI shall ask for the customer's email, name and billing country, and for their CPF or CNPJ when they pay by Pix or the seller issues invoices. | UC-20, UC-21 |
 | FR-CK-08 | The API shall set the checkout's currency to BRL for a billing country of Brazil and to USD for any other, and refuse to go on, telling the customer, when the price has no amount in that currency. | UC-20, UC-23 |
 | FR-CK-09 | The API shall offer only the methods the currency allows and an available payment account serves: card, Pix (BRL), Pix Automático (BRL, for a plan, through Stripe; later release) and PayPal (later release). | UC-20, UC-21, UC-22, UC-23 |
-| FR-CK-10 | The API shall use the first available account in the payment order of the method and currency, and, when that company fails before the customer has paid, move the checkout to the next. | UC-20, UC-21, UC-22 |
+| FR-CK-10 | The API shall use the first available account in the payment order of the method and currency, and, when that company fails before the customer has paid with its outcome known (the gateway reports it did not act), move the checkout to the next; a failure whose outcome is unknown is settled first (FR-GW-16). | UC-20, UC-21, UC-22 |
 | FR-CK-11 | The UI shall load the card fields or library from the payment company, and send the API only the company's token. | UC-20 |
 | FR-CK-12 | The UI shall run the company's own authentication step, such as 3-D Secure, when the company asks for one. | UC-20 |
 | FR-CK-13 | The system shall show a decline to the customer, never retry it at another company, and let the customer try another card or method. | UC-20 |
-| FR-CK-14 | (First release if Stripe enables Pix on the owner's account.) The API shall create a Pix charge at the company and the UI show its QR code, its copy-and-paste code and its expiry, which never passes the checkout's. | UC-21 |
-| FR-CK-15 | The UI shall show the checkout paid when the company confirms the payment, without the customer reloading the page. | UC-21 |
+| FR-CK-14 | **(later release)** The API shall create a Pix charge at the company and the UI show its QR code, its copy-and-paste code and its expiry, which never passes the checkout's. | UC-21 |
+| FR-CK-15 | **(later release)** The UI shall show the checkout paid when the company confirms the payment, without the customer reloading the page. | UC-21 |
 | FR-CK-16 | **(later release)** The system shall let the customer authorize Pix Automático through the company's own flow, and record the authorization as a payment method. | UC-22 |
 | FR-CK-17 | **(later release)** The API shall, when the customer does not authorize Pix Automático, take the first period by a Pix charge and every later period by an emailed Pix charge. | UC-22 |
 | FR-CK-18 | **(later release)** The UI shall show PayPal's own buttons, loaded from PayPal, and the API capture the payment once the customer approves it. | UC-23 |
-| FR-CK-19 | The API shall offer manual Pix only when it is on, the currency is BRL and no Pix payment account is available, with a BR Code carrying the seller's key, the amount and a reference the API generates. | UC-24 |
-| FR-CK-20 | The API shall keep a manual Pix payment Pending until an Owner or Admin confirms or rejects it from the list of pending manual Pix payments. | UC-24 |
+| FR-CK-19 | **(later release)** The API shall offer manual Pix only when it is on, the currency is BRL and no Pix payment account is available, with a BR Code carrying the seller's key, the amount and a reference the API generates. | UC-24 |
+| FR-CK-20 | **(later release)** The API shall keep a manual Pix payment Pending until an Owner or Admin confirms or rejects it from the list of pending manual Pix payments. | UC-24 |
 | FR-CK-21 | The API shall keep a checkout Open until a payment starts, Processing while a payment is pending, Paid when it succeeds, and Failed when it fails, from which the customer may try again until the checkout expires. | UC-20, UC-22 |
 | FR-CK-22 | The API shall, when a checkout is paid, use the seller's customer with that email or create one with the app's reference. | UC-19, UC-20, UC-21, UC-22, UC-23, UC-24 |
 | FR-CK-23 | The API shall, when a checkout for a plan is paid, create the subscription with the payment method used as its default. | UC-20, UC-21, UC-22, UC-23, UC-24 |
 | FR-CK-24 | The API shall, when a checkout for a one-off product is paid, record the paid bill. | UC-20, UC-21, UC-23 |
 | FR-CK-25 | The API shall, for a price with a trial, save the payment method without charging and start the subscription Trialing, unless the customer already had a trial of the product, in which case it charges at once. | UC-20, UC-22 |
-| FR-CK-26 | The API shall start the trial of a customer who pays by Pix each period without a payment method, and email the first Pix charge before the trial ends. | UC-21 |
+| FR-CK-26 | **(later release)** The API shall start the trial of a customer who pays by Pix each period without a payment method, and email the first Pix charge before the trial ends. | UC-21 |
 | FR-CK-27 | The UI shall return the customer to the app's success address once the checkout is paid, and to its cancellation address when the customer leaves. | UC-20 |
 | FR-CK-28 | The scheduler shall expire a checkout still unpaid at its expiry, cancelling its open Pix charge at the company. | UC-25 |
 | FR-CK-29 | The App API shall cancel an open checkout. | UC-25 |
 | FR-CK-30 | The API shall refund in full, automatically, a payment confirmed for a checkout that had expired or was canceled. | UC-25 |
-| FR-CK-31 | The API shall record a manual Pix payment an Owner or Admin confirms after its checkout expired or was canceled, and show the seller that the money must be returned outside Moneta. | UC-24 |
+| FR-CK-31 | **(later release)** The API shall record a manual Pix payment an Owner or Admin confirms after its checkout expired or was canceled, and show the seller that the money must be returned outside Moneta. | UC-24 |
 | FR-CK-32 | The UI shall ask for the billing country, which sets the currency, before it loads any card fields, and on `billing.card_currency_mismatch` tell the customer to choose Brazil as their billing country and pay in BRL (BR-55). | UC-20 |
 | FR-CK-33 | The UI shall show each company's card fields through one widget per company, behind one Dart interface, chosen by the company the API names for the payment account. | UC-20, UC-31 |
 
@@ -338,16 +339,16 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-SB-01 | The API shall keep a subscription Trialing, Active, PastDue, Suspended or Canceled, with a separate flag and date for a cancellation at the end of the period, and count only Trialing, Active and PastDue as giving access. | UC-26, UC-27 |
 | FR-SB-02 | The API shall start each period on the subscription's start day, ending a month that lacks that day on its last day. | UC-26 |
 | FR-SB-03 | The scheduler shall bill each next period at the end of the current one: the price times the quantity, less the coupon. | UC-26 |
-| FR-SB-04 | The scheduler shall charge a period's bill on the default method and, when that fails, on the backup method at once. | UC-26 |
+| FR-SB-04 | The scheduler shall charge a period's bill on the default method and, when that charge is declined or fails with its outcome known, on the backup method at once; after a failure whose outcome is unknown, only once FR-GW-16 settles that nothing was charged. | UC-26 |
 | FR-SB-05 | **(later release)** The scheduler shall send a Pix Automático charge to the company early enough for the notice the company requires before the due date. | UC-26 |
-| FR-SB-06 | The scheduler shall email a subscription paid by Pix each period its Pix charge 5 days before the due date. | UC-26 |
+| FR-SB-06 | **(later release)** The scheduler shall email a subscription paid by Pix each period its Pix charge 5 days before the due date. | UC-26 |
 | FR-SB-07 | The API shall keep a subscription Active until its period ends while the next period's bill is open. | UC-26 |
 | FR-SB-08 | The scheduler shall email a renewal reminder 7 days before a yearly renewal, and none before a monthly one. | UC-26 |
 | FR-SB-09 | The scheduler shall create a trial-ending event 3 days before a trial ends, and bill the first period when it ends. | UC-26 |
 | FR-SB-10 | The API shall make a subscription PastDue when its renewal fails. | UC-27 |
 | FR-SB-11 | The scheduler shall retry a failed renewal on a card or PayPal account 1, 3 and 7 days after the first failure, each time on the default and then on the backup method. | UC-27 |
 | FR-SB-12 | **(later release)** The API shall follow the company's own retries for a failed Pix Automático charge. | UC-27 |
-| FR-SB-13 | The scheduler shall email a customer paying by Pix each period a reminder 1, 3 and 7 days after the due date while the bill is unpaid. | UC-27 |
+| FR-SB-13 | **(later release)** The scheduler shall email a customer paying by Pix each period a reminder 1, 3 and 7 days after the due date while the bill is unpaid. | UC-27 |
 | FR-SB-14 | The scheduler shall suspend a subscription whose bill is still unpaid 14 days after its due date. | UC-27 |
 | FR-SB-15 | The scheduler shall cancel a subscription at the end of its suspension period, voiding its open bills. | UC-27 |
 | FR-SB-16 | The system shall let an Owner or Admin cancel a suspended subscription at once. | UC-29 |
@@ -356,7 +357,7 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-SB-19 | The API shall make a Suspended subscription Active when its bill is paid, with a new period starting on the day of payment. | UC-30 |
 | FR-SB-20 | The API shall apply at once a change to a price that costs more per period, billing the prorated difference for the rest of the period on the default method. | UC-28 |
 | FR-SB-21 | The API shall apply at once an increase of seats, billing the prorated difference for the rest of the period on the default method. | UC-28 |
-| FR-SB-22 | The API shall apply a change billed to a subscription paid by Pix only once its bill is paid. | UC-28 |
+| FR-SB-22 | **(later release)** The API shall apply a change billed to a subscription paid by Pix only once its bill is paid. | UC-28 |
 | FR-SB-23 | The API shall schedule a change to a price that costs less per period, or a decrease of seats, for the next renewal, and show it as scheduled. | UC-28 |
 | FR-SB-24 | The API shall treat a change between monthly and yearly as a change of price, and refuse a price that is archived or has no amount in the subscription's currency. | UC-28 |
 | FR-SB-25 | **(later release)** The API shall, when a change raises a Pix Automático subscription above the authorized amount, ask the customer to authorize again and email its bills until they do. | UC-28 |
@@ -374,8 +375,8 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-PM-01 | The system shall let a customer save a card through the first account in the card payment order of their currency, typed into the company's own fields. | UC-31 |
 | FR-PM-02 | **(later release)** The system shall let a customer save their PayPal account where PayPal allows it for the seller's account. | UC-31 |
 | FR-PM-03 | **(later release)** The system shall let a customer authorize Pix Automático for a subscription in BRL. | UC-31 |
-| FR-PM-04 | The API shall store of a saved method only the company's token, its company, and, for a card, its brand, last four digits and expiry. | UC-31 |
-| FR-PM-05 | The system shall let a customer choose a default and a backup method for each subscription, the backup different from the default. | UC-31 |
+| FR-PM-04 | The API shall store of a saved method only the company's token, the company's customer token, its company, and, for a card, its brand, last four digits, expiry and issuing country. | UC-31 |
+| FR-PM-05 | The system shall let a customer choose a default and a backup method for each subscription, the backup different from the default, and refuse a card issued in Brazil as either for a subscription in USD (BR-55). | UC-31 |
 | FR-PM-06 | The API shall charge a saved method only through the payment account that saved it. | UC-26, UC-31 |
 | FR-PM-07 | The system shall let a customer remove a saved method, removing it at the company too. | UC-32 |
 | FR-PM-08 | **(later release)** The API shall cancel the mandate at the company when a customer removes a Pix Automático authorization. | UC-32 |
@@ -392,14 +393,14 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-RF-04 | The API shall refund a payment through the payment account that took it. | UC-33, UC-34 |
 | FR-RF-05 | The system shall let an Owner or Admin refund a payment in full or in part, up to what remains unrefunded. | UC-34 |
 | FR-RF-06 | The API shall refuse a refund past the company's time limit, 90 days for Pix. | UC-34 |
-| FR-RF-07 | The system shall let an Owner or Admin record the refund of a manual Pix payment, made outside Moneta. | UC-33, UC-34 |
+| FR-RF-07 | **(later release)** The system shall let an Owner or Admin record the refund of a manual Pix payment, made outside Moneta. | UC-33, UC-34 |
 | FR-RF-08 | The API shall keep a refund Pending until its company reports it Succeeded or Failed. | UC-33, UC-34 |
-| FR-RF-09 | The API shall record a dispute from its company's notification, with its amount, reason and answer deadline when the company gives them. | UC-35 |
+| FR-RF-09 | The API shall record a dispute from its company's notification, against the disputed payment the notification names and under the company's dispute id, with its amount, reason and answer deadline when the company gives them. | UC-35 |
 | FR-RF-10 | The API shall tell the seller's Owners and Admins of a new dispute by email, and its apps by an event. | UC-35 |
 | FR-RF-11 | The API shall mark a dispute Won or Lost when its company reports the outcome. | UC-35 |
 | FR-RF-12 | The API shall suspend a subscription when a dispute on one of its payments is lost. | UC-35 |
 | FR-RF-13 | The UI shall show, for each dispute, a link to answer it at the company. | UC-35 |
-| FR-RF-14 | The API shall never refund a manual Pix payment automatically: a customer's request within 7 days for one is sent to the seller's Owners and Admins, who refund it outside Moneta. | UC-33 |
+| FR-RF-14 | **(later release)** The API shall never refund a manual Pix payment automatically: a customer's request within 7 days for one is sent to the seller's Owners and Admins, who refund it outside Moneta. | UC-33 |
 
 ### 3.15 Receipts and Invoices (IV)
 
@@ -464,7 +465,7 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-EM-03 | The API shall write emails to customers in Portuguese (Brazil) when their billing country is Brazil and in English otherwise. | UC-26, UC-38 |
 | FR-EM-04 | The UI shall show its pages in Portuguese (Brazil) or English, following the browser's language, and let the visitor switch. | UC-20, UC-39 |
 | FR-EM-05 | The API shall email the customer a receipt for every paid bill. | UC-36 |
-| FR-EM-06 | The API shall email a Pix charge with its QR code, its copy-and-paste code and a link to pay. | UC-21, UC-26 |
+| FR-EM-06 | **(later release)** The API shall email a Pix charge with its QR code, its copy-and-paste code and a link to pay. | UC-21, UC-26 |
 | FR-EM-07 | The API shall email the customer when a payment fails, with a link to pay. | UC-27 |
 | FR-EM-08 | The API shall email the customer when their subscription is suspended and when it is canceled. | UC-27, UC-29 |
 | FR-EM-09 | The API shall email the customer when a refund succeeds. | UC-33, UC-34 |
@@ -686,6 +687,8 @@ to every product.
 | PaymentMethod.PaymentAccountId | bigint | Required | The account that saved it (FR-PM-06) |
 | PaymentMethod.Kind | text | Required: Card, PayPal or PixAutomatico | The method |
 | PaymentMethod.Token | text | Required | The company's token, card identifier or mandate identifier |
+| PaymentMethod.CompanyCustomerToken | text | Required | The company's customer the method is saved to, needed to charge it (FR-PM-04) |
+| PaymentMethod.CardIssuerCountry | char(2) | Cards only, when the company reports it | The card issuer's country, checked by FR-PM-05 and BR-55 |
 | PaymentMethod.CardBrand | text | Cards only | The brand |
 | PaymentMethod.CardLast4 | char(4) | Cards only | The last four digits |
 | PaymentMethod.CardExpiry | char(7) | Cards only, `YYYY-MM` | The expiry |
@@ -1202,7 +1205,7 @@ flowchart TD
 | F-02 Sellers by invitation | FR-PL-01 through FR-PL-14 |
 | F-03 Seller teams | FR-MB-01 through FR-MB-10 |
 | F-04 Seller settings | FR-ST-01 through FR-ST-07 |
-| F-05 Payment accounts and fallback | FR-PA-01 through FR-PA-14, FR-GW-01 through FR-GW-15 |
+| F-05 Payment accounts and fallback | FR-PA-01 through FR-PA-14, FR-GW-01 through FR-GW-17 |
 | F-06 Apps | FR-IN-01 through FR-IN-08 |
 | F-07 Webhooks to apps | FR-EV-01 through FR-EV-13 |
 | F-08 Catalogue | FR-CT-01 through FR-CT-10 |
@@ -1251,9 +1254,9 @@ flowchart TD
 | BR-08 | FR-PA-01, FR-GW-01 |
 | BR-09 | FR-PA-07, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-05 |
 | BR-10 | FR-PA-04, FR-PA-05, NFR-08, NFR-09 |
-| BR-11 | FR-PA-09, FR-CK-10, FR-CK-13 |
+| BR-11 | FR-PA-09, FR-GW-16, FR-CK-10, FR-CK-13, FR-SB-04 |
 | BR-12 | FR-PM-05, FR-PM-06 |
-| BR-13 | FR-CK-11, FR-PM-04, NFR-07 |
+| BR-13 | FR-GW-17, FR-CK-11, FR-PM-04, NFR-07 |
 | BR-14 | FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-10, FR-GW-11, FR-GW-12, FR-GW-13 |
 | BR-15 | FR-PA-14, FR-CK-19, FR-CK-20, FR-CK-31 |
 | BR-16 | FR-CT-05, FR-CK-08 |
@@ -1295,4 +1298,4 @@ flowchart TD
 | BR-52 | FR-CU-05, FR-CU-06, FR-CU-07, FR-CU-08, NFR-18 |
 | BR-53 | FR-ST-06, FR-CU-07, FR-CU-09 |
 | BR-54 | FR-RP-04, FR-RP-05 |
-| BR-55 | FR-GW-15, FR-CK-32, FR-PM-10 |
+| BR-55 | FR-GW-15, FR-CK-32, FR-PM-05, FR-PM-10 |

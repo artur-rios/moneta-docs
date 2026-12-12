@@ -53,7 +53,7 @@ when the tests run in the delivery flow is defined in the
 | Validator | Unit | The handler's test project |
 | Message-to-status maps and other shared code | Unit | `moneta-api/tests/Application/ArturRios.Moneta.Shared.Tests` |
 | Domain rule (subscription states and transitions, periods and month ends, proration, coupon application, trial eligibility, retry schedule, suspension and end, refund window, currency choice, idempotency) | Unit | `moneta-api/tests/Domain/ArturRios.Moneta.Domain.Tests` |
-| Use of the payment-gateway interface: choosing the account and its gateway, fallback on Unavailable and never on Declined (`billing.card_currency_mismatch` included), NeedsCustomer, idempotency keys, notifications read and applied once | Unit, with `FakePaymentGateway` | the handler's test project |
+| Use of the payment-gateway interface: choosing the account and its gateway, fallback on an Unavailable whose outcome is known and never on Declined (`billing.card_currency_mismatch` included), no charge elsewhere after an unknown outcome until it is settled (FR-GW-16), NeedsCustomer and the confirmation read back after it (FR-GW-17), idempotency keys, notifications read and applied once | Unit, with `FakePaymentGateway` | the handler's test project |
 | Registration of each company's gateway package and factory | Unit | `moneta-api/tests/Infrastructure/ArturRios.Moneta.Infrastructure.Tests` |
 | Heimdall, Hermes and Tabularius clients | Unit, against a fake HTTP handler | `moneta-api/tests/Infrastructure/ArturRios.Moneta.Infrastructure.Tests` |
 | Secret encryption and key rotation | Unit | `moneta-api/tests/Infrastructure/ArturRios.Moneta.Infrastructure.Tests` |
@@ -185,9 +185,12 @@ For each production unit, walk this list:
       customer link, 30 minutes of idle session, and a period starting on the 29th, 30th or 31st.
 - [ ] For money: amounts in minor units, rounding of prorations, coupons that would take a bill below zero,
       percentage and fixed coupons, BRL and USD.
-- [ ] For payments, through `FakePaymentGateway`: success, decline, needs the customer, unavailable (with
-      fallback to a second fake), a Brazilian card on USD (`billing.card_currency_mismatch`, never a
-      fallback), a payment still pending, and a retry with the same idempotency key.
+- [ ] For payments, through `FakePaymentGateway`: success, decline, needs the customer (then
+      `CompleteCustomerStep`, a card saved after 3-D Secure included), unavailable with its outcome known
+      (with fallback to a second fake), unavailable after the fake acted (`ScriptActedButUnknown`: found by
+      reference, nothing charged at the second fake or on the backup method), a Brazilian card on USD
+      (`billing.card_currency_mismatch`, never a fallback) and as a USD subscription's default, a payment
+      still pending, and a retry with the same idempotency key.
 - [ ] For notifications: a valid signature, a missing one, a forged one, a stale timestamp where the company
       signs one, a repeat, an out-of-order delivery, and, for a company that signs nothing, a read-back that
       disagrees with the notification.

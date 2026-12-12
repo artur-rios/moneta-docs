@@ -230,8 +230,8 @@ case that needs it.
 - Open the Stripe Brasil account as an individual (CPF), the first release's only company: test mode for
   development and homologation at once, live mode for production once Stripe verifies the account. It is
   connected to Moneta through the seller area (UC-08), not through configuration.
-- Ask Stripe to enable Pix on the account; until it does, Pix through Stripe (UC-21) waits for the next
-  release. Pix Automático is not available to Brazilian accounts.
+- *(Later releases.)* Ask Stripe to enable Pix on the account before the release that takes Pix (UC-21).
+  Pix Automático is not available to Brazilian accounts.
 - Confirm with the accountant how the income is declared, and what selling as an individual requires.
 - *(Later releases.)* Open sandbox and live accounts at Pagar.me, PagBank and PayPal, and confirm before
   each package is released: Pagar.me's and PagBank's hosted card fields and the PCI DSS level they leave the
@@ -299,7 +299,7 @@ settings: they belong to each seller's payment account and reach the checkout fr
 | --- | --- | --- |
 | `GET /healthcheck` (`moneta-api`, public port) | Liveness and readiness: the database answers and the secrets key decrypts a test value | Public |
 | `GET /api/about` (`moneta-api`) | The running version | Public |
-| `GET /internal/health` (`moneta-api`, metrics port) | Detailed health: Heimdall's, Hermes' and Tabularius' reachability, and the scheduler's last run | Private port only |
+| `GET /internal/health` (`moneta-api`, metrics port) | Detailed health: Heimdall's and Hermes' reachability (and Tabularius', from the later release that takes invoices), and the scheduler's last run | Private port only |
 | `GET /metrics` (`moneta-api`, metrics port) | Prometheus metrics | Private port only |
 | `GET /healthz` (`moneta-ui` and `moneta-docs` images) | The static server is up | Public |
 
@@ -317,10 +317,11 @@ and shows in the metrics.
 }
 ```
 
-`/internal/health` adds `"heimdall"`, `"hermes"`, `"tabularius"` and `"scheduler"`, each
-`"Healthy | Degraded | Unhealthy"`, with each check's duration. A failing Heimdall, Hermes or Tabularius makes
-the API degraded, not unhealthy: checkouts and renewals go on, invitations and emails wait and are retried,
-and invoices are retried (BR-44). A scheduler that has not run for five intervals is unhealthy.
+`/internal/health` adds `"heimdall"`, `"hermes"` and `"scheduler"`, each
+`"Healthy | Degraded | Unhealthy"`, with each check's duration; the later release that takes invoices adds
+`"tabularius"`. A failing Heimdall or Hermes makes the API degraded, not unhealthy: checkouts and renewals go
+on, and invitations and emails wait and are retried; from that later release, a failing Tabularius degrades it
+the same way, and invoices are retried (BR-44). A scheduler that has not run for five intervals is unhealthy.
 
 ---
 
