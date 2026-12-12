@@ -242,8 +242,8 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | UC-16: Create and archive a product | Admin | FR-AU-05, FR-CT-01, FR-CT-02, FR-CT-03, FR-CT-04, FR-CT-09 |
 | UC-17: Create and archive a price | Admin | FR-AU-05, FR-CT-05, FR-CT-06, FR-CT-07, FR-CT-08, FR-CT-09 |
 | UC-18: Create and archive a coupon | Admin | FR-AU-05, FR-CP-01, FR-CP-02, FR-CP-03 |
-| UC-19: Open a checkout | App | FR-AU-06, FR-AU-07, FR-AU-08, FR-AU-09, FR-PL-12, FR-IN-07, FR-CT-09, FR-CT-10, FR-CP-04, FR-CK-01, FR-CK-02, FR-CK-03, FR-CK-04, FR-CK-05, FR-CK-22, FR-CU-01, FR-CU-02 |
-| UC-20: Pay by card | Customer | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-11, FR-GW-12, FR-GW-13, FR-GW-14, FR-GW-15, FR-GW-16, FR-GW-17, FR-EV-05, FR-CP-04, FR-CP-05, FR-CP-06, FR-CP-08, FR-CK-06, FR-CK-07, FR-CK-08, FR-CK-09, FR-CK-10, FR-CK-11, FR-CK-12, FR-CK-13, FR-CK-21, FR-CK-22, FR-CK-23, FR-CK-24, FR-CK-25, FR-CK-27, FR-CK-32, FR-CK-33, FR-EM-04 |
+| UC-19: Open a checkout | App | FR-AU-06, FR-AU-07, FR-AU-08, FR-AU-09, FR-PL-12, FR-IN-07, FR-CT-09, FR-CT-10, FR-CP-04, FR-CK-01, FR-CK-02, FR-CK-03, FR-CK-04, FR-CK-05, FR-CK-22, FR-CU-01, FR-CU-02, FR-CK-34, FR-CK-35 |
+| UC-20: Pay by card | Customer | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-11, FR-GW-12, FR-GW-13, FR-GW-14, FR-GW-15, FR-GW-16, FR-GW-17, FR-EV-05, FR-CP-04, FR-CP-05, FR-CP-06, FR-CP-08, FR-CK-06, FR-CK-07, FR-CK-08, FR-CK-09, FR-CK-10, FR-CK-11, FR-CK-12, FR-CK-13, FR-CK-21, FR-CK-22, FR-CK-23, FR-CK-24, FR-CK-25, FR-CK-27, FR-CK-32, FR-CK-33, FR-EM-04, FR-CK-35 |
 | UC-21: Pay by Pix | Customer | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-11, FR-GW-12, FR-GW-13, FR-CK-06, FR-CK-07, FR-CK-09, FR-CK-10, FR-CK-14, FR-CK-15, FR-CK-22, FR-CK-23, FR-CK-24, FR-CK-26, FR-EM-01, FR-EM-06 |
 | UC-22: Authorize Pix Automático | Customer | FR-AU-13, FR-PL-12, FR-GW-02, FR-GW-07, FR-GW-08, FR-GW-12, FR-GW-13, FR-CK-09, FR-CK-10, FR-CK-16, FR-CK-17, FR-CK-21, FR-CK-22, FR-CK-23, FR-CK-25 |
 | UC-23: Pay with PayPal | Customer | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-05, FR-GW-07, FR-GW-10, FR-GW-12, FR-GW-13, FR-EV-05, FR-CK-08, FR-CK-09, FR-CK-18, FR-CK-22, FR-CK-23, FR-CK-24 |
@@ -1033,8 +1033,8 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | **Description** | An app opens a checkout for one of the seller's prices, for a customer, and sends the customer to its page |
 | **Preconditions** | The app holds an active API key of an integration of an active seller; the price exists and is not archived |
 | **Postconditions** | An Open checkout exists, expiring within 24 hours; the app has its public identifier and the address of its page |
-| **Business rules** | BR-01, BR-07, BR-21, BR-24, BR-26, BR-27, BR-46, BR-49 |
-| **Requirements** | FR-AU-06, FR-AU-07, FR-AU-08, FR-AU-09, FR-PL-12, FR-IN-07, FR-CT-09, FR-CT-10, FR-CP-04, FR-CK-01, FR-CK-02, FR-CK-03, FR-CK-04, FR-CK-05, FR-CK-22, FR-CU-01, FR-CU-02 |
+| **Business rules** | BR-01, BR-07, BR-21, BR-24, BR-26, BR-27, BR-46, BR-49, BR-56 |
+| **Requirements** | FR-AU-06, FR-AU-07, FR-AU-08, FR-AU-09, FR-PL-12, FR-IN-07, FR-CT-09, FR-CT-10, FR-CP-04, FR-CK-01, FR-CK-02, FR-CK-03, FR-CK-04, FR-CK-05, FR-CK-22, FR-CU-01, FR-CU-02, FR-CK-34, FR-CK-35 |
 
 **Main Flow**
 
@@ -1042,7 +1042,8 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 2. The app calls `POST /api/v1/checkouts` with its API key in the request header (FR-AU-08) and an
    idempotency key (FR-CK-02), giving the price, the quantity, an optional coupon code, the customer (by
    public identifier, or by email), the app's reference for the customer, an expiry of at most 24 hours,
-   and the addresses to return to on success and on cancellation (FR-CK-01).
+   the addresses to return to on success and on cancellation (FR-CK-01), and optional metadata, which the
+   API stores unread and later copies to the subscription the checkout creates (FR-CK-34, FR-CK-35).
 3. The API identifies the integration and the seller by the API key, refusing a missing, unknown or revoked
    one (FR-AU-09), and records the key's last use (FR-IN-07).
 4. The API checks that the seller is not suspended (FR-PL-12).
@@ -1071,6 +1072,7 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | AF-08 | The expiry is more than 24 hours away, a return address is missing or not `https`, the email is invalid, or the reference is longer than 200 characters | The App API answers 400 with the field errors |
 | AF-09 | The request is repeated with the same idempotency key within 24 hours | The App API returns the first checkout and creates nothing (FR-CK-02) |
 | AF-10 | The same idempotency key comes with a different request | The App API answers 422 and creates nothing |
+| AF-11 | The metadata has more than 20 entries, an empty or over-long key, or a value over 500 characters | The App API answers 400 with the field errors (FR-CK-34) |
 
 ---
 
@@ -1084,8 +1086,8 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | **Description** | The customer pays a checkout by card, typed only into the payment company's own fields, with fallback to the next company when one fails, and the subscription or the paid bill comes into being |
 | **Preconditions** | An Open or Failed checkout, not expired, of an active seller (UC-19); a card account available for its currency |
 | **Postconditions** | The checkout is Paid; the customer exists; a plan's subscription exists, Trialing or Active, with the card as its default method, or a one-off product's bill is paid; a coupon's use is counted; the events are recorded |
-| **Business rules** | BR-01, BR-07, BR-08, BR-09, BR-11, BR-13, BR-14, BR-16, BR-18, BR-22, BR-23, BR-25, BR-26, BR-28, BR-29, BR-48, BR-51, BR-55 |
-| **Requirements** | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-11, FR-GW-12, FR-GW-13, FR-GW-14, FR-GW-15, FR-GW-16, FR-GW-17, FR-EV-05, FR-CP-04, FR-CP-05, FR-CP-06, FR-CP-08, FR-CK-06, FR-CK-07, FR-CK-08, FR-CK-09, FR-CK-10, FR-CK-11, FR-CK-12, FR-CK-13, FR-CK-21, FR-CK-22, FR-CK-23, FR-CK-24, FR-CK-25, FR-CK-27, FR-CK-32, FR-CK-33, FR-EM-04 |
+| **Business rules** | BR-01, BR-07, BR-08, BR-09, BR-11, BR-13, BR-14, BR-16, BR-18, BR-22, BR-23, BR-25, BR-26, BR-28, BR-29, BR-48, BR-51, BR-55, BR-56 |
+| **Requirements** | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-11, FR-GW-12, FR-GW-13, FR-GW-14, FR-GW-15, FR-GW-16, FR-GW-17, FR-EV-05, FR-CP-04, FR-CP-05, FR-CP-06, FR-CP-08, FR-CK-06, FR-CK-07, FR-CK-08, FR-CK-09, FR-CK-10, FR-CK-11, FR-CK-12, FR-CK-13, FR-CK-21, FR-CK-22, FR-CK-23, FR-CK-24, FR-CK-25, FR-CK-27, FR-CK-32, FR-CK-33, FR-EM-04, FR-CK-35 |
 
 **Main Flow**
 
@@ -2122,8 +2124,8 @@ realize, as the [System Requirements Document](System%20Requirements%20Document.
 | UC-16: Create and archive a product | FR-AU-05, FR-CT-01, FR-CT-02, FR-CT-03, FR-CT-04, FR-CT-09 | BR-05, BR-19, BR-21 |
 | UC-17: Create and archive a price | FR-AU-05, FR-CT-05, FR-CT-06, FR-CT-07, FR-CT-08, FR-CT-09 | BR-05, BR-16, BR-19, BR-20, BR-21, BR-22 |
 | UC-18: Create and archive a coupon | FR-AU-05, FR-CP-01, FR-CP-02, FR-CP-03 | BR-05, BR-25 |
-| UC-19: Open a checkout | FR-AU-06, FR-AU-07, FR-AU-08, FR-AU-09, FR-PL-12, FR-IN-07, FR-CT-09, FR-CT-10, FR-CP-04, FR-CK-01, FR-CK-02, FR-CK-03, FR-CK-04, FR-CK-05, FR-CK-22, FR-CU-01, FR-CU-02 | BR-01, BR-07, BR-21, BR-24, BR-26, BR-27, BR-46, BR-49 |
-| UC-20: Pay by card | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-11, FR-GW-12, FR-GW-13, FR-GW-14, FR-GW-15, FR-GW-16, FR-GW-17, FR-EV-05, FR-CP-04, FR-CP-05, FR-CP-06, FR-CP-08, FR-CK-06, FR-CK-07, FR-CK-08, FR-CK-09, FR-CK-10, FR-CK-11, FR-CK-12, FR-CK-13, FR-CK-21, FR-CK-22, FR-CK-23, FR-CK-24, FR-CK-25, FR-CK-27, FR-CK-32, FR-CK-33, FR-EM-04 | BR-01, BR-07, BR-08, BR-09, BR-11, BR-13, BR-14, BR-16, BR-18, BR-22, BR-23, BR-25, BR-26, BR-28, BR-29, BR-48, BR-51, BR-55 |
+| UC-19: Open a checkout | FR-AU-06, FR-AU-07, FR-AU-08, FR-AU-09, FR-PL-12, FR-IN-07, FR-CT-09, FR-CT-10, FR-CP-04, FR-CK-01, FR-CK-02, FR-CK-03, FR-CK-04, FR-CK-05, FR-CK-22, FR-CU-01, FR-CU-02 | BR-01, BR-07, BR-21, BR-24, BR-26, BR-27, BR-46, BR-49, FR-CK-34, FR-CK-35 |
+| UC-20: Pay by card | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-11, FR-GW-12, FR-GW-13, FR-GW-14, FR-GW-15, FR-GW-16, FR-GW-17, FR-EV-05, FR-CP-04, FR-CP-05, FR-CP-06, FR-CP-08, FR-CK-06, FR-CK-07, FR-CK-08, FR-CK-09, FR-CK-10, FR-CK-11, FR-CK-12, FR-CK-13, FR-CK-21, FR-CK-22, FR-CK-23, FR-CK-24, FR-CK-25, FR-CK-27, FR-CK-32, FR-CK-33, FR-EM-04 | BR-01, BR-07, BR-08, BR-09, BR-11, BR-13, BR-14, BR-16, BR-18, BR-22, BR-23, BR-25, BR-26, BR-28, BR-29, BR-48, BR-51, BR-55, FR-CK-35 |
 | UC-21: Pay by Pix | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-11, FR-GW-12, FR-GW-13, FR-CK-06, FR-CK-07, FR-CK-09, FR-CK-10, FR-CK-14, FR-CK-15, FR-CK-22, FR-CK-23, FR-CK-24, FR-CK-26, FR-EM-01, FR-EM-06 | BR-01, BR-07, BR-08, BR-09, BR-11, BR-14, BR-18, BR-23, BR-28, BR-29 |
 | UC-22: Authorize Pix Automático | FR-AU-13, FR-PL-12, FR-GW-02, FR-GW-07, FR-GW-08, FR-GW-12, FR-GW-13, FR-CK-09, FR-CK-10, FR-CK-16, FR-CK-17, FR-CK-21, FR-CK-22, FR-CK-23, FR-CK-25 | BR-01, BR-07, BR-09, BR-11, BR-14, BR-18, BR-22, BR-23, BR-28, BR-30 |
 | UC-23: Pay with PayPal | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-05, FR-GW-07, FR-GW-10, FR-GW-12, FR-GW-13, FR-EV-05, FR-CK-08, FR-CK-09, FR-CK-18, FR-CK-22, FR-CK-23, FR-CK-24 | BR-01, BR-07, BR-08, BR-09, BR-14, BR-16, BR-18, BR-28, BR-48 |
