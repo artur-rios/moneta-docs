@@ -243,7 +243,7 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | UC-17: Create and archive a price | Admin | FR-AU-05, FR-CT-05, FR-CT-06, FR-CT-07, FR-CT-08, FR-CT-09 |
 | UC-18: Create and archive a coupon | Admin | FR-AU-05, FR-CP-01, FR-CP-02, FR-CP-03 |
 | UC-19: Open a checkout | App | FR-AU-06, FR-AU-07, FR-AU-08, FR-AU-09, FR-PL-12, FR-IN-07, FR-CT-09, FR-CT-10, FR-CP-04, FR-CK-01, FR-CK-02, FR-CK-03, FR-CK-04, FR-CK-05, FR-CK-22, FR-CU-01, FR-CU-02 |
-| UC-20: Pay by card | Customer | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-11, FR-GW-12, FR-GW-13, FR-GW-14, FR-EV-05, FR-CP-04, FR-CP-05, FR-CP-06, FR-CP-08, FR-CK-06, FR-CK-07, FR-CK-08, FR-CK-09, FR-CK-10, FR-CK-11, FR-CK-12, FR-CK-13, FR-CK-21, FR-CK-22, FR-CK-23, FR-CK-24, FR-CK-25, FR-CK-27, FR-EM-04 |
+| UC-20: Pay by card | Customer | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-11, FR-GW-12, FR-GW-13, FR-GW-14, FR-GW-15, FR-EV-05, FR-CP-04, FR-CP-05, FR-CP-06, FR-CP-08, FR-CK-06, FR-CK-07, FR-CK-08, FR-CK-09, FR-CK-10, FR-CK-11, FR-CK-12, FR-CK-13, FR-CK-21, FR-CK-22, FR-CK-23, FR-CK-24, FR-CK-25, FR-CK-27, FR-CK-32, FR-CK-33, FR-EM-04 |
 | UC-21: Pay by Pix | Customer | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-11, FR-GW-12, FR-GW-13, FR-CK-06, FR-CK-07, FR-CK-09, FR-CK-10, FR-CK-14, FR-CK-15, FR-CK-22, FR-CK-23, FR-CK-24, FR-CK-26, FR-EM-01, FR-EM-06 |
 | UC-22: Authorize Pix Automático | Customer | FR-AU-13, FR-PL-12, FR-GW-02, FR-GW-07, FR-GW-08, FR-GW-12, FR-GW-13, FR-CK-09, FR-CK-10, FR-CK-16, FR-CK-17, FR-CK-21, FR-CK-22, FR-CK-23, FR-CK-25 |
 | UC-23: Pay with PayPal | Customer | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-05, FR-GW-07, FR-GW-10, FR-GW-12, FR-GW-13, FR-EV-05, FR-CK-08, FR-CK-09, FR-CK-18, FR-CK-22, FR-CK-23, FR-CK-24 |
@@ -254,7 +254,7 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | UC-28: Change plan or seats | Customer; App; Admin | FR-AU-05, FR-AU-08, FR-AU-12, FR-EV-05, FR-CP-04, FR-CP-07, FR-CK-02, FR-SB-20, FR-SB-21, FR-SB-22, FR-SB-23, FR-SB-24, FR-SB-25, FR-SB-29, FR-SB-30, FR-SB-31 |
 | UC-29: Cancel a subscription or undo the cancellation | Customer; App; Admin | FR-AU-05, FR-AU-08, FR-AU-12, FR-EV-05, FR-CK-02, FR-SB-16, FR-SB-26, FR-SB-27, FR-SB-28, FR-SB-29, FR-EM-08 |
 | UC-30: Pay an overdue bill | Customer | FR-AU-12, FR-EV-05, FR-SB-17, FR-SB-18, FR-SB-19 |
-| UC-31: Add a payment method and choose the default and backup | Customer | FR-AU-12, FR-PM-01, FR-PM-02, FR-PM-03, FR-PM-04, FR-PM-05, FR-PM-06 |
+| UC-31: Add a payment method and choose the default and backup | Customer | FR-AU-12, FR-GW-15, FR-CK-33, FR-PM-01, FR-PM-02, FR-PM-03, FR-PM-04, FR-PM-05, FR-PM-06, FR-PM-10 |
 | UC-32: Remove a payment method | Customer | FR-AU-12, FR-PA-12, FR-PM-07, FR-PM-08, FR-PM-09 |
 | UC-33: Ask for a refund within 7 days | Customer | FR-AU-12, FR-EV-05, FR-RF-01, FR-RF-02, FR-RF-03, FR-RF-04, FR-RF-07, FR-RF-08, FR-RF-14, FR-IV-09, FR-EM-09 |
 | UC-34: Refund a payment | Admin | FR-AU-05, FR-GW-01, FR-EV-05, FR-RF-04, FR-RF-05, FR-RF-06, FR-RF-07, FR-RF-08, FR-IV-09, FR-EM-09 |
@@ -743,6 +743,8 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 
 ### UC-12: Turn invoices on or off
 
+> **Later release.** Invoices (NFS-e through Tabularius) come after the first release, which has no CNPJ; see the System Requirements Document §1.2, *Releases*.
+
 | Field | Value |
 | --- | --- |
 | **ID** | UC-12 |
@@ -1080,8 +1082,8 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | **Description** | The customer pays a checkout by card, typed only into the payment company's own fields, with fallback to the next company when one fails, and the subscription or the paid bill comes into being |
 | **Preconditions** | An Open or Failed checkout, not expired, of an active seller (UC-19); a card account available for its currency |
 | **Postconditions** | The checkout is Paid; the customer exists; a plan's subscription exists, Trialing or Active, with the card as its default method, or a one-off product's bill is paid; a coupon's use is counted; the events are recorded |
-| **Business rules** | BR-01, BR-07, BR-08, BR-09, BR-11, BR-13, BR-14, BR-16, BR-18, BR-22, BR-23, BR-25, BR-26, BR-28, BR-29, BR-48, BR-51 |
-| **Requirements** | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-11, FR-GW-12, FR-GW-13, FR-GW-14, FR-EV-05, FR-CP-04, FR-CP-05, FR-CP-06, FR-CP-08, FR-CK-06, FR-CK-07, FR-CK-08, FR-CK-09, FR-CK-10, FR-CK-11, FR-CK-12, FR-CK-13, FR-CK-21, FR-CK-22, FR-CK-23, FR-CK-24, FR-CK-25, FR-CK-27, FR-EM-04 |
+| **Business rules** | BR-01, BR-07, BR-08, BR-09, BR-11, BR-13, BR-14, BR-16, BR-18, BR-22, BR-23, BR-25, BR-26, BR-28, BR-29, BR-48, BR-51, BR-55 |
+| **Requirements** | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-11, FR-GW-12, FR-GW-13, FR-GW-14, FR-GW-15, FR-EV-05, FR-CP-04, FR-CP-05, FR-CP-06, FR-CP-08, FR-CK-06, FR-CK-07, FR-CK-08, FR-CK-09, FR-CK-10, FR-CK-11, FR-CK-12, FR-CK-13, FR-CK-21, FR-CK-22, FR-CK-23, FR-CK-24, FR-CK-25, FR-CK-27, FR-CK-32, FR-CK-33, FR-EM-04 |
 
 **Main Flow**
 
@@ -1090,15 +1092,16 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
    the browser's language, with a switch (FR-EM-04): the product, the price, the quantity, the discount and
    the total (FR-CK-06).
 2. The customer gives their email, name and billing country, and their CPF or CNPJ when the seller issues
-   invoices (FR-CK-07) (`PUT /api/checkouts/{publicId}/customer`).
+   invoices (FR-CK-07) (`PUT /api/checkouts/{publicId}/customer`), before any card fields load (FR-CK-32).
 3. The API sets the currency, BRL for Brazil and USD for any other country (FR-CK-08), and offers only the
    methods that currency allows and an available payment account serves (FR-CK-09).
 4. Where the seller allows it, the customer may type a coupon code (FR-CP-08); the API checks it
    (FR-CP-04) and the UI shows the new total.
 5. The customer chooses card. The API takes the first available account of the card order for the currency
-   (FR-CK-10), and the UI loads that company's own card fields or library from the company (FR-CK-11):
-   Stripe's Payment Element, Pagar.me's tokenization or PagBank's encryption, each behind its adapter of the
-   payment-gateway interface (FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04).
+   (FR-CK-10), and the UI loads that company's own card fields or library from the company (FR-CK-11),
+   through that company's widget (FR-CK-33): Stripe's Payment Element in the first release, and Pagar.me's
+   tokenization or PagBank's encryption in a later one, each behind its adapter of the payment-gateway
+   interface (FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04).
 6. The customer types the card into the company's fields; the company turns it into a token, and the UI
    sends the API only that token (FR-CK-11) (`POST /api/checkouts/{publicId}/payments`).
 7. The API starts the payment through the adapter; the checkout is Processing (FR-CK-21). For a plan, the
@@ -1135,10 +1138,13 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | AF-12 | The customer leaves the checkout | The UI returns them to the app's cancellation address (FR-CK-27); the checkout stays Open until it expires |
 | AF-13 | The seller is suspended | The API refuses the payment; the page says the seller cannot take payments now |
 | AF-14 | The payment is confirmed after the checkout expired or was canceled | The payment is refunded in full automatically (UC-25) |
+| AF-15 | The card was issued in Brazil and the checkout is in USD | The adapter reports a decline with `billing.card_currency_mismatch`, before anything is charged; the API never moves to another card account for it (FR-GW-15), and the UI tells the customer to choose Brazil as their billing country and pay in BRL (FR-CK-32) |
 
 ---
 
 ### UC-21: Pay by Pix
+
+> **First release if Stripe enables Pix** on the owner's account, through Stripe only; otherwise the next release. The Pagar.me and PagBank steps, and offering Pix Automático, are later release.
 
 | Field | Value |
 | --- | --- |
@@ -1156,8 +1162,8 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 1. The customer opens the checkout's page (FR-AU-13); the UI shows the product, price, quantity, discount
    and total (FR-CK-06).
 2. The customer gives their email, name, billing country of Brazil, and CPF or CNPJ (FR-CK-07); the API
-   offers Pix, in BRL, among the methods available (FR-CK-09). For a plan, Pix Automático is offered first
-   (UC-22); the customer chooses a Pix charge instead.
+   offers Pix, in BRL, among the methods available (FR-CK-09). *(Later release:)* for a plan, Pix Automático
+   is offered first (UC-22); the customer chooses a Pix charge instead.
 3. The customer chooses Pix (`POST /api/checkouts/{publicId}/payments`). The API takes the first available
    account of the Pix order (FR-CK-10) and creates a Pix charge there through its adapter (FR-GW-01,
    FR-GW-02, FR-GW-03, FR-GW-04).
@@ -1191,6 +1197,8 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 ---
 
 ### UC-22: Authorize Pix Automático
+
+> **Later release.** Stripe does not offer Pix Automático to Brazilian accounts (checked 2026-12-12), and the other companies come later; see the System Requirements Document §1.2, *Releases*.
 
 | Field | Value |
 | --- | --- |
@@ -1230,6 +1238,8 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | AF-06 | The customer already had a trial of the product | No trial: the first period is charged at once (FR-CK-25) |
 
 ### UC-23: Pay with PayPal
+
+> **Later release.** PayPal is a later company; see the System Requirements Document §1.2, *Releases*.
 
 | Field | Value |
 | --- | --- |
@@ -1588,17 +1598,18 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | **Description** | A customer saves a card, their PayPal account or a Pix Automático authorization, and picks which method each subscription charges first and which second |
 | **Preconditions** | The customer is in a customer session |
 | **Postconditions** | The new method is saved as the company's token; each subscription has a default method and, optionally, a different backup |
-| **Business rules** | BR-01, BR-12, BR-13 |
-| **Requirements** | FR-AU-12, FR-PM-01, FR-PM-02, FR-PM-03, FR-PM-04, FR-PM-05, FR-PM-06 |
+| **Business rules** | BR-01, BR-12, BR-13, BR-55 |
+| **Requirements** | FR-AU-12, FR-GW-15, FR-CK-33, FR-PM-01, FR-PM-02, FR-PM-03, FR-PM-04, FR-PM-05, FR-PM-06, FR-PM-10 |
 
 **Main Flow**
 
 1. In the customer area, the customer chooses to add a payment method.
 2. For a card, the page loads the card fields of the first account in the card payment order of the
-   customer's currency, and the customer types the card into them; the company turns it into a token.
-3. For a PayPal account, the customer approves saving it in PayPal's window, where PayPal allows it for the
+   customer's currency, through that company's widget (FR-CK-33), and the customer types the card into
+   them; the company turns it into a token.
+3. *(Later release.)* For a PayPal account, the customer approves saving it in PayPal's window, where PayPal allows it for the
    seller's account.
-4. For a subscription in BRL, the customer may instead authorize Pix Automático, through the company's own
+4. *(Later release.)* For a subscription in BRL, the customer may instead authorize Pix Automático, through the company's own
    flow.
 5. The API stores only the company's token and the company, and for a card its brand, last four digits and
    expiry.
@@ -1616,6 +1627,7 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | AF-05 | The backup chosen is the default method | The API answers 400 |
 | AF-06 | The method or subscription named belongs to another customer | The API answers 404 |
 | AF-07 | The customer session has ended | The customer is asked to open the customer area again |
+| AF-08 | The card was issued in Brazil and a subscription it would pay is in USD | The gateway reports `billing.card_currency_mismatch`; nothing is saved (FR-PM-10), it is a decline, not a company failure (FR-GW-15), and the page tells the customer the card can pay only in BRL |
 
 ---
 
@@ -1764,6 +1776,8 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 ---
 
 ### UC-36: Issue a paid bill's receipt and invoice
+
+> **First release: the receipt only** (steps 1 and 2, AF-05). The invoice steps (3 to 6, AF-01 to AF-04) come with NFS-e in a later release.
 
 | Field | Value |
 | --- | --- |
@@ -2098,7 +2112,7 @@ realize, as the [System Requirements Document](System%20Requirements%20Document.
 | UC-17: Create and archive a price | FR-AU-05, FR-CT-05, FR-CT-06, FR-CT-07, FR-CT-08, FR-CT-09 | BR-05, BR-16, BR-19, BR-20, BR-21, BR-22 |
 | UC-18: Create and archive a coupon | FR-AU-05, FR-CP-01, FR-CP-02, FR-CP-03 | BR-05, BR-25 |
 | UC-19: Open a checkout | FR-AU-06, FR-AU-07, FR-AU-08, FR-AU-09, FR-PL-12, FR-IN-07, FR-CT-09, FR-CT-10, FR-CP-04, FR-CK-01, FR-CK-02, FR-CK-03, FR-CK-04, FR-CK-05, FR-CK-22, FR-CU-01, FR-CU-02 | BR-01, BR-07, BR-21, BR-24, BR-26, BR-27, BR-46, BR-49 |
-| UC-20: Pay by card | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-11, FR-GW-12, FR-GW-13, FR-GW-14, FR-EV-05, FR-CP-04, FR-CP-05, FR-CP-06, FR-CP-08, FR-CK-06, FR-CK-07, FR-CK-08, FR-CK-09, FR-CK-10, FR-CK-11, FR-CK-12, FR-CK-13, FR-CK-21, FR-CK-22, FR-CK-23, FR-CK-24, FR-CK-25, FR-CK-27, FR-EM-04 | BR-01, BR-07, BR-08, BR-09, BR-11, BR-13, BR-14, BR-16, BR-18, BR-22, BR-23, BR-25, BR-26, BR-28, BR-29, BR-48, BR-51 |
+| UC-20: Pay by card | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-11, FR-GW-12, FR-GW-13, FR-GW-14, FR-GW-15, FR-EV-05, FR-CP-04, FR-CP-05, FR-CP-06, FR-CP-08, FR-CK-06, FR-CK-07, FR-CK-08, FR-CK-09, FR-CK-10, FR-CK-11, FR-CK-12, FR-CK-13, FR-CK-21, FR-CK-22, FR-CK-23, FR-CK-24, FR-CK-25, FR-CK-27, FR-CK-32, FR-CK-33, FR-EM-04 | BR-01, BR-07, BR-08, BR-09, BR-11, BR-13, BR-14, BR-16, BR-18, BR-22, BR-23, BR-25, BR-26, BR-28, BR-29, BR-48, BR-51, BR-55 |
 | UC-21: Pay by Pix | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-07, FR-GW-08, FR-GW-09, FR-GW-11, FR-GW-12, FR-GW-13, FR-CK-06, FR-CK-07, FR-CK-09, FR-CK-10, FR-CK-14, FR-CK-15, FR-CK-22, FR-CK-23, FR-CK-24, FR-CK-26, FR-EM-01, FR-EM-06 | BR-01, BR-07, BR-08, BR-09, BR-11, BR-14, BR-18, BR-23, BR-28, BR-29 |
 | UC-22: Authorize Pix Automático | FR-AU-13, FR-PL-12, FR-GW-02, FR-GW-07, FR-GW-08, FR-GW-12, FR-GW-13, FR-CK-09, FR-CK-10, FR-CK-16, FR-CK-17, FR-CK-21, FR-CK-22, FR-CK-23, FR-CK-25 | BR-01, BR-07, BR-09, BR-11, BR-14, BR-18, BR-22, BR-23, BR-28, BR-30 |
 | UC-23: Pay with PayPal | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-05, FR-GW-07, FR-GW-10, FR-GW-12, FR-GW-13, FR-EV-05, FR-CK-08, FR-CK-09, FR-CK-18, FR-CK-22, FR-CK-23, FR-CK-24 | BR-01, BR-07, BR-08, BR-09, BR-14, BR-16, BR-18, BR-28, BR-48 |
@@ -2109,7 +2123,7 @@ realize, as the [System Requirements Document](System%20Requirements%20Document.
 | UC-28: Change plan or seats | FR-AU-05, FR-AU-08, FR-AU-12, FR-EV-05, FR-CP-04, FR-CP-07, FR-CK-02, FR-SB-20, FR-SB-21, FR-SB-22, FR-SB-23, FR-SB-24, FR-SB-25, FR-SB-29, FR-SB-30, FR-SB-31 | BR-01, BR-05, BR-17, BR-25, BR-37, BR-38, BR-39, BR-48, BR-49, BR-50 |
 | UC-29: Cancel a subscription or undo the cancellation | FR-AU-05, FR-AU-08, FR-AU-12, FR-EV-05, FR-CK-02, FR-SB-16, FR-SB-26, FR-SB-27, FR-SB-28, FR-SB-29, FR-EM-08 | BR-01, BR-05, BR-36, BR-39, BR-48, BR-49 |
 | UC-30: Pay an overdue bill | FR-AU-12, FR-EV-05, FR-SB-17, FR-SB-18, FR-SB-19 | BR-01, BR-34, BR-36, BR-48 |
-| UC-31: Add a payment method and choose the default and backup | FR-AU-12, FR-PM-01, FR-PM-02, FR-PM-03, FR-PM-04, FR-PM-05, FR-PM-06 | BR-01, BR-12, BR-13 |
+| UC-31: Add a payment method and choose the default and backup | FR-AU-12, FR-GW-15, FR-CK-33, FR-PM-01, FR-PM-02, FR-PM-03, FR-PM-04, FR-PM-05, FR-PM-06, FR-PM-10 | BR-01, BR-12, BR-13, BR-55 |
 | UC-32: Remove a payment method | FR-AU-12, FR-PA-12, FR-PM-07, FR-PM-08, FR-PM-09 | BR-01 |
 | UC-33: Ask for a refund within 7 days | FR-AU-12, FR-EV-05, FR-RF-01, FR-RF-02, FR-RF-03, FR-RF-04, FR-RF-07, FR-RF-08, FR-RF-14, FR-IV-09, FR-EM-09 | BR-01, BR-40, BR-44, BR-48 |
 | UC-34: Refund a payment | FR-AU-05, FR-GW-01, FR-EV-05, FR-RF-04, FR-RF-05, FR-RF-06, FR-RF-07, FR-RF-08, FR-IV-09, FR-EM-09 | BR-05, BR-08, BR-41, BR-44, BR-48 |

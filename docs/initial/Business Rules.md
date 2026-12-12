@@ -113,6 +113,7 @@ number, marked withdrawn, and new rules take the next free number.
 | BR-52 | Under LGPD and GDPR, the seller is the controller of its customers' data and Moneta its processor, using that data only to bill. A customer's personal data is deleted when the seller asks, on the customer's request, except what tax law requires to keep with their bills, payments, receipts and invoices. | Privacy law applies to every customer, Brazilian or not. |
 | BR-53 | Bills, payments, refunds, receipts and invoice references are kept for the retention period tax law requires, 5 years by default and set per seller, and then deleted. | Fiscal records must outlive the customer's relationship, and no longer. |
 | BR-54 | Every change a member makes to payment accounts, members, prices, coupons, subscriptions and refunds is recorded with who made it and when. | Money needs a trail. |
+| BR-55 | A card issued in Brazil is charged only in BRL. On a USD checkout, or when saved to a USD subscription, it is refused as a decline, never as a company failure, so it never moves the payment to another company, and the customer is told to choose Brazil as their billing country and pay in BRL. The billing country, and so the currency, is settled before the card fields load. | Stripe charges Brazilian cards only in BRL; the currency follows the billing country (BR-16). |
 
 ## Validation Constraints
 

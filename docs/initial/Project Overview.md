@@ -55,7 +55,10 @@ payment company is replaceable.
 - **Payment accounts of the seller's own**: Stripe, Pagar.me and PagBank for cards and Pix, Pix Automático
   through Stripe, and PayPal for paying with a PayPal account, each connected with the seller's own
   credentials, stored encrypted. The seller orders the companies, and a checkout falls back to the next one
-  when a company fails.
+  when a company fails. **The first release connects Stripe only** (decided 2026-12-12): the other
+  companies, Pix Automático and invoices come in later releases. Each company is reached through
+  `IPaymentGateway` from the `dotnet-billing` family's gateway packages, and its card fields through one
+  widget per company in `moneta-ui`, behind one Dart interface.
 - **A manual Pix fallback**, off unless the seller turns it on: the seller's Pix key and a QR code on the
   checkout when no Pix company is available, confirmed by a member by hand.
 - **Catalogue**: plans with monthly and yearly prices and one-off products, priced in BRL, USD or both,

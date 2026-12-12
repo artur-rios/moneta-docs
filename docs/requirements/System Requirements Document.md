@@ -29,6 +29,27 @@ area, customers and their privacy, reports and change history, and emails. Platf
 layout, configuration, health, CI, deployment and the website) are in the [Operations & Infrastructure
 Document](Operations%20%26%20Infrastructure%20Document.md).
 
+#### Releases
+
+Every requirement and use case below stays in the specification. The **first release** (decided on
+2026-12-12, see the [Stripe-first billing design](https://git.techcraftsmen.net/artur-rios/moneta-docs/src/branch/develop/docs/superpowers/specs/2026-12-12-stripe-first-billing-design.md))
+is everything except what is marked **(later release)**:
+
+| Later release | Requirements | Use cases | Why |
+| --- | --- | --- | --- |
+| Invoices (NFS-e through Tabularius) | FR-IV-01, FR-IV-02, FR-IV-05 to FR-IV-10 | UC-12; UC-36's invoice steps | No CNPJ yet. UC-36 issues receipts only (FR-IV-03, FR-IV-04). |
+| PayPal | FR-GW-05, FR-GW-10, FR-CK-18, FR-PM-02, and PayPal in FR-PA-01 and FR-CK-09 | UC-23; UC-31's PayPal step | PayPal is a later company. |
+| Pagar.me and PagBank | FR-GW-03, FR-GW-04, FR-GW-09, FR-GW-11, and both in FR-PA-01 | — | Later companies. |
+| Pix Automático | FR-CK-16, FR-CK-17, FR-PM-03, FR-PM-08, FR-SB-05, FR-SB-12, FR-SB-25, and Pix Automático in FR-GW-02 and FR-CK-09 | UC-22; UC-31's Pix Automático step | Stripe does not offer it to Brazilian accounts (checked 2026-12-12). |
+
+**Pix through Stripe** (UC-21, FR-CK-14, and Pix in FR-GW-02) is in the first release **if Stripe enables
+Pix on the owner's account**; otherwise it moves to the next release with no other change. **Manual Pix**
+(UC-11, UC-24) needs no company and is in the first release.
+
+The first release connects **Stripe accounts only**, through `ArturRios.Billing.Stripe.Gateway`. Payment
+orders (UC-09) and fallback (BR-11) are built as specified, and tested with two fake gateways; with one
+company there is nothing to fall back to yet.
+
 ### 1.3 Definitions
 
 The domain terms are defined in the [Vision Document](Vision%20Document.md#13-definitions-and-acronyms).
@@ -42,7 +63,7 @@ The terms below are specific to this document.
 | **Session link** | A single-use address that opens a customer session |
 | **Notification** | A message a payment company or Tabularius sends to the API about something that happened on its side |
 | **Notification address** | The API's address that receives one payment account's notifications |
-| **Payment-gateway interface** | Moneta's own interface over the payment companies: save a method, charge it, create a Pix charge, set up Pix Automático, capture a PayPal payment, refund, read and verify a notification |
+| **Payment-gateway interface** | `IPaymentGateway` and its method interfaces (`ICardGateway`, `IPixGateway`, and later `IPixAutomaticoGateway`), from the NuGet package `ArturRios.Billing.Gateway`, with `IPaymentGatewayFactory` to create one account's gateway from its credentials: prepare and confirm a card, charge a saved method, start a Pix payment, refund, read a payment, remove a saved method, and verify and read a notification. PayPal's capture comes with its later package |
 | **Adapter** | One payment company's implementation of the payment-gateway interface |
 | **Company failure** | A payment company that cannot be reached, does not answer in time, or answers with an error of its own; not a decline |
 | **Decline** | A card issuer's, PayPal's or the payer's bank's refusal of a payment |
@@ -178,7 +199,7 @@ customer's browser to the company, and only the company's token reaches the API.
 
 | ID | Requirement | Use cases |
 | --- | --- | --- |
-| FR-PA-01 | The system shall let an Owner connect a payment account for Stripe, Pagar.me, PagBank or PayPal, with its credentials and, where the company signs its notifications, its webhook secret. | UC-08 |
+| FR-PA-01 | The system shall let an Owner connect a payment account for Stripe (first release), or Pagar.me, PagBank or PayPal (later release), with its credentials and, where the company signs its notifications, its webhook secret. | UC-08 |
 | FR-PA-02 | The API shall refuse a second payment account for a company the seller already connected. | UC-08 |
 | FR-PA-03 | The API shall check new credentials with the company before saving them, and refuse those the company rejects. | UC-08, UC-10 |
 | FR-PA-04 | The API shall store payment credentials and webhook secrets encrypted under the master key. | UC-08, UC-10 |
@@ -197,20 +218,21 @@ customer's browser to the company, and only the company's token reaches the API.
 
 | ID | Requirement | Use cases |
 | --- | --- | --- |
-| FR-GW-01 | The API shall reach the payment companies only through the payment-gateway interface, with one adapter per company. | UC-20, UC-21, UC-23, UC-26, UC-34 |
-| FR-GW-02 | The Stripe adapter shall take cards through Stripe's Payment Element, charge saved cards off-session, create Pix charges and Pix Automático mandates and charges, in BRL and USD. | UC-20, UC-21, UC-22, UC-26 |
-| FR-GW-03 | The Pagar.me adapter shall take cards tokenized in the browser with the account's public key, save them to Pagar.me's customer wallet and charge them by card identifier, and create Pix charges, in BRL. | UC-20, UC-21, UC-26 |
-| FR-GW-04 | The PagBank adapter shall take cards encrypted in the browser with the account's public key, store them and charge them as subsequent recurring payments, and create Pix charges, in BRL. | UC-20, UC-21, UC-26 |
-| FR-GW-05 | The PayPal adapter shall capture payments the customer approved with their PayPal account, in BRL and USD, and save the PayPal account for later charges only where PayPal allows it for the seller's account. | UC-23, UC-26 |
+| FR-GW-01 | The API shall reach the payment companies only through the payment-gateway interface, `IPaymentGateway` and its method interfaces from the `dotnet-billing` family's `ArturRios.Billing.Gateway`, with one adapter per company from the family's gateway packages, each payment account's gateway created from its stored credentials through its company's `IPaymentGatewayFactory`; only the API's infrastructure registration references a company's package. | UC-20, UC-21, UC-23, UC-26, UC-34 |
+| FR-GW-02 | The Stripe adapter, met by `ArturRios.Billing.Stripe.Gateway`, shall take cards through Stripe's Payment Element, charge saved cards off-session and create Pix charges, in BRL and USD; **(later release)** and create Pix Automático mandates and charges. | UC-20, UC-21, UC-22, UC-26 |
+| FR-GW-03 | **(later release)** The Pagar.me adapter shall take cards tokenized in the browser with the account's public key, save them to Pagar.me's customer wallet and charge them by card identifier, and create Pix charges, in BRL. | UC-20, UC-21, UC-26 |
+| FR-GW-04 | **(later release)** The PagBank adapter shall take cards encrypted in the browser with the account's public key, store them and charge them as subsequent recurring payments, and create Pix charges, in BRL. | UC-20, UC-21, UC-26 |
+| FR-GW-05 | **(later release)** The PayPal adapter shall capture payments the customer approved with their PayPal account, in BRL and USD, and save the PayPal account for later charges only where PayPal allows it for the seller's account. | UC-23, UC-26 |
 | FR-GW-06 | The API shall send each company an idempotency key with every payment, refund and saved method it creates where the company accepts one, and otherwise look the operation up at the company before retrying it. | UC-26, UC-27 |
 | FR-GW-07 | The API shall receive each payment account's notifications at its own notification address. | UC-20, UC-21, UC-22, UC-23, UC-35 |
 | FR-GW-08 | The API shall verify a Stripe notification by its signature, under the account's webhook secret. | UC-20, UC-21, UC-22, UC-35 |
-| FR-GW-09 | The API shall verify a PagBank notification by its authenticity token, under the account's token. | UC-20, UC-21, UC-35 |
-| FR-GW-10 | The API shall verify a PayPal notification through PayPal's signature verification. | UC-23, UC-35 |
-| FR-GW-11 | The API shall act on a Pagar.me notification only after reading the object it names back from Pagar.me's API. | UC-20, UC-21, UC-35 |
+| FR-GW-09 | **(later release)** The API shall verify a PagBank notification by its authenticity token, under the account's token. | UC-20, UC-21, UC-35 |
+| FR-GW-10 | **(later release)** The API shall verify a PayPal notification through PayPal's signature verification. | UC-23, UC-35 |
+| FR-GW-11 | **(later release)** The API shall act on a Pagar.me notification only after reading the object it names back from Pagar.me's API. | UC-20, UC-21, UC-35 |
 | FR-GW-12 | The API shall answer a notification that fails verification without changing anything. | UC-20, UC-21, UC-22, UC-23, UC-35 |
 | FR-GW-13 | The API shall apply each notification at most once, by the company's identifier for it. | UC-20, UC-21, UC-22, UC-23, UC-27, UC-35 |
 | FR-GW-14 | The API shall tell a company failure from a decline in every answer an adapter gives. | UC-20, UC-27 |
+| FR-GW-15 | The API shall treat a card refused for its issuing country, `billing.card_currency_mismatch`, as a decline and never as a company failure, so it never moves the payment to the next account of the order (BR-55). | UC-20, UC-31 |
 
 ### 3.7 Integrations (IN)
 
@@ -283,16 +305,16 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-CK-06 | The UI shall show on the checkout the product, the price, the quantity, the discount and the total. | UC-20, UC-21 |
 | FR-CK-07 | The UI shall ask for the customer's email, name and billing country, and for their CPF or CNPJ when they pay by Pix or the seller issues invoices. | UC-20, UC-21 |
 | FR-CK-08 | The API shall set the checkout's currency to BRL for a billing country of Brazil and to USD for any other, and refuse to go on, telling the customer, when the price has no amount in that currency. | UC-20, UC-23 |
-| FR-CK-09 | The API shall offer only the methods the currency allows and an available payment account serves: card, Pix (BRL), Pix Automático (BRL, for a plan, through Stripe) and PayPal. | UC-20, UC-21, UC-22, UC-23 |
+| FR-CK-09 | The API shall offer only the methods the currency allows and an available payment account serves: card, Pix (BRL), Pix Automático (BRL, for a plan, through Stripe; later release) and PayPal (later release). | UC-20, UC-21, UC-22, UC-23 |
 | FR-CK-10 | The API shall use the first available account in the payment order of the method and currency, and, when that company fails before the customer has paid, move the checkout to the next. | UC-20, UC-21, UC-22 |
 | FR-CK-11 | The UI shall load the card fields or library from the payment company, and send the API only the company's token. | UC-20 |
 | FR-CK-12 | The UI shall run the company's own authentication step, such as 3-D Secure, when the company asks for one. | UC-20 |
 | FR-CK-13 | The system shall show a decline to the customer, never retry it at another company, and let the customer try another card or method. | UC-20 |
-| FR-CK-14 | The API shall create a Pix charge at the company and the UI show its QR code, its copy-and-paste code and its expiry, which never passes the checkout's. | UC-21 |
+| FR-CK-14 | (First release if Stripe enables Pix on the owner's account.) The API shall create a Pix charge at the company and the UI show its QR code, its copy-and-paste code and its expiry, which never passes the checkout's. | UC-21 |
 | FR-CK-15 | The UI shall show the checkout paid when the company confirms the payment, without the customer reloading the page. | UC-21 |
-| FR-CK-16 | The system shall let the customer authorize Pix Automático through the company's own flow, and record the authorization as a payment method. | UC-22 |
-| FR-CK-17 | The API shall, when the customer does not authorize Pix Automático, take the first period by a Pix charge and every later period by an emailed Pix charge. | UC-22 |
-| FR-CK-18 | The UI shall show PayPal's own buttons, loaded from PayPal, and the API capture the payment once the customer approves it. | UC-23 |
+| FR-CK-16 | **(later release)** The system shall let the customer authorize Pix Automático through the company's own flow, and record the authorization as a payment method. | UC-22 |
+| FR-CK-17 | **(later release)** The API shall, when the customer does not authorize Pix Automático, take the first period by a Pix charge and every later period by an emailed Pix charge. | UC-22 |
+| FR-CK-18 | **(later release)** The UI shall show PayPal's own buttons, loaded from PayPal, and the API capture the payment once the customer approves it. | UC-23 |
 | FR-CK-19 | The API shall offer manual Pix only when it is on, the currency is BRL and no Pix payment account is available, with a BR Code carrying the seller's key, the amount and a reference the API generates. | UC-24 |
 | FR-CK-20 | The API shall keep a manual Pix payment Pending until an Owner or Admin confirms or rejects it from the list of pending manual Pix payments. | UC-24 |
 | FR-CK-21 | The API shall keep a checkout Open until a payment starts, Processing while a payment is pending, Paid when it succeeds, and Failed when it fails, from which the customer may try again until the checkout expires. | UC-20, UC-22 |
@@ -306,6 +328,8 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-CK-29 | The App API shall cancel an open checkout. | UC-25 |
 | FR-CK-30 | The API shall refund in full, automatically, a payment confirmed for a checkout that had expired or was canceled. | UC-25 |
 | FR-CK-31 | The API shall record a manual Pix payment an Owner or Admin confirms after its checkout expired or was canceled, and show the seller that the money must be returned outside Moneta. | UC-24 |
+| FR-CK-32 | The UI shall ask for the billing country, which sets the currency, before it loads any card fields, and on `billing.card_currency_mismatch` tell the customer to choose Brazil as their billing country and pay in BRL (BR-55). | UC-20 |
+| FR-CK-33 | The UI shall show each company's card fields through one widget per company, behind one Dart interface, chosen by the company the API names for the payment account. | UC-20, UC-31 |
 
 ### 3.12 Subscriptions (SB)
 
@@ -315,14 +339,14 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-SB-02 | The API shall start each period on the subscription's start day, ending a month that lacks that day on its last day. | UC-26 |
 | FR-SB-03 | The scheduler shall bill each next period at the end of the current one: the price times the quantity, less the coupon. | UC-26 |
 | FR-SB-04 | The scheduler shall charge a period's bill on the default method and, when that fails, on the backup method at once. | UC-26 |
-| FR-SB-05 | The scheduler shall send a Pix Automático charge to the company early enough for the notice the company requires before the due date. | UC-26 |
+| FR-SB-05 | **(later release)** The scheduler shall send a Pix Automático charge to the company early enough for the notice the company requires before the due date. | UC-26 |
 | FR-SB-06 | The scheduler shall email a subscription paid by Pix each period its Pix charge 5 days before the due date. | UC-26 |
 | FR-SB-07 | The API shall keep a subscription Active until its period ends while the next period's bill is open. | UC-26 |
 | FR-SB-08 | The scheduler shall email a renewal reminder 7 days before a yearly renewal, and none before a monthly one. | UC-26 |
 | FR-SB-09 | The scheduler shall create a trial-ending event 3 days before a trial ends, and bill the first period when it ends. | UC-26 |
 | FR-SB-10 | The API shall make a subscription PastDue when its renewal fails. | UC-27 |
 | FR-SB-11 | The scheduler shall retry a failed renewal on a card or PayPal account 1, 3 and 7 days after the first failure, each time on the default and then on the backup method. | UC-27 |
-| FR-SB-12 | The API shall follow the company's own retries for a failed Pix Automático charge. | UC-27 |
+| FR-SB-12 | **(later release)** The API shall follow the company's own retries for a failed Pix Automático charge. | UC-27 |
 | FR-SB-13 | The scheduler shall email a customer paying by Pix each period a reminder 1, 3 and 7 days after the due date while the bill is unpaid. | UC-27 |
 | FR-SB-14 | The scheduler shall suspend a subscription whose bill is still unpaid 14 days after its due date. | UC-27 |
 | FR-SB-15 | The scheduler shall cancel a subscription at the end of its suspension period, voiding its open bills. | UC-27 |
@@ -335,7 +359,7 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-SB-22 | The API shall apply a change billed to a subscription paid by Pix only once its bill is paid. | UC-28 |
 | FR-SB-23 | The API shall schedule a change to a price that costs less per period, or a decrease of seats, for the next renewal, and show it as scheduled. | UC-28 |
 | FR-SB-24 | The API shall treat a change between monthly and yearly as a change of price, and refuse a price that is archived or has no amount in the subscription's currency. | UC-28 |
-| FR-SB-25 | The API shall, when a change raises a Pix Automático subscription above the authorized amount, ask the customer to authorize again and email its bills until they do. | UC-28 |
+| FR-SB-25 | **(later release)** The API shall, when a change raises a Pix Automático subscription above the authorized amount, ask the customer to authorize again and email its bills until they do. | UC-28 |
 | FR-SB-26 | The system shall let the customer, the app, or an Owner or Admin cancel a subscription at the end of its period, the default, or at once. | UC-29 |
 | FR-SB-27 | The system shall let the customer, the app, or an Owner or Admin undo a cancellation at the end of the period until the period ends. | UC-29 |
 | FR-SB-28 | The API shall void the open bills of a subscription canceled at once, and refund nothing but what FR-RF-01 grants. | UC-29 |
@@ -348,14 +372,15 @@ customer's browser to the company, and only the company's token reaches the API.
 | ID | Requirement | Use cases |
 | --- | --- | --- |
 | FR-PM-01 | The system shall let a customer save a card through the first account in the card payment order of their currency, typed into the company's own fields. | UC-31 |
-| FR-PM-02 | The system shall let a customer save their PayPal account where PayPal allows it for the seller's account. | UC-31 |
-| FR-PM-03 | The system shall let a customer authorize Pix Automático for a subscription in BRL. | UC-31 |
+| FR-PM-02 | **(later release)** The system shall let a customer save their PayPal account where PayPal allows it for the seller's account. | UC-31 |
+| FR-PM-03 | **(later release)** The system shall let a customer authorize Pix Automático for a subscription in BRL. | UC-31 |
 | FR-PM-04 | The API shall store of a saved method only the company's token, its company, and, for a card, its brand, last four digits and expiry. | UC-31 |
 | FR-PM-05 | The system shall let a customer choose a default and a backup method for each subscription, the backup different from the default. | UC-31 |
 | FR-PM-06 | The API shall charge a saved method only through the payment account that saved it. | UC-26, UC-31 |
 | FR-PM-07 | The system shall let a customer remove a saved method, removing it at the company too. | UC-32 |
-| FR-PM-08 | The API shall cancel the mandate at the company when a customer removes a Pix Automático authorization. | UC-32 |
+| FR-PM-08 | **(later release)** The API shall cancel the mandate at the company when a customer removes a Pix Automático authorization. | UC-32 |
 | FR-PM-09 | The API shall mark a method unusable when its company reports it revoked or no longer chargeable, treating its subscriptions as FR-PA-12 sets out. | UC-32 |
+| FR-PM-10 | The API shall refuse to save a card issued in Brazil to a subscription in USD, as the gateway reports it by `billing.card_currency_mismatch`, and the UI tell the customer why (BR-55). | UC-31 |
 
 ### 3.14 Refunds and Disputes (RF)
 
@@ -380,16 +405,16 @@ customer's browser to the company, and only the company's token reaches the API.
 
 | ID | Requirement | Use cases |
 | --- | --- | --- |
-| FR-IV-01 | The system shall let an Owner turn invoices on, refusing while the seller has no tax number. | UC-12 |
-| FR-IV-02 | The system shall let an Owner turn invoices off, requesting no invoice for bills paid from then on. | UC-12 |
+| FR-IV-01 | **(later release)** The system shall let an Owner turn invoices on, refusing while the seller has no tax number. | UC-12 |
+| FR-IV-02 | **(later release)** The system shall let an Owner turn invoices off, requesting no invoice for bills paid from then on. | UC-12 |
 | FR-IV-03 | The API shall create a receipt for every paid bill, numbered in sequence within the seller. | UC-36 |
 | FR-IV-04 | The API shall email the receipt to the customer, and keep it in the customer area. | UC-36 |
-| FR-IV-05 | The API shall, while invoices are on, request an NFS-e from Tabularius for every paid bill, with the seller's, the customer's and the bill's data. | UC-36 |
-| FR-IV-06 | The API shall reach Tabularius only through the invoice interface, which has one implementation per service and a fake for tests. | UC-36 |
-| FR-IV-07 | The API shall record an invoice's outcome, issued with its number and document or failed with its reason, from Tabularius' verified notification. | UC-36 |
-| FR-IV-08 | The scheduler shall retry a failed invoice request, and never undo the bill's payment for it. | UC-36 |
-| FR-IV-09 | The API shall request the cancellation of a bill's invoice when the bill is refunded in full. | UC-33, UC-34, UC-36 |
-| FR-IV-10 | The system shall show each invoice's state and document to the customer and to the seller's members. | UC-36, UC-39 |
+| FR-IV-05 | **(later release)** The API shall, while invoices are on, request an NFS-e from Tabularius for every paid bill, with the seller's, the customer's and the bill's data. | UC-36 |
+| FR-IV-06 | **(later release)** The API shall reach Tabularius only through the invoice interface, which has one implementation per service and a fake for tests. | UC-36 |
+| FR-IV-07 | **(later release)** The API shall record an invoice's outcome, issued with its number and document or failed with its reason, from Tabularius' verified notification. | UC-36 |
+| FR-IV-08 | **(later release)** The scheduler shall retry a failed invoice request, and never undo the bill's payment for it. | UC-36 |
+| FR-IV-09 | **(later release)** The API shall request the cancellation of a bill's invoice when the bill is refunded in full. | UC-33, UC-34, UC-36 |
+| FR-IV-10 | **(later release)** The system shall show each invoice's state and document to the customer and to the seller's members. | UC-36, UC-39 |
 
 ### 3.16 Customer Area (CA)
 
@@ -1041,10 +1066,10 @@ What each company serves, and how its notifications are verified:
 
 | Company | Card | Pix | Pix Automático | PayPal account | Currencies | Notification verification |
 | --- | --- | --- | --- | --- | --- | --- |
-| Stripe | Payment Element; saved cards charged off-session | ✅ | ✅ | ❌ | BRL, USD | Signature under the webhook secret (FR-GW-08) |
-| Pagar.me | Tokenized in the browser; wallet | ✅ | ❌ | ❌ | BRL | Object read back from the API (FR-GW-11) |
-| PagBank | Encrypted in the browser; stored card | ✅ | ❌ | ❌ | BRL | Authenticity token (FR-GW-09) |
-| PayPal | ❌ | ❌ | ❌ | ✅, saved where PayPal allows | BRL, USD | PayPal's signature verification (FR-GW-10) |
+| Stripe (first release, `ArturRios.Billing.Stripe.Gateway`) | Payment Element; saved cards charged off-session; a Brazilian card in BRL only | ✅ once Stripe enables it | Later release: not offered to Brazilian accounts | ❌ | BRL, USD | Signature under the webhook secret (FR-GW-08) |
+| Pagar.me (later release) | Tokenized in the browser; wallet | ✅ | ❌ | ❌ | BRL | Object read back from the API (FR-GW-11) |
+| PagBank (later release) | Encrypted in the browser; stored card | ✅ | ❌ | ❌ | BRL | Authenticity token (FR-GW-09) |
+| PayPal (later release) | ❌ | ❌ | ❌ | ✅, saved where PayPal allows | BRL, USD | PayPal's signature verification (FR-GW-10) |
 
 **Heimdall.** The API relays the sign-in of the platform admin and members to Heimdall for Moneta's scope,
 as a client system of Heimdall does, and validates Heimdall's access tokens (FR-AU-01, FR-AU-02). Moneta is
@@ -1057,7 +1082,7 @@ no longer needs invitations, its scope opens and people register from Moneta's U
 
 **Hermes.** Every email goes through Hermes, with Moneta's own API key there (FR-EM-01).
 
-**Tabularius.** Moneta needs three things of it, through the invoice interface (FR-IV-06): to request an
+**Tabularius** (later release). Moneta needs three things of it, through the invoice interface (FR-IV-06): to request an
 NFS-e for a paid bill, with the seller's tax number, the customer's name, email, country and tax number,
 the bill's lines, total and date, and Moneta's invoice identifier; to request an invoice's cancellation;
 and to be told each outcome by a signed notification. Tabularius' own specification defines the API that
@@ -1177,14 +1202,14 @@ flowchart TD
 | F-02 Sellers by invitation | FR-PL-01 through FR-PL-14 |
 | F-03 Seller teams | FR-MB-01 through FR-MB-10 |
 | F-04 Seller settings | FR-ST-01 through FR-ST-07 |
-| F-05 Payment accounts and fallback | FR-PA-01 through FR-PA-14, FR-GW-01 through FR-GW-14 |
+| F-05 Payment accounts and fallback | FR-PA-01 through FR-PA-14, FR-GW-01 through FR-GW-15 |
 | F-06 Apps | FR-IN-01 through FR-IN-08 |
 | F-07 Webhooks to apps | FR-EV-01 through FR-EV-13 |
 | F-08 Catalogue | FR-CT-01 through FR-CT-10 |
 | F-09 Coupons | FR-CP-01 through FR-CP-08 |
-| F-10 Checkout | FR-CK-01 through FR-CK-31 |
+| F-10 Checkout | FR-CK-01 through FR-CK-33 |
 | F-11 Subscriptions and renewals | FR-SB-01 through FR-SB-31 |
-| F-12 Payment methods | FR-PM-01 through FR-PM-09 |
+| F-12 Payment methods | FR-PM-01 through FR-PM-10 |
 | F-13 Refunds and disputes | FR-RF-01 through FR-RF-14 |
 | F-14 Receipts and invoices | FR-IV-01 through FR-IV-10 |
 | F-15 Customer area | FR-CA-01 through FR-CA-08 |
@@ -1199,12 +1224,12 @@ flowchart TD
 | MB | UC-04, UC-05, UC-06 |
 | ST | UC-07 |
 | PA | UC-08, UC-09, UC-10, UC-11, UC-32 |
-| GW | UC-20, UC-21, UC-22, UC-23, UC-26, UC-27, UC-34, UC-35 |
+| GW | UC-20, UC-21, UC-22, UC-23, UC-26, UC-27, UC-31, UC-34, UC-35 |
 | IN | UC-13, UC-19 |
 | EV | UC-14, UC-15, UC-20, UC-23, UC-24, UC-25, UC-26, UC-27, UC-28, UC-29, UC-30, UC-33, UC-34, UC-35, UC-36, UC-41 |
 | CT | UC-16, UC-17, UC-19 |
 | CP | UC-18, UC-19, UC-20, UC-26, UC-28 |
-| CK | UC-19, UC-20, UC-21, UC-22, UC-23, UC-24, UC-25, UC-28, UC-29 |
+| CK | UC-19, UC-20, UC-21, UC-22, UC-23, UC-24, UC-25, UC-28, UC-29, UC-31 |
 | SB | UC-26, UC-27, UC-28, UC-29, UC-30 |
 | PM | UC-26, UC-31, UC-32 |
 | RF | UC-33, UC-34, UC-35 |
@@ -1270,3 +1295,4 @@ flowchart TD
 | BR-52 | FR-CU-05, FR-CU-06, FR-CU-07, FR-CU-08, NFR-18 |
 | BR-53 | FR-ST-06, FR-CU-07, FR-CU-09 |
 | BR-54 | FR-RP-04, FR-RP-05 |
+| BR-55 | FR-GW-15, FR-CK-32, FR-PM-10 |

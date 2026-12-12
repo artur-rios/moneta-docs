@@ -34,8 +34,10 @@ duplicated. Every `IR-xx` requirement below is part of the foundation issue's De
 
 `moneta-api` is an ASP.NET Core solution built like Heimdall: a layered DDD and CQRS structure in which
 controllers dispatch commands and queries through the mediator to handlers that return `DataOutput`, over EF
-Core and PostgreSQL. The payment companies sit behind one payment-gateway interface, with one Infrastructure
-project per company; Heimdall, Hermes and Tabularius each sit behind an interface with one typed client. A
+Core and PostgreSQL. The payment companies sit behind one payment-gateway interface, `IPaymentGateway` from
+the NuGet package `ArturRios.Billing.Gateway`, with one gateway package per company from the `dotnet-billing`
+family (Stripe's first), registered in Infrastructure; Heimdall, Hermes and Tabularius each sit behind an
+interface with one typed client. A
 hosted background service in the Web API runs the scheduled work every minute. `moneta-ui` is a Flutter app
 for the web, with one folder per feature and an API client generated from `moneta-api`'s OpenAPI document; the
 payment companies' browser libraries are reached through one Dart bridge per company. `moneta-docs` holds the
@@ -51,7 +53,7 @@ graph TD
         CA[Customer area]
         SA[Seller area]
         PA[Platform admin pages]
-        BR[Payment bridges<br/>Stripe.js, Pagar.me, PagBank, PayPal]
+        BR[Card-field widgets, one per company<br/>Stripe.js first; Pagar.me, PagBank, PayPal later]
         CL[Generated API client]
     end
 
@@ -63,7 +65,7 @@ graph TD
         SH[Shared<br/>interfaces, messages]
         DOM[Domain]
         DATA[Data<br/>EF Core]
-        PAY[Payments.Stripe, Payments.PagarMe,<br/>Payments.PagBank, Payments.PayPal]
+        PAY[Gateway packages from NuGet<br/>ArturRios.Billing.Stripe.Gateway first]
         INF[Infrastructure<br/>Heimdall, Hermes and Tabularius clients,<br/>secret protector, webhook signer]
     end
 
@@ -115,13 +117,10 @@ moneta-api/
 │   ├── Domain/ArturRios.Moneta.Domain
 │   ├── Application/ArturRios.Moneta.Command
 │   ├── Application/ArturRios.Moneta.Query
-│   ├── Application/ArturRios.Moneta.Shared         (gateway, invoice, email and identity interfaces; messages)
+│   ├── Application/ArturRios.Moneta.Shared         (invoice, email and identity interfaces; messages)
 │   ├── Infrastructure/ArturRios.Moneta.Data
-│   ├── Infrastructure/ArturRios.Moneta.Infrastructure   (Heimdall, Hermes, Tabularius clients; secrets; webhook signer)
-│   ├── Infrastructure/ArturRios.Moneta.Payments.Stripe
-│   ├── Infrastructure/ArturRios.Moneta.Payments.PagarMe
-│   ├── Infrastructure/ArturRios.Moneta.Payments.PagBank
-│   ├── Infrastructure/ArturRios.Moneta.Payments.PayPal
+│   ├── Infrastructure/ArturRios.Moneta.Infrastructure   (Heimdall, Hermes, Tabularius clients; secrets; webhook signer;
+│   │                                                 the registration of each company's gateway package and factory)
 │   └── Presentation/ArturRios.Moneta.WebApi         (controllers, inbound webhooks, scheduler)
 ├── tests/                      (see the Testing Specification)
 ├── docs/openapi/moneta.json    (the committed OpenAPI document)
@@ -194,8 +193,8 @@ moneta-docs/
 | IR-02 | `moneta-api` shall start through `ArturRios.Util.WebApi`'s `WebApiStartup`, with controllers, Swagger in the environments that allow it, forwarded headers, and CORS for the configured `moneta-ui` origins. |
 | IR-03 | `moneta-api` shall serve two API surfaces: the App API under `/api/v1/`, authenticated by API key, and the UI API under `/api/`, authenticated by Heimdall's tokens for members and the platform admin, by Moneta's customer session tokens for the customer area, and anonymously for a checkout by its public identifier; and inbound webhooks under `/webhooks/`, anonymous and verified by each handler before anything else. |
 | IR-04 | `moneta-api` shall apply its EF Core migrations with a `--migrate` command, check its configuration with `--validate-configuration`, and refuse to start when a required setting is missing. |
-| IR-05 | `moneta-api` shall reach each payment company only through the payment-gateway interface in Shared, with one implementation per company in its own Payments project, so adding or dropping a company adds or removes one project and its registration. |
-| IR-06 | `moneta-api` shall reach Heimdall, Hermes and Tabularius through one typed client each, behind interfaces in Shared, that disable redirects, bound each response's size and time, never log bodies, and fail closed. |
+| IR-05 | `moneta-api` shall reach each payment company only through `IPaymentGateway` and its method interfaces from `ArturRios.Billing.Gateway`, creating each payment account's gateway through its company's `IPaymentGatewayFactory` from one gateway package per company (`ArturRios.Billing.Stripe.Gateway` in the first release), referenced and registered only in Infrastructure, so adding or dropping a company adds or removes one package reference and its registration. |
+| IR-06 | `moneta-api` shall reach Heimdall, Hermes and, in a later release, Tabularius through one typed client each, behind interfaces in Shared, that disable redirects, bound each response's size and time, never log bodies, and fail closed. |
 | IR-07 | `moneta-api` shall encrypt payment credentials, payment-company webhook secrets and integration signing secrets with AES-256-GCM under a master key from configuration, storing with each value the version of the key that encrypted it, and decrypt values of the previous key version while a rotation is in progress. |
 | IR-08 | `moneta-api` shall provide a command, `--rotate-secrets`, that re-encrypts every stored secret under the current master key version and reports how many values remain under older versions. |
 | IR-09 | `moneta-api` shall run its scheduled work in a hosted background service every minute, each job claiming its due rows with `FOR UPDATE SKIP LOCKED` in a short transaction, so several instances never process the same row twice. |
@@ -228,12 +227,15 @@ case that needs it.
 - Create Moneta's API key in Hermes.
 - Generate the master key for secrets in each environment and store it in yggdrasil's variables store as a
   secret.
-- Open sandbox accounts at Stripe, Pagar.me, PagBank and PayPal for development and homologation, and the
-  live accounts for production, as the seller; each is connected to Moneta through the seller area (UC-08),
-  not through configuration.
-- Confirm with each payment company, before its adapter is released: Pagar.me's and PagBank's hosted card
-  fields and the PCI DSS level they leave the checkout at; PayPal's saving of a PayPal account for a
-  Brazilian seller; and that Stripe's account offers Pix and Pix Automático.
+- Open the Stripe Brasil account as an individual (CPF), the first release's only company: test mode for
+  development and homologation at once, live mode for production once Stripe verifies the account. It is
+  connected to Moneta through the seller area (UC-08), not through configuration.
+- Ask Stripe to enable Pix on the account; until it does, Pix through Stripe (UC-21) waits for the next
+  release. Pix Automático is not available to Brazilian accounts.
+- Confirm with the accountant how the income is declared, and what selling as an individual requires.
+- *(Later releases.)* Open sandbox and live accounts at Pagar.me, PagBank and PayPal, and confirm before
+  each package is released: Pagar.me's and PagBank's hosted card fields and the PCI DSS level they leave the
+  checkout at, and PayPal's saving of a PayPal account for a Brazilian seller.
 - See an accountant about the retention period of fiscal records and about invoices, before invoices are
   turned on.
 - Add Moneta's three repositories to yggdrasil's catalog, and set up their GitHub mirrors.
@@ -256,7 +258,7 @@ seller area, and they are stored encrypted (IR-07).
 | Platform admin | none | The platform admin is recognized from Heimdall's token: the Scope Admin role in Moneta's scope (BR-04) |
 | Customer sessions | `MONETA_CUSTOMER_SESSION_SIGNING_KEY` (secret), `MONETA_CUSTOMER_SESSION_SIGNING_KEY_PREVIOUS` (secret, optional), `MONETA_CUSTOMER_LINK_MINUTES`, `MONETA_CUSTOMER_SESSION_IDLE_MINUTES` | 15 and 30 |
 | Hermes | `MONETA_HERMES_BASE_URL`, `MONETA_HERMES_API_KEY` (secret), `MONETA_EMAIL_FROM_ADDRESS` | Emails go out in the seller's name from Moneta's address |
-| Tabularius | `MONETA_TABULARIUS_BASE_URL`, `MONETA_TABULARIUS_API_KEY` (secret), `MONETA_TABULARIUS_WEBHOOK_SECRET` (secret), `MONETA_INVOICES_ENABLED` | Until Tabularius exists, `MONETA_INVOICES_ENABLED=false` hides the invoices setting |
+| Tabularius *(later release)* | `MONETA_TABULARIUS_BASE_URL`, `MONETA_TABULARIUS_API_KEY` (secret), `MONETA_TABULARIUS_WEBHOOK_SECRET` (secret), `MONETA_INVOICES_ENABLED` | Until Tabularius exists, `MONETA_INVOICES_ENABLED=false` hides the invoices setting |
 | Public addresses | `MONETA_UI_BASE_URL`, `MONETA_API_PUBLIC_URL` | Links in emails and checkouts; the inbound webhook addresses shown to sellers when they connect a payment account |
 | Scheduler | `MONETA_SCHEDULER_ENABLED`, `MONETA_SCHEDULER_INTERVAL_SECONDS` | `true` and 60; turned off in functional tests, which run one pass by hand |
 | Billing timing | `MONETA_PIX_CHARGE_DAYS_AHEAD`, `MONETA_YEARLY_RENEWAL_REMINDER_DAYS` | 5 and 7 |
@@ -328,7 +330,7 @@ and invoices are retried (BR-44). A scheduler that has not run for five interval
 | --- | --- | --- |
 | Local | Development on a workstation | `moneta-api` with a local PostgreSQL container, stub endpoints of the outside services or their development instances; `moneta-ui` with `flutter run -d chrome` against it |
 | Development | Integration of `develop` | Deployed by Jenkins on every push to `develop`; hosts `moneta-dev` and `moneta-api-dev`; Heimdall's and Hermes' development instances; the payment companies' sandboxes only |
-| Homologation | Release candidates | Deployed from `release/*`; hosts `moneta-hml` and `moneta-api-hml`; the payment companies' sandboxes only; where the sandboxes are exercised by hand before an adapter's release |
+| Homologation | Release candidates | Deployed from `release/*`; hosts `moneta-hml` and `moneta-api-hml`; the payment companies' sandboxes only (Stripe's test mode in the first release); where the release checklist's run by hand against Stripe's test mode happens |
 | Production | The service | Deployed from a release after the owner's approval; hosts `moneta` and `moneta-api`; the sellers' live payment accounts; nightly backups |
 
 A payment account connected in development or homologation is refused if its credentials are live ones, and in

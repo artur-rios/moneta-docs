@@ -21,6 +21,7 @@ the roadmap below) and, from the foundation on, its website. The code is in
   in through Heimdall.
 - **The seller's own payment accounts** at Stripe, Pagar.me, PagBank and PayPal, stored encrypted and
   ordered, with fallback to the next company when one fails, and an optional manual Pix as a last resort.
+  The first release connects Stripe only (see [Releases](#releases)).
 - **A catalogue** of plans with monthly and yearly prices and one-off products, in BRL, USD or both, with
   trials, per-seat prices and coupons.
 - **A checkout page** of Moneta's own, responsive, for card (in the company's own fields), Pix, Pix
@@ -29,7 +30,8 @@ the roadmap below) and, from the foundation on, its website. The code is in
   suspension after 14 days unpaid and the end after 30 days suspended, plan and seat changes with proration,
   cancellation and reactivation.
 - **Refunds and disputes**: automatic within 7 days of a payment, the seller's decision afterwards.
-- **Receipts** for every paid bill, and an **NFS-e** through Tabularius for the sellers that turn it on.
+- **Receipts** for every paid bill, and, in a later release, an **NFS-e** through Tabularius for the
+  sellers that turn it on.
 - **A customer area** reached from the seller's app or by an emailed one-time link: no password, no
   Heimdall account.
 - **A seller area** with the catalogue, customers, subscriptions, refunds, disputes, reports, members,
@@ -110,13 +112,29 @@ Every milestone depends on Foundation and only on earlier milestones. No due dat
 
 | Milestone | Delivers | Depends on | Issues | Status |
 | --- | --- | --- | --- | --- |
-| [M-01 — Foundation](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/124) | The three repositories scaffolded, tested, checked by Jenkins and deployable: `moneta-api` with its database, scheduler, encrypted secrets and the clients of Heimdall, Hermes, Tabularius and the payment companies; `moneta-ui`, responsive, in Portuguese and English; and the website. Covers IR-01 through IR-27, except IR-23, which is Heimdall's. | — | 1 | 0 / 1 closed |
+| [M-01 — Foundation](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/124) | The three repositories scaffolded, tested, checked by Jenkins and deployable: `moneta-api` with its database, scheduler, encrypted secrets, the clients of Heimdall and Hermes, and the payment-gateway interface from `ArturRios.Billing.Gateway` with Stripe's gateway package registered; `moneta-ui`, responsive, in Portuguese and English; and the website. Covers IR-01 through IR-27, except IR-23, which is Heimdall's. | — | 1 | 0 / 1 closed |
 | [M-02 — Sellers and teams](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/125) | The platform admin invites sellers; invitees create their seller, invite their team as Owners, Admins and Viewers, and change its settings; the platform admin suspends and reactivates sellers. Also needs [artur-rios/heimdall-api#341](https://git.techcraftsmen.net/artur-rios/heimdall-api/issues/341). Covers UC-01 through UC-07. | M-01 | 7 | 0 / 7 closed |
-| [M-03 — Payment setup and catalogue](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/126) | Sellers connect and order their accounts at Stripe, Pagar.me, PagBank and PayPal, turn manual Pix and invoices on or off, and build their catalogue of products, prices and coupons. Covers UC-08 through UC-12 and UC-16 through UC-18. | M-01, M-02 | 8 | 0 / 8 closed |
-| [M-04 — Apps and checkout](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/127) | Apps connect with API keys and signed webhooks and open checkouts, and customers pay by card, Pix, Pix Automático, PayPal or manual Pix, with fallback between companies. Covers UC-13 through UC-15 and UC-19 through UC-25. | M-01, M-02, M-03 | 10 | 0 / 10 closed |
+| [M-03 — Payment setup and catalogue](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/126) | Sellers connect and order their Stripe accounts, turn manual Pix on or off, and build their catalogue of products, prices and coupons. Covers UC-08 through UC-11 and UC-16 through UC-18. | M-01, M-02 | 7 | 0 / 7 closed |
+| [M-04 — Apps and checkout](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/127) | Apps connect with API keys and signed webhooks and open checkouts, and customers pay through Stripe by card, by Pix once Stripe enables it, or by manual Pix; a Brazilian card pays in BRL only; fallback between accounts is built and tested with fake gateways. Covers UC-13 through UC-15, UC-19 through UC-21, UC-24 and UC-25. | M-01, M-02, M-03 | 8 | 0 / 8 closed |
 | [M-05 — Subscriptions and the customer area](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/128) | Moneta renews, retries, suspends and ends subscriptions on its own, and customers reach their area from an app or by email to change plan or seats, cancel, pay an overdue bill and manage their payment methods. Covers UC-26 through UC-32 and UC-37 through UC-39. | M-01 to M-04 | 10 | 0 / 10 closed |
-| [M-06 — Refunds, disputes and documents](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/129) | Automatic refunds within 7 days, refunds by the seller, disputes from the payment companies, and a receipt and an NFS-e through Tabularius for every paid bill. Covers UC-33 through UC-36. | M-01 to M-05 | 4 | 0 / 4 closed |
+| [M-06 — Refunds, disputes and documents](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/129) | Automatic refunds within 7 days, refunds by the seller, disputes from Stripe, and a receipt for every paid bill (its NFS-e comes in a later release). Covers UC-33 through UC-36. | M-01 to M-05 | 4 | 0 / 4 closed |
 | [M-07 — Customers, privacy and insight](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/130) | Finding and viewing customers, deleting a customer's personal data, deleting records past their retention, and the seller's reports and change history. Covers UC-40 through UC-44. | M-01 to M-06 | 5 | 0 / 5 closed |
+| [Later releases](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/135) | Invoices through Tabularius (UC-12, and UC-36's invoice steps), PayPal (UC-23), Pix Automático (UC-22), and the Pagar.me and PagBank gateway packages. Built after the first release. | M-01 to M-07 | 3 | 0 / 3 closed |
+
+## Releases
+
+Decided on 2026-12-12 (see the [Stripe-first billing design](https://git.techcraftsmen.net/artur-rios/moneta-docs/src/branch/develop/docs/superpowers/specs/2026-12-12-stripe-first-billing-design.md)): every use case stays in the
+specification, and **the first release connects Stripe accounts only**, on the owner's personal Stripe
+Brasil account, through the `dotnet-billing` family's `ArturRios.Billing.Stripe.Gateway`.
+
+- **First release:** M-01 to M-07, with UC-36 issuing receipts only. Pix through Stripe (UC-21) is in it if
+  Stripe enables Pix on the owner's account; manual Pix (UC-11, UC-24) is in it either way.
+- **Later releases:** invoices through Tabularius (UC-12, UC-36's invoice steps), PayPal (UC-23), Pix
+  Automático (UC-22, which Stripe does not offer to Brazilian accounts), and Pagar.me and PagBank.
+- Moneta's first production release is cut once M-01 to M-07 are done; Heimdall starts charging after it.
+- Before each release, the release checklist runs Stripe's test mode by hand.
+
+The System Requirements Document §1.2, *Releases*, lists the requirements of each.
 
 ## Backlog
 
@@ -146,7 +164,6 @@ Every milestone depends on Foundation and only on earlier milestones. No due dat
 | [#10](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/10) | UC-09 — Order the payment accounts | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 | [#11](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/11) | UC-10 — Replace or remove a payment account | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 | [#12](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/12) | UC-11 — Turn manual Pix on or off | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#13](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/13) | UC-12 — Turn invoices on or off | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 | [#14](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/14) | UC-16 — Create and archive a product | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 | [#15](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/15) | UC-17 — Create and archive a price | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 | [#16](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/16) | UC-18 — Create and archive a coupon | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
@@ -161,8 +178,6 @@ Every milestone depends on Foundation and only on earlier milestones. No due dat
 | [#20](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/20) | UC-19 — Open a checkout | `moneta-api` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 | [#21](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/21) | UC-20 — Pay by card | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 | [#22](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/22) | UC-21 — Pay by Pix | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#23](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/23) | UC-22 — Authorize Pix Automático | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#24](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/24) | UC-23 — Pay with PayPal | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 | [#25](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/25) | UC-24 — Pay by manual Pix and confirm it | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 | [#26](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/26) | UC-25 — Expire or cancel a checkout | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 
@@ -199,3 +214,11 @@ Every milestone depends on Foundation and only on earlier milestones. No due dat
 | [#43](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/43) | UC-42 — Delete records past their retention | `moneta-api` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 | [#44](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/44) | UC-43 — See what was charged, what failed and what is due | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
 | [#45](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/45) | UC-44 — Review the change history | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+
+### Later releases
+
+| Issue | Work | Repositories | Spec |
+| --- | --- | --- | --- |
+| [#13](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/13) | UC-12 — Turn invoices on or off | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#23](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/23) | UC-22 — Authorize Pix Automático | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| [#24](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/24) | UC-23 — Pay with PayPal | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
