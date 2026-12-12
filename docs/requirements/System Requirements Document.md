@@ -331,6 +331,8 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-CK-31 | **(later release)** The API shall record a manual Pix payment an Owner or Admin confirms after its checkout expired or was canceled, and show the seller that the money must be returned outside Moneta. | UC-24 |
 | FR-CK-32 | The UI shall ask for the billing country, which sets the currency, before it loads any card fields, and on `billing.card_currency_mismatch` tell the customer to choose Brazil as their billing country and pay in BRL (BR-55). | UC-20 |
 | FR-CK-33 | The UI shall show each company's card fields through one widget per company, behind one Dart interface, chosen by the company the API names for the payment account. | UC-20, UC-31 |
+| FR-CK-34 | The App API shall accept optional metadata on a checkout, refusing more than 20 entries, a key that is empty or longer than 40 characters, or a value longer than 500 characters, and shall store it without reading it. | UC-19 |
+| FR-CK-35 | The API shall copy a checkout's metadata to the subscription the checkout creates, and return the metadata in every checkout and subscription the App API returns or sends. | UC-19, UC-20 |
 
 ### 3.12 Subscriptions (SB)
 
@@ -711,6 +713,7 @@ No other card data is stored (FR-PM-04).
 | CustomerId | bigint | Optional until paid | The customer |
 | Email | text | Optional | The email the app gave or the customer typed |
 | Reference | text | Optional, at most 200 characters | The app's reference |
+| Metadata | jsonb | Optional, at most 20 entries (FR-CK-34) | The app's data, stored unread |
 | Currency | char(3) | Set once the billing country is known | FR-CK-08 |
 | State | text | Required: Open, Processing, Paid, Failed, Expired or Canceled | FR-CK-21 |
 | SuccessUrl | text | Required, an absolute address | FR-CK-27 |
@@ -747,6 +750,7 @@ No other card data is stored (FR-PM-04).
 | ScheduledPriceId | bigint | Optional | A change for the next renewal (FR-SB-23) |
 | ScheduledQuantity | integer | Optional | A change for the next renewal |
 | IntegrationId | bigint | Required | The integration whose checkout created it |
+| Metadata | jsonb | Optional | Copied from its checkout (FR-CK-35) |
 
 ### 4.11 Bill, BillLine and Payment
 
@@ -1210,7 +1214,7 @@ flowchart TD
 | F-07 Webhooks to apps | FR-EV-01 through FR-EV-13 |
 | F-08 Catalogue | FR-CT-01 through FR-CT-10 |
 | F-09 Coupons | FR-CP-01 through FR-CP-08 |
-| F-10 Checkout | FR-CK-01 through FR-CK-33 |
+| F-10 Checkout | FR-CK-01 through FR-CK-35 |
 | F-11 Subscriptions and renewals | FR-SB-01 through FR-SB-31 |
 | F-12 Payment methods | FR-PM-01 through FR-PM-10 |
 | F-13 Refunds and disputes | FR-RF-01 through FR-RF-14 |
@@ -1299,3 +1303,4 @@ flowchart TD
 | BR-53 | FR-ST-06, FR-CU-07, FR-CU-09 |
 | BR-54 | FR-RP-04, FR-RP-05 |
 | BR-55 | FR-GW-15, FR-CK-32, FR-PM-05, FR-PM-10 |
+| BR-56 | FR-CK-34, FR-CK-35 |
