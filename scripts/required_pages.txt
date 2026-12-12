@@ -1,0 +1,23 @@
+# Pages that must be built, relative to the site root (IR-19, IR-20): the home page and the three documentation
+# sections, in English at the root and in Portuguese (Brazil) under pt-br/.
+
+docs/
+docs/customers/
+docs/customers/paying/
+docs/customers/customer-area/
+docs/customers/refunds/
+docs/sellers/
+docs/sellers/seller-area/
+docs/sellers/payment-accounts/
+docs/sellers/invoices/
+docs/developers/
+docs/developers/app-api/
+docs/developers/webhooks/
+docs/developers/dotnet/
+docs/developers/api-reference/
+pt-br/
+pt-br/docs/
+pt-br/docs/customers/
+pt-br/docs/sellers/
+pt-br/docs/developers/
+pt-br/docs/developers/api-reference/
