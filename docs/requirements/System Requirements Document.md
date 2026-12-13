@@ -1158,9 +1158,9 @@ What each company serves, and how its notifications are verified:
 as a client system of Heimdall does, and validates Heimdall's access tokens (FR-AU-01, FR-AU-02). Moneta is
 an application of its own scope in Heimdall. To invite sellers and members it calls Heimdall's
 registration invitations for Moneta's scope as that application (FR-PL-02). **This depends on a change in
-Heimdall**, which today lets only a scope's owners and System Admins send registration invitations: an
-application of an invite-only scope must be able to send them to its scope when the scope's owner allows
-it in Heimdall's UI, tracked in [artur-rios/heimdall-api#341](https://git.techcraftsmen.net/artur-rios/heimdall-api/issues/341). Moneta's scope points its registration invitation address at Moneta's UI. When Moneta
+Heimdall**, which let only a scope's owners and System Admins send registration invitations: an
+application of an invite-only scope can send them to its scope when the scope's owner allows it in
+Heimdall's UI, delivered by [artur-rios/heimdall-api#341](https://git.techcraftsmen.net/artur-rios/heimdall-api/issues/341) in heimdall-api 8.4.0. Moneta's scope points its registration invitation address at Moneta's UI. When Moneta
 no longer needs invitations, its scope opens and people register from Moneta's UI through Heimdall.
 
 **Hermes.** Every email goes through Hermes, with Moneta's own API key there (FR-EM-01).

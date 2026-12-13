@@ -317,9 +317,9 @@ through verified notifications, Moneta's calls, or Moneta's own schedule.
   nothing crosses between sellers (BR-01).
 - Sellers join only by invitation, and Moneta charges them nothing, in the first version (BR-02, BR-03).
 - Identity is Heimdall's. Moneta's scope in Heimdall is invite-only, and Moneta invites people as an
-  application of that scope; this needs a change in Heimdall: letting an application of an invite-only
-  scope send registration invitations to it when the scope's owner allows it in Heimdall's UI, tracked
-  in [artur-rios/heimdall-api#341](https://git.techcraftsmen.net/artur-rios/heimdall-api/issues/341).
+  application of that scope; this needed a change in Heimdall: letting an application of an invite-only
+  scope send registration invitations to it when the scope's owner allows it in Heimdall's UI, delivered
+  by [artur-rios/heimdall-api#341](https://git.techcraftsmen.net/artur-rios/heimdall-api/issues/341) in heimdall-api 8.4.0.
 - No card data reaches Moneta's servers, logs or database; cards are typed only into the payment companies'
   own fields or libraries (BR-13). Whether Pagar.me and PagBank host their card fields decides whether the
   checkout page is in the seller's PCI DSS scope, and is confirmed while building their adapters.
