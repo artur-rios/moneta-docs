@@ -114,6 +114,8 @@ ships with its tests before its pull requests are opened.
 Each use case has one issue, in this repository, whichever code repository its work is in; the
 foundation issue comes first. The Repositories column names the repositories each one touches; every use
 case also has a pull request here that marks it done and adds its pages to the website's documentation.
+In the backlog's Status column a use case is `planned`, then `done` once its pull requests are merged and its
+issue closed; the foundation is `merged` while its issue stays open for the owner's environment setup.
 Every milestone depends on Foundation and only on earlier milestones. No due dates or labels are assigned. The closed counts are as of creation; the
 [milestones page](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestones) is the live view.
 
@@ -147,85 +149,85 @@ The System Requirements Document §1.2, *Releases*, lists the requirements of ea
 
 ### M-01 — Foundation
 
-| Issue | Work | Repositories | Spec |
-| --- | --- | --- | --- |
-| [#1](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/1) | Project scaffold and initial infrastructure | `moneta-api`, `moneta-ui`, `moneta-docs` | [Operations & Infrastructure](docs/requirements/Operations%20%26%20Infrastructure%20Document.md) |
+| Issue | Work | Repositories | Spec | Status |
+| --- | --- | --- | --- | --- |
+| [#1](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/1) | Project scaffold and initial infrastructure | `moneta-api`, `moneta-ui`, `moneta-docs` | [Operations & Infrastructure](docs/requirements/Operations%20%26%20Infrastructure%20Document.md) | merged |
 
 ### M-02 — Sellers and teams
 
-| Issue | Work | Repositories | Spec |
-| --- | --- | --- | --- |
-| [#2](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/2) | UC-01 — Invite a seller | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#3](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/3) | UC-02 — Accept a seller invitation and create the seller | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#4](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/4) | UC-03 — Suspend or reactivate a seller | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#5](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/5) | UC-04 — Invite a member | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#6](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/6) | UC-05 — Accept a member invitation | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#7](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/7) | UC-06 — Change a member's role, remove a member, or leave | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#8](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/8) | UC-07 — Change the seller's settings | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| Issue | Work | Repositories | Spec | Status |
+| --- | --- | --- | --- | --- |
+| [#2](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/2) | UC-01 — Invite a seller | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | done |
+| [#3](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/3) | UC-02 — Accept a seller invitation and create the seller | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#4](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/4) | UC-03 — Suspend or reactivate a seller | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#5](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/5) | UC-04 — Invite a member | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#6](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/6) | UC-05 — Accept a member invitation | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#7](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/7) | UC-06 — Change a member's role, remove a member, or leave | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#8](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/8) | UC-07 — Change the seller's settings | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
 
 ### M-03 — Payment setup and catalogue
 
-| Issue | Work | Repositories | Spec |
-| --- | --- | --- | --- |
-| [#9](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/9) | UC-08 — Connect a payment account | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#10](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/10) | UC-09 — Order the payment accounts | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#11](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/11) | UC-10 — Replace or remove a payment account | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#14](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/14) | UC-16 — Create and archive a product | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#15](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/15) | UC-17 — Create and archive a price | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#16](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/16) | UC-18 — Create and archive a coupon | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| Issue | Work | Repositories | Spec | Status |
+| --- | --- | --- | --- | --- |
+| [#9](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/9) | UC-08 — Connect a payment account | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#10](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/10) | UC-09 — Order the payment accounts | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#11](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/11) | UC-10 — Replace or remove a payment account | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#14](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/14) | UC-16 — Create and archive a product | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#15](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/15) | UC-17 — Create and archive a price | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#16](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/16) | UC-18 — Create and archive a coupon | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
 
 ### M-04 — Apps and checkout
 
-| Issue | Work | Repositories | Spec |
-| --- | --- | --- | --- |
-| [#17](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/17) | UC-13 — Create an integration and manage its API keys | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#18](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/18) | UC-14 — Set an integration's webhook endpoint | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#19](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/19) | UC-15 — Deliver events to apps, and resend them | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#20](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/20) | UC-19 — Open a checkout | `moneta-api` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#21](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/21) | UC-20 — Pay by card | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#26](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/26) | UC-25 — Expire or cancel a checkout | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| Issue | Work | Repositories | Spec | Status |
+| --- | --- | --- | --- | --- |
+| [#17](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/17) | UC-13 — Create an integration and manage its API keys | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#18](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/18) | UC-14 — Set an integration's webhook endpoint | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#19](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/19) | UC-15 — Deliver events to apps, and resend them | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#20](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/20) | UC-19 — Open a checkout | `moneta-api` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#21](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/21) | UC-20 — Pay by card | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#26](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/26) | UC-25 — Expire or cancel a checkout | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
 
 ### M-05 — Subscriptions and the customer area
 
-| Issue | Work | Repositories | Spec |
-| --- | --- | --- | --- |
-| [#27](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/27) | UC-26 — Renew a subscription | `moneta-api` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#28](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/28) | UC-27 — Retry a failed renewal, suspend and end | `moneta-api` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#29](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/29) | UC-28 — Change plan or seats | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#30](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/30) | UC-29 — Cancel a subscription or undo the cancellation | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#31](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/31) | UC-30 — Pay an overdue bill | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#32](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/32) | UC-31 — Add a payment method and choose the default and backup | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#33](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/33) | UC-32 — Remove a payment method | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#34](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/34) | UC-37 — Open the customer area from an app | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#35](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/35) | UC-38 — Sign in to the customer area by email | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#36](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/36) | UC-39 — See subscriptions, bills, receipts and invoices, and update billing details | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| Issue | Work | Repositories | Spec | Status |
+| --- | --- | --- | --- | --- |
+| [#27](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/27) | UC-26 — Renew a subscription | `moneta-api` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#28](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/28) | UC-27 — Retry a failed renewal, suspend and end | `moneta-api` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#29](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/29) | UC-28 — Change plan or seats | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#30](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/30) | UC-29 — Cancel a subscription or undo the cancellation | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#31](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/31) | UC-30 — Pay an overdue bill | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#32](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/32) | UC-31 — Add a payment method and choose the default and backup | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#33](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/33) | UC-32 — Remove a payment method | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#34](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/34) | UC-37 — Open the customer area from an app | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#35](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/35) | UC-38 — Sign in to the customer area by email | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#36](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/36) | UC-39 — See subscriptions, bills, receipts and invoices, and update billing details | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
 
 ### M-06 — Refunds, disputes and documents
 
-| Issue | Work | Repositories | Spec |
-| --- | --- | --- | --- |
-| [#37](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/37) | UC-33 — Ask for a refund within 7 days | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#38](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/38) | UC-34 — Refund a payment | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#39](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/39) | UC-35 — Record a dispute | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#40](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/40) | UC-36 — Issue a paid bill's receipt and invoice | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| Issue | Work | Repositories | Spec | Status |
+| --- | --- | --- | --- | --- |
+| [#37](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/37) | UC-33 — Ask for a refund within 7 days | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#38](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/38) | UC-34 — Refund a payment | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#39](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/39) | UC-35 — Record a dispute | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#40](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/40) | UC-36 — Issue a paid bill's receipt and invoice | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
 
 ### M-07 — Customers, privacy and insight
 
-| Issue | Work | Repositories | Spec |
-| --- | --- | --- | --- |
-| [#41](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/41) | UC-40 — Find and view customers | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#42](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/42) | UC-41 — Delete a customer's personal data | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#43](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/43) | UC-42 — Delete records past their retention | `moneta-api` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#44](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/44) | UC-43 — See what was charged, what failed and what is due | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#45](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/45) | UC-44 — Review the change history | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| Issue | Work | Repositories | Spec | Status |
+| --- | --- | --- | --- | --- |
+| [#41](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/41) | UC-40 — Find and view customers | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#42](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/42) | UC-41 — Delete a customer's personal data | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#43](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/43) | UC-42 — Delete records past their retention | `moneta-api` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#44](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/44) | UC-43 — See what was charged, what failed and what is due | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#45](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/45) | UC-44 — Review the change history | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
 
 ### Later releases
 
-| Issue | Work | Repositories | Spec |
-| --- | --- | --- | --- |
-| [#12](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/12) | UC-11 — Turn manual Pix on or off | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#13](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/13) | UC-12 — Turn invoices on or off | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#22](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/22) | UC-21 — Pay by Pix | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#23](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/23) | UC-22 — Authorize Pix Automático | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#24](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/24) | UC-23 — Pay with PayPal | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
-| [#25](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/25) | UC-24 — Pay by manual Pix and confirm it | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) |
+| Issue | Work | Repositories | Spec | Status |
+| --- | --- | --- | --- | --- |
+| [#12](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/12) | UC-11 — Turn manual Pix on or off | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#13](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/13) | UC-12 — Turn invoices on or off | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#22](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/22) | UC-21 — Pay by Pix | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#23](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/23) | UC-22 — Authorize Pix Automático | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#24](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/24) | UC-23 — Pay with PayPal | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#25](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/25) | UC-24 — Pay by manual Pix and confirm it | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
