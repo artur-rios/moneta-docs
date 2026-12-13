@@ -921,13 +921,17 @@ only the SHA-256 hash is stored. The seller invitation's email is written in Por
 message, since nothing is known of the invitee's language (FR-EM-03 sets the language for customers only).
 
 Reading an invitation needs no sign-in, and is limited per address like the other anonymous endpoints: it answers the
-invitation's kind, address and expiry, `404` for an unknown token and `409` for one that expired, was used or was
+invitation's kind (`Seller` or `Member`), address and expiry, and for a member invitation the seller's name and the
+role offered, `404` for an unknown token and `409` for one that expired, was used or was
 revoked. Accepting needs a person's token, a member's or the platform admin's, and checks, in order: that the token
 exists (`404`), that the invitation is open (`409`), the seller's fields (`400`), the person's email, read from
 Heimdall's `GET /api/persons/{id}` with the person's own token because access tokens carry no email (`503` when
 Heimdall does not give it), and that it is the invitation's (`403`). The invitation is marked used only if it is still
 open and unexpired at that moment, in the transaction that creates the seller, so of two acceptances at once one
-creates the seller and the other answers `409` as used. Each sign-in copies the person's name and email from Heimdall
+creates the seller and the other answers `409` as used. A member invitation is accepted at the same endpoint, which reads no body fields for it:
+after the same checks of token, state, and the person's email, a person already a member of its seller is refused with
+`409`, and otherwise becomes a member in the invitation's role, even of a suspended seller, in the same kind of
+transaction, answering `201` with the membership. Each sign-in copies the person's name and email from Heimdall
 to their members (§4.4) when Heimdall gives them, and signs them in all the same when it does not.
 
 `GET /api/me/sellers` answers each seller's public identifier, name, country, state and the person's role, by name.
