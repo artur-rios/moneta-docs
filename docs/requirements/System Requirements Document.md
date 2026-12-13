@@ -623,11 +623,12 @@ by it (FR-AU-06).
 | Integration.Id | bigint | Primary key | Internal key |
 | Integration.PublicId | uuid | Required, unique | Exposed identifier |
 | Integration.SellerId | bigint | Required | The seller |
-| Integration.Name | text | Required, at most 100 characters, unique in the seller ignoring case | The app's name |
+| Integration.Name | text | Required, at most 100 characters, unique among the seller's integrations not deleted, ignoring case | The app's name; a deleted integration's name may be used again |
 | Integration.DeletedAt | timestamptz | Set when deleted | Its keys are revoked and deliveries end (FR-IN-08) |
 | ApiKey.Id | bigint | Primary key | Internal key |
+| ApiKey.PublicId | uuid | Required, unique | Exposed identifier, which revoking addresses |
 | ApiKey.IntegrationId | bigint | Required | The integration |
-| ApiKey.Prefix | text | Required, unique | The first characters, shown to recognize the key |
+| ApiKey.Prefix | text | Required, unique | The first 12 characters, shown to recognize the key, which starts `mk_` |
 | ApiKey.Hash | bytea | Required, unique | SHA-256 of the key (FR-IN-03) |
 | ApiKey.CreatedAt | timestamptz | Required | When it was created |
 | ApiKey.LastUsedAt | timestamptz | Optional | When it was last used (FR-IN-07) |
