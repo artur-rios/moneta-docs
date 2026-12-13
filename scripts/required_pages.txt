@@ -7,6 +7,7 @@ docs/customers/paying/
 docs/customers/customer-area/
 docs/customers/refunds/
 docs/sellers/
+docs/sellers/joining/
 docs/sellers/seller-area/
 docs/sellers/payment-accounts/
 docs/sellers/invoices/
@@ -19,5 +20,6 @@ pt-br/
 pt-br/docs/
 pt-br/docs/customers/
 pt-br/docs/sellers/
+pt-br/docs/sellers/joining/
 pt-br/docs/developers/
 pt-br/docs/developers/api-reference/

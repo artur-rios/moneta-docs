@@ -535,10 +535,11 @@ erDiagram
     PAYMENT_ACCOUNT ||--o{ COMPANY_NOTIFICATION : receives
     SELLER ||--o{ CHANGE_ENTRY : records
     SELLER ||--o{ IDEMPOTENCY_RECORD : keeps
+    SELLER_INVITATION |o--o| OUTGOING_EMAIL : queues
 ```
 
-Every table but `SellerInvitation` carries its seller's internal key, and every query filters by it
-(FR-AU-06).
+Every table but `SellerInvitation` and `OutgoingEmail` carries its seller's internal key, and every query filters
+by it (FR-AU-06).
 
 ### 4.2 Seller
 
@@ -572,6 +573,9 @@ Every table but `SellerInvitation` carries its seller's internal key, and every 
 | InvitedBy | uuid | Required | Heimdall identity of the platform admin or Owner who sent it |
 | ExpiresAt | timestamptz | Required, 7 days after creation | When the link stops working |
 | AcceptedAt | timestamptz | Set when accepted | When it was accepted |
+| CreatedAt | timestamptz | Required | When it was sent |
+| RevokedAt | timestamptz | Set when revoked | When it was revoked |
+| OutgoingEmailId | bigint | Optional | The queued email that carries the link (§4.14) |
 
 ### 4.4 Member
 
@@ -839,7 +843,7 @@ No other card data is stored (FR-PM-04).
 | CustomerSession.LastSeenAt | timestamptz | Required | Ends 30 minutes after (FR-AU-11) |
 | CustomerSession.EndedAt | timestamptz | Set when ended | |
 
-### 4.14 Event, WebhookDelivery, CompanyNotification, IdempotencyRecord and ChangeEntry
+### 4.14 Event, WebhookDelivery, CompanyNotification, IdempotencyRecord, ChangeEntry and OutgoingEmail
 
 | Field | Type | Constraints | Description |
 | --- | --- | --- | --- |
@@ -871,6 +875,13 @@ No other card data is stored (FR-PM-04).
 | ChangeEntry.RecordId | uuid | Required | The record's public identifier |
 | ChangeEntry.Before, ChangeEntry.After | jsonb | Optional | Values without secrets (FR-RP-04) |
 | ChangeEntry.At | timestamptz | Required | |
+| OutgoingEmail.To | text | Required | The address |
+| OutgoingEmail.ReplyTo | text | Optional | |
+| OutgoingEmail.ProtectedContent | bytea | Set while Pending | The subject and body, encrypted as payment-account secrets are (NFR-05), since an invitation's body holds its single-use link; cleared once sent |
+| OutgoingEmail.State | text | Required: Pending, Sent or GivenUp | Retried while Hermes is unavailable (UC-01 AF-07, NFR-16): after 1, 5, 15 and 60 minutes, then hourly, given up 7 days after creation |
+| OutgoingEmail.Attempts | integer | Required | |
+| OutgoingEmail.NextAttemptAt | timestamptz | Required | When the scheduler sends it next |
+| OutgoingEmail.CreatedAt, OutgoingEmail.SentAt | timestamptz | CreatedAt required; SentAt set when sent | |
 
 ---
 
@@ -891,11 +902,23 @@ caller's memberships (FR-AU-04, FR-AU-05).
 | --- | --- | --- | --- |
 | POST | /api/auth/sign-in | Relay a sign-in to Heimdall for Moneta's scope | FR-AU-01 |
 | POST | /api/auth/google | Relay a Google sign-in to Heimdall for Moneta's scope | FR-AU-01 |
-| POST | /api/auth/refresh | Relay a token renewal to Heimdall | FR-AU-02 |
-| POST | /api/auth/sign-out | End the session at Heimdall | FR-AU-01 |
+| POST | /api/auth/two-factor/verify | Relay the answer to Heimdall's two-step verification challenge: a code or a recovery code | FR-AU-01 |
+| POST | /api/auth/two-factor/resend | Relay a request for the challenge's emailed code again | FR-AU-01 |
 | GET | /api/me/sellers | The sellers the person is a member of, with their role | FR-AU-04 |
 | GET | /api/invitations/{token} | Read a seller or member invitation before accepting | FR-PL-08 |
 | POST | /api/invitations/{token}/accept | Accept it: create the seller, or join it | FR-PL-06, FR-PL-07, FR-MB-05 |
+
+One sign-in form serves members and the platform admin: the API relays it for Moneta's scope first and, when
+Heimdall refuses that, once without a scope, which is how Heimdall signs its admins in; it answers with a token only
+when Moneta trusts it (FR-AU-02), and otherwise `403` for an account that is not Moneta's. Heimdall's access tokens
+last an hour and are not renewed, and Heimdall keeps no session to end: `moneta-ui` signs out by forgetting its
+token, and returns to sign-in when the token expires or the API refuses it. When `MONETA_HEIMDALL_CALLER_KEY` is
+set, every call to Heimdall made for a person's request carries `X-Heimdall-Caller-Key` and the person's address in
+`X-Heimdall-Client-Address`, as fortuna-api's calls do, so Heimdall limits each person rather than Moneta as a whole.
+
+An invitation's link is `<MONETA_UI_BASE_URL>invitations/<token>`, the token 32 random bytes in base64url of which
+only the SHA-256 hash is stored. The seller invitation's email is written in Portuguese (Brazil) and English in one
+message, since nothing is known of the invitee's language (FR-EM-03 sets the language for customers only).
 
 ### 5.2 Platform
 
