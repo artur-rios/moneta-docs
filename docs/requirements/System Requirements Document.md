@@ -962,6 +962,17 @@ admin's identity, the kind `SellerState`, the seller's public identifier, and `{
 | GET | /api/sellers/{sellerId}/settings | Read the settings | FR-ST-01 – FR-ST-07 |
 | PUT | /api/sellers/{sellerId}/settings | Change the settings | FR-ST-01 – FR-ST-07 |
 
+Every request under `/api/sellers/{sellerId}` is checked the same way before anything else: the caller must be a
+member of that seller, which is otherwise answered `404` as if it did not exist (FR-AU-06); their role must allow the
+operation as §7 sets out (`403`, FR-AU-05); and a change to a suspended seller is refused with `403` (FR-PL-14). The
+platform admin passes only as a member. The members list answers the members by name, with their public identifier,
+Heimdall identity, name, email, role and joining date, and the open member invitations, newest first, with their role,
+expiry, Heimdall's answer and the state of Moneta's email. A member invitation takes `email` and `role` (Owner, Admin
+or Viewer, in any case); it is refused with `400` for a bad field, and `409` when the address is a member or has an
+open invitation to the seller. Its email is written in Portuguese (Brazil) and English, names the seller and the role,
+and links to `<MONETA_UI_BASE_URL>invitations/<token>` like a seller invitation's. Member invitations have their own
+table, with at most one open invitation per address and seller.
+
 ### 5.4 Payment Accounts
 
 | Method | Path | Description | Requirement |
