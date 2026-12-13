@@ -1106,6 +1106,14 @@ description only. Archiving an archived product answers `200` and changes nothin
 change history as a `Product` change, before and after; a save that changes nothing records nothing. Leaving archived
 products out of new checkouts (FR-CT-09) is UC-19's.
 
+Prices (UC-17) come with their product in `GET /api/sellers/{sellerId}/products`, archived ones included, oldest first.
+A price is created only on a product that is not archived (`409` otherwise). Each problem with its terms is a `400`
+that names it: no amount, an amount of zero or less, an interval other than `Monthly` or `Yearly`, a trial outside 1 to
+365 days, a plan's price without an interval, or a one-off product's price with an interval, a trial or seats. `PUT`
+replaces every term; once `usedAt` is set, a `PUT` that changes any term is a `409`, and one that changes nothing is a
+`200`. Archiving an archived price answers `200` and changes nothing. Each change is kept in the change history as a
+`Price` change. Checkouts set `usedAt` and leave archived prices out (UC-19).
+
 ### 5.7 Checkout (anonymous, by public identifier)
 
 | Method | Path | Description | Requirement |

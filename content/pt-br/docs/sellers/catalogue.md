@@ -20,6 +20,18 @@ e isso não muda depois: para vender a mesma coisa do outro jeito, crie outro pr
 
 Você pode mudar o nome e a descrição de um produto a qualquer momento; cada mudança fica no histórico de alterações.
 
+## Preços
+
+Um produto é vendido pelos seus preços, cada um em BRL, em USD ou nos dois: clientes cujo país de cobrança é o Brasil
+pagam em BRL, e todos os outros em USD. Digite os valores como `49,90` ou `49.90`. O preço de um plano também é
+**mensal** ou **anual**, pode começar com um teste grátis de 1 a 365 dias, e pode ser **por assento**, cobrado por cada
+assento que o cliente compra. O preço de um produto avulso é só um valor.
+
+Até um checkout usar um preço, você pode alterá-lo. Depois disso, valores, intervalo, teste e assentos ficam fixos,
+para que o que um cliente aceitou pagar nunca mude: para cobrar diferente, crie um novo preço e arquive o antigo. O
+formulário do preço oferece fazer os dois quando você tenta alterar um preço já usado. Arquivar um preço o tira dos
+novos checkouts; as assinaturas que já estão nele continuam. Não é possível adicionar um preço a um produto arquivado.
+
 ## Arquivar um produto
 
 Quando parar de vender um produto, arquive-o. Ele continua no catálogo, marcado como **Arquivado**, e em todos os
