@@ -634,9 +634,10 @@ by it (FR-AU-06).
 | ApiKey.LastUsedAt | timestamptz | Optional | When it was last used (FR-IN-07) |
 | ApiKey.RevokedAt | timestamptz | Set when revoked | From then on it is refused (FR-IN-05) |
 | WebhookEndpoint.IntegrationId | bigint | Primary key | The integration |
-| WebhookEndpoint.Url | text | Required, `https` | The endpoint (FR-EV-01) |
-| WebhookEndpoint.Secret | bytea | Required, encrypted | The signing secret (FR-EV-02) |
+| WebhookEndpoint.Url | text | Required, absolute `https`, at most 2000 characters | The endpoint (FR-EV-01) |
+| WebhookEndpoint.Secret | text | Required, encrypted | The signing secret, `whsec_` and 32 random bytes in base64 (Standard Webhooks), as the secret protector stores it (FR-EV-02) |
 | WebhookEndpoint.KeyVersion | integer | Required | The master key version used |
+| WebhookEndpoint.SecretSetAt | timestamptz | Required | When the current secret was generated (FR-EV-03) |
 
 ### 4.7 Product, Price and Coupon
 
