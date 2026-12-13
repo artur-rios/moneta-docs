@@ -1,7 +1,7 @@
 ---
 title: "Entrar no Moneta"
 weight: 5
-description: "Seu convite e como entrar."
+description: "Seu convite, como criar seu vendedor e como entrar."
 ---
 
 ## Seu convite
@@ -16,6 +16,19 @@ Heimdall:
 - Se você não tem conta no Heimdall, o Heimdall também envia um convite de cadastro. Cadastre-se com o mesmo endereço
   e depois siga o link do Moneta.
 - Se você já tem uma, o email do Moneta avisa: entre com ela e depois siga o link.
+
+## Criar seu vendedor
+
+O link do convite mostra o endereço para o qual ele foi enviado e até quando vale. Entre ali com esse endereço: o link
+traz você de volta depois. Em seguida informe o nome do seu vendedor, com no máximo 100 caracteres, que seus clientes
+veem, e o país dele, e crie-o. Você se torna seu primeiro **Owner**, e o Moneta abre a área dele, que sugere o que
+fazer primeiro: conectar uma conta de pagamento e criar uma integração.
+
+O link não pode ser usado com outro endereço: se você entrou com outra conta, o Moneta diz para qual endereço o convite
+foi enviado e oferece sair dela. Um link já usado, revogado ou expirado avisa isso; peça um novo ao operador do Moneta.
+
+Se você é membro de mais de um vendedor, a página inicial lista todos, com o seu papel em cada um, e a área de cada
+vendedor permite trocar para outro. O Moneta lembra o último vendedor que você escolheu naquele navegador.
 
 ## Como entrar
 
