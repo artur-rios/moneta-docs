@@ -348,7 +348,7 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 3. The invitee enters the seller's name and country and accepts; the UI calls
    `POST /api/invitations/{token}/accept`.
 4. The API checks that the invitation is open and was sent to the signed-in person's Heimdall email
-   (FR-PL-08).
+   (FR-PL-08), which it reads from Heimdall with the person's token, since Heimdall's tokens carry no email.
 5. The API creates the seller, active, with the name and country given (FR-PL-06), and with no plan, fee or
    charge of its own (FR-PL-09).
 6. The API makes the invitee the seller's first Owner (FR-PL-07) and marks the invitation used.
@@ -366,7 +366,7 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | AF-05 | The seller's name or country is missing, the name is longer than 100 characters, or the country is not a known code | The API answers 400 with the field errors; nothing is created |
 | AF-06 | The invitee accepts twice, for example by submitting the form again | The second request answers 409 as used; one seller exists |
 | AF-07 | The invitee is already a member of other sellers | The new seller is added to their list; they choose which seller to act in |
-| AF-08 | Heimdall is unavailable at sign-in | The UI API answers 503; the UI says to try later; the invitation stays open |
+| AF-08 | Heimdall is unavailable at sign-in, or does not give the person's email on acceptance | The API answers 503; the UI says to try later; the invitation stays open |
 
 ---
 

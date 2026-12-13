@@ -1,7 +1,7 @@
 ---
 title: "Joining Moneta"
 weight: 5
-description: "Your invitation, and signing in."
+description: "Your invitation, creating your seller, and signing in."
 ---
 
 ## Your invitation
@@ -15,6 +15,20 @@ The link opens Moneta, where you create your seller and become its first **Owner
 - If you have no Heimdall account, Heimdall also emails you a registration invitation. Register with the same
   address, then follow Moneta's link.
 - If you already have one, Moneta's email says so: sign in with it, then follow the link.
+
+## Creating your seller
+
+The invitation's link shows the address it was sent to and until when it works. Sign in there with that address: the
+link brings you back once you have. Then give your seller's name, at most 100 characters, which your customers see,
+and its country, and create it. You become its first **Owner**, and Moneta opens its area, which suggests what to do
+first: connect a payment account and create an integration.
+
+The link cannot be used with another address: if you signed in with another account, Moneta says which address the
+invitation was sent to and offers to sign you out. A link that was already used, revoked or has expired says so; ask
+Moneta's operator for a new one.
+
+If you are a member of more than one seller, the home page lists them all with your role in each, and each seller's
+area lets you switch to another. Moneta remembers the last seller you chose on that browser.
 
 ## Signing in
 
