@@ -645,7 +645,7 @@ by it (FR-AU-06).
 | Product.PublicId | uuid | Required, unique | Exposed identifier |
 | Product.SellerId | bigint | Required | The seller |
 | Product.Name | text | Required, at most 200 characters | Shown on the checkout |
-| Product.Description | text | Optional | Shown on the checkout |
+| Product.Description | text | Optional, at most 2000 characters | Shown on the checkout |
 | Product.Kind | text | Required: Plan or OneOff; never changed | FR-CT-02 |
 | Product.ArchivedAt | timestamptz | Set when archived | FR-CT-04 |
 | Price.Id | bigint | Primary key | Internal key |
@@ -1098,6 +1098,13 @@ is answered without changing anything (AF-06, §5.10).
 | GET | /api/sellers/{sellerId}/reports/failures | Failed payments, PastDue and Suspended subscriptions | FR-RP-02 |
 | GET | /api/sellers/{sellerId}/reports/due | Open bills and coming renewals | FR-RP-03 |
 | GET | /api/sellers/{sellerId}/history | The change history | FR-RP-05 |
+
+Products (UC-16) are listed to any member, archived ones included with `archivedAt`, oldest first. Owners and Admins of
+an active seller create, change and archive them. A product's `kind` is `Plan` or `OneOff` in any case; a `PUT` that
+names another `kind` than the product's is refused with `400`, and one that leaves it out changes the name and
+description only. Archiving an archived product answers `200` and changes nothing (AF-05). Each change is kept in the
+change history as a `Product` change, before and after; a save that changes nothing records nothing. Leaving archived
+products out of new checkouts (FR-CT-09) is UC-19's.
 
 ### 5.7 Checkout (anonymous, by public identifier)
 
