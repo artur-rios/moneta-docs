@@ -977,6 +977,15 @@ open invitation to the seller. Its email is written in Portuguese (Brazil) and E
 and links to `<MONETA_UI_BASE_URL>invitations/<token>` like a seller invitation's. Member invitations have their own
 table, with at most one open invitation per address and seller.
 
+A role change takes `role` like an invitation and answers `400` for a bad one; a role change or a removal names a
+member by their public identifier, and answers `404` for one the seller does not have. A change that would leave the
+seller without an Owner (FR-MB-09) is refused with `409`: each role change, removal and departure locks the seller's
+row, counts the other Owners from the database, and writes only if one remains, so two at once cannot both pass. A
+member may leave even a suspended seller. A removal or departure keeps a record of the former member, one per person
+and seller, so that their later requests on the seller are answered `403` "You are no longer a member of this seller."
+(FR-MB-10) while anyone who never was a member still gets `404`. Each role change, removal and departure is recorded
+in the change history (FR-RP-04): the member's role before and after, or before only, with their email, for a removal.
+
 ### 5.4 Payment Accounts
 
 | Method | Path | Description | Requirement |
