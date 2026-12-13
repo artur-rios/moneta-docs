@@ -95,8 +95,15 @@ ci/analyze-and-test.sh   # formatting, analysis and tests with coverage, as the 
 
 # moneta-docs, at the repository root
 npm ci
-PATH=$PWD/node_modules/.bin:$PATH hugo
+PATH=$PWD/node_modules/.bin:$PATH hugo server   # the website, at http://localhost:1313/moneta-docs/
+ci-check build .                                 # the site's image, checked, as the `build` check runs it
 ```
+
+The website is a Hugo site with the Docsy theme, in English (`content/en/`) and Portuguese (Brazil)
+(`content/pt-br/`): a home page and documentation for customers, sellers and developers, with the API
+reference rendered from `static/api/openapi/moneta.json`, a copy of moneta-api's OpenAPI document. Its
+image checks every page before it is built (`scripts/check_site.py`, with the pages it requires in
+`scripts/required_pages.txt`); see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 The suites are described in the
 [Testing Specification Document](docs/requirements/Testing%20Specification%20Document.md). Every use case
