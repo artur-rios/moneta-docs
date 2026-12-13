@@ -943,6 +943,12 @@ to their members (§4.4) when Heimdall gives them, and signs them in all the sam
 | POST | /api/platform/sellers/{id}/suspend | Suspend a seller | FR-PL-11, FR-RP-06 |
 | POST | /api/platform/sellers/{id}/reactivate | Reactivate a seller | FR-PL-11, FR-PL-13, FR-RP-06 |
 
+The sellers' list shows each seller's public identifier, name, country, state, creation date and number of members,
+by name, filterable by state: who the seller is, and nothing of its business (FR-PL-10). Suspending and reactivating
+answer the seller, `404` when it does not exist, and `409` when it is already in that state, changing and recording
+nothing. Each change is written to the seller's change history (§4.14) in the same save as the state: the platform
+admin's identity, the kind `SellerState`, the seller's public identifier, and `{"state": ...}` before and after.
+
 ### 5.3 Members and Settings
 
 | Method | Path | Description | Requirement |
