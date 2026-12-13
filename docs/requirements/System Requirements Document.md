@@ -1040,6 +1040,19 @@ takes, checked again there, so an account connected or removed in between is a `
 Each order that changed is recorded once in the change history, as a payment-account change of the seller with the
 accounts before and after; saving the same order again records nothing.
 
+Replacing an account's credentials (`PUT …/payment-accounts/{id}/credentials`, `credentials` by field name) passes the
+checks a connection does, in the same order, after the account is found among the seller's active ones (`404`
+otherwise, a removed one included); the old credentials stay unless all pass. What the account serves is read again
+from the new credentials, and its orders follow under the seller's lock: it leaves those it no longer serves and goes
+last in those it newly serves. Removing an account (`DELETE …/payment-accounts/{id}`) sets it `Removed`, takes it out of
+every order under the same lock, and keeps its row, so the payments made through it keep their account (FR-PA-13); its
+company may be connected again. Both are recorded in the change history, a replacement as `"credentials": "replaced"`
+and never by value, a removal with the account before and nothing after. The UI warns before removal of each order the
+account alone serves (AF-05). Saved payment methods and subscriptions are built later (UC-20, UC-26, UC-31): from
+then, a saved method of a `Removed` account is unusable (FR-PA-11), the subscriptions it was the default of fall back
+as FR-PA-12 sets out, the removal dialog counts them (UC-10 step 3), and a notification at a removed account's address
+is answered without changing anything (AF-06, §5.10).
+
 ### 5.5 Integrations and Webhooks
 
 | Method | Path | Description | Requirement |

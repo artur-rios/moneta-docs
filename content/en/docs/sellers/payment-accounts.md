@@ -44,3 +44,11 @@ BRL and one for cards in USD, each listing the accounts that can serve it; a new
 Owner moves accounts up and down and saves. A checkout uses the first account of its order, and moves to the next when
 that company fails before your customer has paid; a card the bank declines is not tried elsewhere. Every member can
 see the orders; only Owners change them.
+
+## Replacing keys or removing an account
+
+To rotate your keys, choose **Replace credentials** on the account and give the new values; Moneta checks them with
+the company first and keeps the old ones if they are refused. **Remove** takes the account out of every order, after
+warning you of any method and currency it alone serves, which your checkouts will stop offering. The payments already
+made through it are kept, and you can connect an account at that company again later. Only Owners replace or remove
+accounts.

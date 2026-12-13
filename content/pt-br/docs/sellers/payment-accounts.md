@@ -44,3 +44,11 @@ outra para cartões em USD, cada uma com as contas que podem atendê-la; uma con
 Owner sobe e desce as contas e salva. Um checkout usa a primeira conta da sua ordem, e passa para a seguinte quando
 essa empresa falha antes de o cliente pagar; um cartão recusado pelo banco não é tentado em outra conta. Todos os
 membros veem as ordens; só os Owners as alteram.
+
+## Substituir chaves ou remover uma conta
+
+Para trocar suas chaves, escolha **Substituir credenciais** na conta e informe os novos valores; o Moneta verifica com
+a empresa antes e mantém as antigas se elas forem recusadas. **Remover** tira a conta de todas as ordens, depois de
+avisar de cada forma de pagamento e moeda que só ela atende, que seus checkouts deixarão de oferecer. Os pagamentos já
+feitos por ela são mantidos, e você pode conectar de novo uma conta nessa empresa depois. Só os Owners substituem ou
+removem contas.
