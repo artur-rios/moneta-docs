@@ -20,6 +20,18 @@ create it, and it cannot change later: to sell the same thing the other way, cre
 
 You can change a product's name and description at any time; every change is kept in your change history.
 
+## Prices
+
+A product is sold at its prices, each in BRL, in USD or both: customers whose billing country is Brazil pay in BRL, and
+everyone else in USD. Type amounts like `49.90` or `49,90`. A plan's price is also **monthly** or **yearly**, may
+start with a free trial of 1 to 365 days, and may be **per seat**, charged for each seat the customer buys. A one-off
+product's price is an amount only.
+
+Until a checkout uses a price, you can change it. After that its amounts, interval, trial and seats are fixed, so
+what a customer agreed to pay never changes under them: to charge differently, create a new price and archive the old
+one. The price form offers to do both when you try to change a used price. Archiving a price leaves it out of new
+checkouts; the subscriptions already on it continue. You cannot add a price to an archived product.
+
 ## Archiving a product
 
 When you stop selling a product, archive it. It stays in the catalogue, marked **Archived**, and in every report;
