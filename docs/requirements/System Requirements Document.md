@@ -986,6 +986,16 @@ and seller, so that their later requests on the seller are answered `403` "You a
 (FR-MB-10) while anyone who never was a member still gets `404`. Each role change, removal and departure is recorded
 in the change history (FR-RP-04): the member's role before and after, or before only, with their email, for a removal.
 
+The settings are read by any member and saved by an Owner or Admin of an active seller with every field: `name` and
+`country` as when the seller was created, `taxNumber`, `suspensionDays` (1 to 90), `retentionYears` (5 to 100) and
+`customerCouponCodes`; `invoicesOn` is answered, not saved (UC-12 changes it). Each invalid or missing field is named in
+one `400`. A Brazilian seller's tax number must be a CPF or a CNPJ, numeric or alphanumeric as the Receita Federal
+issues them since July 2026, with valid check digits (modulo 11 over each character's ASCII code minus 48), and is
+stored without punctuation, letters in upper case; another country's is any text of at most 32 characters. An empty
+tax number clears it, which is refused with `409` while invoices are on (FR-ST-03). The suspension period is read when
+a subscription is suspended, so a change applies to those suspended afterwards (FR-ST-05). A save that changes anything
+records the settings before and after in the change history.
+
 ### 5.4 Payment Accounts
 
 | Method | Path | Description | Requirement |
