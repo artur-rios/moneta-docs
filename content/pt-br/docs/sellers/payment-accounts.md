@@ -36,3 +36,11 @@ depois que ela é conectada; por isso, conecte nesta ordem:
 O Moneta recusa chaves de produção em qualquer ambiente que não seja a sua produção, e chaves de teste na produção,
 para que um teste nunca mova dinheiro de verdade. Todos os membros veem a conta; só os Owners conectam uma, e só uma
 conta por empresa.
+
+## Ordenar suas contas
+
+Com mais de uma conta, abra **Ordem das contas** na página de contas de pagamento. Há uma ordem para cartões em BRL e
+outra para cartões em USD, cada uma com as contas que podem atendê-la; uma conta recém-conectada entra por último. Um
+Owner sobe e desce as contas e salva. Um checkout usa a primeira conta da sua ordem, e passa para a seguinte quando
+essa empresa falha antes de o cliente pagar; um cartão recusado pelo banco não é tentado em outra conta. Todos os
+membros veem as ordens; só os Owners as alteram.
