@@ -597,11 +597,12 @@ by it (FR-AU-06).
 | PaymentAccount.Id | bigint | Primary key | Internal key |
 | PaymentAccount.PublicId | uuid | Required, unique | Exposed identifier; part of the notification address (FR-GW-07) |
 | PaymentAccount.SellerId | bigint | Required | The seller |
-| PaymentAccount.Company | text | Required: Stripe, PagarMe, PagBank or PayPal; unique with SellerId | The company (FR-PA-02) |
-| PaymentAccount.Credentials | bytea | Required, encrypted | The company's keys (FR-PA-04) |
-| PaymentAccount.WebhookSecret | bytea | Optional, encrypted | The company's notification secret or token |
+| PaymentAccount.Company | text | Required: the company's identifier as its gateway package names it (`stripe`; later `pagarme`, `pagbank`, `paypal`); unique with SellerId among active accounts | The company (FR-PA-02), and the notification address' `{company}` |
+| PaymentAccount.Credentials | text | Required, encrypted | Every credential field the company's package asks for, its webhook secret or token included, as one encrypted value `v{KeyVersion}:…` (FR-PA-04) |
 | PaymentAccount.KeyVersion | integer | Required | The master key version used |
-| PaymentAccount.CredentialsHint | text | Required, 4 characters | The last four characters shown (FR-PA-05) |
+| PaymentAccount.CredentialHints | jsonb | Required | Per credential field, what may be shown: a secret's last four characters (nothing for one of 8 characters or fewer), a field its package marks not secret, such as Stripe's publishable key, in full (FR-PA-05) |
+| PaymentAccount.Methods | text[] | Required: Card, Pix | The methods it serves (FR-PA-07); Card only in the first release |
+| PaymentAccount.Currencies | text[] | Required: BRL, USD | The currencies it serves (FR-PA-07): those its gateway charges in, of BRL and USD |
 | PaymentAccount.State | text | Required: Active or Removed | Removed accounts keep their payments (FR-PA-13) |
 | PaymentAccount.ConnectedAt | timestamptz | Required | When it was connected |
 | PaymentOrderEntry.SellerId | bigint | Required | The seller |
@@ -1000,6 +1001,7 @@ records the settings before and after in the change history.
 
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
+| GET | /api/payment-companies | The companies Moneta can connect, and the credential fields each asks for | FR-PA-01 |
 | GET | /api/sellers/{sellerId}/payment-accounts | List payment accounts, without secrets | FR-PA-05, FR-PA-06 |
 | POST | /api/sellers/{sellerId}/payment-accounts | Connect an account | FR-PA-01 – FR-PA-08 |
 | PUT | /api/sellers/{sellerId}/payment-accounts/{id}/credentials | Replace credentials | FR-PA-03, FR-PA-04, FR-PA-10 |
@@ -1012,6 +1014,20 @@ records the settings before and after in the change history.
 | POST | /api/sellers/{sellerId}/manual-pix-payments/{id}/confirm | Confirm one | FR-CK-20 |
 | POST | /api/sellers/{sellerId}/manual-pix-payments/{id}/reject | Reject one | FR-CK-20 |
 | PUT | /api/sellers/{sellerId}/invoices | Turn invoices on or off | FR-IV-01, FR-IV-02 |
+
+`GET /api/payment-companies`, for any signed-in member or the platform admin, lists each registered gateway package's
+company with its credential fields (name, label, and whether it is secret), so the UI asks for them without knowing
+the company; Stripe's are `api_key`, `publishable_key`, `webhook_secret` and `currencies`. Connecting an account takes
+`company` and `credentials` by field name, and is checked in this order: the caller is an Owner of an active seller
+(`403`, or `404` to a non-member); the company is registered (`400`); the seller has no active account at it (`409`);
+every field is filled (`400` naming each); the package accepts their format (`400` with its message); they are not live
+outside production nor a sandbox's in production, where the keys say which (Stripe's `sk_live_`/`rk_live_` and
+`sk_test_`/`rk_test_`) (`422`); and the company accepts them (`422`), or cannot be reached (`503`). Only then is the
+account saved, under a lock on the seller's row that also places it last in every order it serves, so two connections
+at once never both pass FR-PA-02 nor take the same place. Its methods and currencies are what its gateway serves of the
+release's: cards in BRL and USD (`422` when none). A removed account's company may be connected again. The change
+history records the company, state, methods and currencies, never credentials. `--rotate-secrets` re-encrypts the
+credentials of every account, removed ones included.
 
 ### 5.5 Integrations and Webhooks
 

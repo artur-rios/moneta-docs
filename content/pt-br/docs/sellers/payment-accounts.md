@@ -5,9 +5,34 @@ description: "Conectar as contas que movem seu dinheiro."
 ---
 
 O Moneta nunca guarda seu dinheiro: os pagamentos vão para as suas próprias contas nas empresas de pagamento. Um Owner
-conecta cada conta com suas credenciais, que o Moneta verifica com a empresa e guarda criptografadas; elas nunca são
-mostradas de novo. O Moneta também informa o endereço para onde a empresa envia suas notificações, e verifica cada
+conecta cada conta com suas credenciais, que o Moneta verifica com a empresa e guarda criptografadas; depois, só aparecem
+os quatro últimos caracteres de cada segredo. O Moneta também informa o endereço para onde a empresa envia suas notificações, e verifica cada
 notificação antes de agir.
 
 Com várias contas, você define a ordem delas para cada forma de pagamento e moeda, e um pagamento que a primeira não
 consegue receber passa para a seguinte. Na primeira versão, o Moneta conecta contas Stripe, para cartões.
+
+## Conectar sua conta Stripe
+
+Na área do vendedor, abra **Contas de pagamento** e escolha **Stripe**. O Moneta pede quatro valores do seu Dashboard
+da Stripe:
+
+| Campo | Onde fica na Stripe |
+| --- | --- |
+| **Chave secreta** (*Secret key*) | **Desenvolvedores → Chaves de API**: `sk_test_…` no modo de teste, `sk_live_…` no modo de produção. Uma chave restrita (`rk_…`) também serve. |
+| **Chave publicável** (*Publishable key*) | Na mesma página: `pk_test_…` ou `pk_live_…`, no modo da chave secreta. |
+| **Segredo de assinatura do webhook** (*Webhook signing secret*) | **Desenvolvedores → Webhooks**, no endpoint que você criar para o Moneta: `whsec_…`. |
+| **Moedas** (*Currencies*) | As moedas em que seus checkouts cobram, como `BRL,USD`. |
+
+A Stripe dá um segredo de assinatura a cada endpoint de webhook, e o Moneta só dá o endereço de notificações da conta
+depois que ela é conectada; por isso, conecte nesta ordem:
+
+1. Na Stripe, adicione um endpoint de webhook (**Desenvolvedores → Webhooks → Adicionar endpoint**) com qualquer
+   endereço por enquanto, e copie o segredo de assinatura dele.
+2. Conecte a conta no Moneta com os quatro valores. A página mostra então o **endereço de notificações**.
+3. De volta à Stripe, edite o endpoint e troque o endereço pelo endereço de notificações. O segredo de assinatura
+   continua o mesmo.
+
+O Moneta recusa chaves de produção em qualquer ambiente que não seja a sua produção, e chaves de teste na produção,
+para que um teste nunca mova dinheiro de verdade. Todos os membros veem a conta; só os Owners conectam uma, e só uma
+conta por empresa.
