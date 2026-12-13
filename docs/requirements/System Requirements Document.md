@@ -1029,6 +1029,17 @@ release's: cards in BRL and USD (`422` when none). A removed account's company m
 history records the company, state, methods and currencies, never credentials. `--rotate-secrets` re-encrypts the
 credentials of every account, removed ones included.
 
+`GET /api/sellers/{sellerId}/payment-orders`, for any member, answers every order the release keeps, cards in BRL and
+in USD (Pix in BRL with the later release), each with its active accounts first to last and empty when none serves it.
+`PUT` takes `orders`, each a `method`, a `currency` and its `accounts` by identifier, and sets those given; the others
+stay as they are. It is allowed to an Owner of an active seller (`403`, or `404` to a non-member), and each order must
+list every active account that serves its method and currency, once: an order the release does not keep or one given
+twice, and an account that is unknown, removed or another seller's, repeated, unable to serve the order (AF-02) or left
+out (AF-03), are each named in one `400`. The orders are saved under the seller's row lock that connecting an account
+takes, checked again there, so an account connected or removed in between is a `400` asking to read the orders again.
+Each order that changed is recorded once in the change history, as a payment-account change of the seller with the
+accounts before and after; saving the same order again records nothing.
+
 ### 5.5 Integrations and Webhooks
 
 | Method | Path | Description | Requirement |

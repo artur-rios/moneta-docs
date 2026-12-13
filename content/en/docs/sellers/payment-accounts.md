@@ -36,3 +36,11 @@ it is connected, so connect in this order:
 
 Moneta refuses live keys everywhere but its production, and test keys in production, so a test can never move real
 money. Every member can see the account; only Owners connect one, and only one account per company.
+
+## Ordering your accounts
+
+With more than one account, open **Payment orders** from the payment accounts page. There is an order for cards in
+BRL and one for cards in USD, each listing the accounts that can serve it; a newly connected account goes last. An
+Owner moves accounts up and down and saves. A checkout uses the first account of its order, and moves to the next when
+that company fails before your customer has paid; a card the bank declines is not tried elsewhere. Every member can
+see the orders; only Owners change them.
