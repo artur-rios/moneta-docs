@@ -30,6 +30,17 @@ Moneta's operator for a new one.
 If you are a member of more than one seller, the home page lists them all with your role in each, and each seller's
 area lets you switch to another. Moneta remembers the last seller you chose on that browser.
 
+## Joining a seller's team
+
+An Owner of a seller can invite you to its team, as an Owner, Admin or Viewer (see [Your team](../team/)). That
+invitation comes by email too, in Portuguese and English, naming the seller and your role, with a link that works for
+**7 days** and only once; Heimdall's registration invitation comes with it if you have no account.
+
+The link names the seller and the role offered. Sign in with the invited address, register through Heimdall first if
+you need to, and choose **Join the seller**: the seller is added to your list, and its area opens. If the seller is
+suspended you join all the same, and its area is read-only until it is reactivated. A link that was already used,
+revoked or has expired says so; ask the Owner who invited you for a new one.
+
 ## Signing in
 
 Sign in at Moneta with your Heimdall email and password; there is no separate Moneta password. If your account has

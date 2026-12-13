@@ -30,6 +30,18 @@ foi enviado e oferece sair dela. Um link já usado, revogado ou expirado avisa i
 Se você é membro de mais de um vendedor, a página inicial lista todos, com o seu papel em cada um, e a área de cada
 vendedor permite trocar para outro. O Moneta lembra o último vendedor que você escolheu naquele navegador.
 
+## Entrar na equipe de um vendedor
+
+Um Proprietário de um vendedor pode convidar você para a equipe dele, como Proprietário, Administrador ou Leitor (veja
+[Sua equipe](../team/)). Esse convite também chega por email, em português e inglês, com o nome do vendedor e o seu
+papel, e um link que vale por **7 dias** e uma única vez; o convite de cadastro do Heimdall vem junto se você não tiver
+conta.
+
+O link mostra o vendedor e o papel oferecido. Entre com o endereço convidado, cadastrando-se antes no Heimdall se
+precisar, e escolha **Participar do vendedor**: o vendedor entra na sua lista e a área dele se abre. Se o vendedor
+estiver suspenso, você entra do mesmo jeito, e a área dele fica só para consulta até ser reativado. Um link já usado,
+revogado ou expirado avisa isso; peça um novo ao Proprietário que convidou você.
+
 ## Como entrar
 
 Entre no Moneta com o email e a senha do Heimdall; não existe uma senha separada do Moneta. Se sua conta tem
