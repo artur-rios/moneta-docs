@@ -32,6 +32,17 @@ para que o que um cliente aceitou pagar nunca mude: para cobrar diferente, crie 
 formulário do preço oferece fazer os dois quando você tenta alterar um preço já usado. Arquivar um preço o tira dos
 novos checkouts; as assinaturas que já estão nele continuam. Não é possível adicionar um preço a um produto arquivado.
 
+## Cupons
+
+Abra **Cupons** a partir do catálogo. Um cupom é um código que seus apps aplicam ao abrir um checkout. Ele tira uma
+porcentagem ou um valor fixo em BRL ou USD, só da primeira cobrança (**uma vez**), por um número de períodos (**por
+períodos**) ou de todas as cobranças (**para sempre**). Você pode dar a ele um dia de validade, depois do qual ele não
+pode mais ser usado, um limite de usos, e os produtos em que vale; sem produtos escolhidos, vale para todos.
+
+Um código tem até 50 letras, dígitos, hífens e sublinhados, e dois cupons seus nunca têm o mesmo, maiúsculas ou
+minúsculas, mesmo quando um está arquivado. Um cupom não pode ser alterado depois de criado. Arquivá-lo impede que
+seja aplicado de novo; as assinaturas que já o usam o mantêm pela duração dele.
+
 ## Arquivar um produto
 
 Quando parar de vender um produto, arquive-o. Ele continua no catálogo, marcado como **Arquivado**, e em todos os

@@ -661,12 +661,13 @@ by it (FR-AU-06).
 | Coupon.Id | bigint | Primary key | Internal key |
 | Coupon.PublicId | uuid | Required, unique | Exposed identifier |
 | Coupon.SellerId | bigint | Required | The seller |
-| Coupon.Code | text | Required, at most 50 letters, digits, hyphens and underscores; unique in the seller ignoring case | FR-CP-02 |
+| Coupon.Code | text | Required, at most 50 letters, digits, hyphens and underscores; unique in the seller ignoring case, archived coupons included | FR-CP-02 |
+| Coupon.NormalizedCode | text | Required: the code upper-cased; unique with SellerId | Settles two requests for the same code at once |
 | Coupon.PercentOff | numeric(5,2) | Greater than 0, at most 100; exactly one of PercentOff and AmountOff | The percentage |
 | Coupon.AmountOff | bigint | Greater than 0, in minor units | The fixed amount |
-| Coupon.Currency | char(3) | Required with AmountOff | Its currency |
+| Coupon.Currency | char(3) | Required with AmountOff, BRL or USD; null with PercentOff | Its currency |
 | Coupon.Duration | text | Required: Once, Repeating or Forever | FR-CP-01 |
-| Coupon.DurationPeriods | integer | At least 1, required for Repeating | How many periods |
+| Coupon.DurationPeriods | integer | At least 1, required for Repeating; null otherwise | How many periods |
 | Coupon.ExpiresAt | timestamptz | Optional | After it, no new use |
 | Coupon.MaxUses | integer | Optional, at least 1 | The limit of uses |
 | Coupon.Uses | integer | Required, starts at 0 | Counted when a checkout is paid (FR-CP-06) |
@@ -1113,6 +1114,14 @@ that names it: no amount, an amount of zero or less, an interval other than `Mon
 replaces every term; once `usedAt` is set, a `PUT` that changes any term is a `409`, and one that changes nothing is a
 `200`. Archiving an archived price answers `200` and changes nothing. Each change is kept in the change history as a
 `Price` change. Checkouts set `usedAt` and leave archived prices out (UC-19).
+
+Coupons (UC-18) are listed to any member, archived ones included, oldest first, each with the public identifiers of
+the products it applies to (none: every product) and its `uses`. They are created and archived, never changed. Each
+problem with a new coupon is a `400` that names it, one error per product the seller does not have (AF-06); a code
+already used by any coupon of the seller, archived ones included, ignoring case, is a `409`. An expiry at or before the
+present is in the past (AF-05). Archiving an archived coupon answers `200` and changes nothing (AF-07). Each change is
+kept in the change history as a `Coupon` change. Applying coupons (FR-CP-04 to FR-CP-08) is UC-19's, UC-20's and
+UC-28's.
 
 ### 5.7 Checkout (anonymous, by public identifier)
 
