@@ -32,6 +32,17 @@ what a customer agreed to pay never changes under them: to charge differently, c
 one. The price form offers to do both when you try to change a used price. Archiving a price leaves it out of new
 checkouts; the subscriptions already on it continue. You cannot add a price to an archived product.
 
+## Coupons
+
+Open **Coupons** from the catalogue. A coupon is a code your apps apply when they open a checkout. It takes either a
+percentage or a fixed amount in BRL or USD off, for the first bill only (**once**), for a number of periods
+(**repeating**) or for every bill (**forever**). You can give it an expiry day, after which it cannot be used anew, a
+limit of uses, and the products it applies to; with no products chosen, it applies to all of them.
+
+A code has up to 50 letters, digits, hyphens and underscores, and no two of your coupons share one, whatever the
+letters' case, even when one is archived. A coupon cannot be changed once created. Archiving it stops anyone applying
+it anew; subscriptions already using it keep it for its duration.
+
 ## Archiving a product
 
 When you stop selling a product, archive it. It stays in the catalogue, marked **Archived**, and in every report;
