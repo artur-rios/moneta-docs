@@ -220,7 +220,7 @@ moneta-docs/
 | IR-20 | `moneta-docs`' developer documentation shall publish `moneta-api`'s OpenAPI document, copied into the site by yggdrasil's sync from `moneta-api` on every push to its `main`, as `heimdall-docs` receives Heimdall's. The sync comes with the `moneta` system (IR-26) and pushes straight to `moneta-docs`' `main`, which, as a site deployed from `main`, is under yggdrasil's basic rules. |
 | IR-21 | `moneta-docs` shall build its site into a static server image answering `/healthz`, with a `yggdrasil.yml` defining the check `build`, as `fortuna-docs` does. |
 | IR-22 | Heimdall shall have a Moneta scope owned by the owner, with registration mode `InviteOnly`, its registration-invitation and password-reset link bases pointing at `moneta-ui`'s pages, and Moneta registered as an application of the scope with a secret, documented in `moneta-api`'s README. |
-| IR-23 | Heimdall shall let an application of an invite-only scope send registration invitations to that scope when the scope's owner allows it in Heimdall's UI. This is a change to Heimdall, delivered in Heimdall's repositories before UC-01 and tracked in [artur-rios/heimdall-api#341](https://git.techcraftsmen.net/artur-rios/heimdall-api/issues/341). |
+| IR-23 | Heimdall shall let an application of an invite-only scope send registration invitations to that scope when the scope's owner allows it in Heimdall's UI. This is a change to Heimdall, delivered in Heimdall's repositories through [artur-rios/heimdall-api#341](https://git.techcraftsmen.net/artur-rios/heimdall-api/issues/341): heimdall-api 8.4.0 and heimdall-ui 4.6.0. |
 | IR-24 | The production database shall be backed up every night by yggdrasil's backup (`ygg backup`, a `postgres` item in `backup.conf`), copied to the other server, with a written restore procedure tested once before the first release. |
 | IR-25 | All three repositories shall have Renovate, a CONTRIBUTING.md with the branch, pull request and release flow, a LICENSE and a README; both code repositories also a CHANGELOG with an `[Unreleased]` section. |
 | IR-26 | yggdrasil's catalog shall define a `moneta` system with the applications `moneta-api` (host `moneta-api`, metrics and detailed health on the private port, integrations with Heimdall and Hermes), `moneta-ui` (host `moneta`) and `moneta-docs` (published from `main`, with its host and path set in the catalog), `moneta-api` and `moneta-ui` in the development, homologation and production environments, production behind an approval; the catalog change is the owner's to merge. |
@@ -232,7 +232,7 @@ These are the owner's, outside the code; the foundation issue lists them so that
 case that needs it.
 
 - Create Moneta's scope in Heimdall, set it to invite-only, register Moneta as its application and give it a
-  secret, and, once Heimdall supports it (IR-23), allow that application to send registration invitations.
+  secret, and allow that application to send registration invitations (IR-23).
 - Create Moneta's API key in Hermes.
 - Generate the master key for secrets in each environment and store it in yggdrasil's variables store as a
   secret.
@@ -266,7 +266,7 @@ seller area, and they are stored encrypted (IR-07).
 | Heimdall | `MONETA_HEIMDALL_BASE_URL`, `MONETA_HEIMDALL_SCOPE_ID`, `MONETA_HEIMDALL_JWKS_URL`, `MONETA_HEIMDALL_TOKEN_ISSUER`, `MONETA_HEIMDALL_TOKEN_AUDIENCE`, `MONETA_HEIMDALL_APPLICATION_ID`, `MONETA_HEIMDALL_APPLICATION_SECRET` (secret), `MONETA_HEIMDALL_CALLER_KEY` (secret, optional) | Members' tokens are verified against the keys Heimdall publishes; the application's secret is exchanged for an application token to send invitations; the caller key is one of Heimdall's `HEIMDALL_TRUSTED_CALLER_KEYS`, as in `fortuna-api` |
 | Platform admin | none | The platform admin is recognized from Heimdall's token: the Scope Admin role in Moneta's scope (BR-04) |
 | Customer sessions | `MONETA_CUSTOMER_SESSION_SIGNING_KEY` (secret), `MONETA_CUSTOMER_SESSION_SIGNING_KEY_PREVIOUS` (secret, optional), `MONETA_CUSTOMER_LINK_MINUTES`, `MONETA_CUSTOMER_SESSION_IDLE_MINUTES` | 15 and 30 |
-| Hermes | `MONETA_HERMES_BASE_URL`, `MONETA_HERMES_API_KEY` (secret), `MONETA_EMAIL_FROM_ADDRESS` | Emails go out in the seller's name from Moneta's address. Hermes takes the sender from its API key and has no `from` field, so the address is checked at startup but not sent |
+| Hermes | `MONETA_HERMES_BASE_URL`, `MONETA_HERMES_API_KEY` (secret) | Emails go out in the seller's name from Moneta's address, which is the sender of the Hermes client Moneta's API key belongs to: Hermes has no `from` field, so the address is set in Hermes, not in Moneta |
 | Tabularius *(later release)* | `MONETA_TABULARIUS_BASE_URL`, `MONETA_TABULARIUS_API_KEY` (secret), `MONETA_TABULARIUS_WEBHOOK_SECRET` (secret), `MONETA_INVOICES_ENABLED` | Until Tabularius exists, `MONETA_INVOICES_ENABLED=false` hides the invoices setting |
 | Public addresses | `MONETA_UI_BASE_URL`, `MONETA_API_PUBLIC_URL` | Links in emails and checkouts; the inbound webhook addresses shown to sellers when they connect a payment account |
 | Scheduler | `MONETA_SCHEDULER_ENABLED`, `MONETA_SCHEDULER_INTERVAL_SECONDS` | `true` and 60; turned off in functional tests, which run one pass by hand |
@@ -275,7 +275,7 @@ seller area, and they are stored encrypted (IR-07).
 | Idempotency | `MONETA_IDEMPOTENCY_RETENTION_HOURS` | At least 24 |
 | Outbound HTTP | `MONETA_HTTP_TIMEOUT_SECONDS`, `MONETA_HTTP_MAX_RESPONSE_BYTES` | Bounds on every typed client |
 | Rate limits | `MONETA_RATE_LIMIT_*` | Per address and per target on the anonymous endpoints |
-| Web | `MONETA_CORS_ORIGINS`, `MONETA_TRUSTED_PROXIES` | `moneta-ui`'s origins; the reverse proxies, as addresses or networks, whose `X-Forwarded-For` and `X-Forwarded-Proto` the API believes (none by default), so the rate limits count the client's address |
+| Web | `MONETA_CORS_ORIGINS`, `MONETA_TRUSTED_PROXIES`, `MONETA_CLOUDFLARE_PROXIED` | `moneta-ui`'s origins; the reverse proxies, as addresses or networks, whose `X-Forwarded-For` and `X-Forwarded-Proto` the API believes (none by default, and then the headers are ignored), so the rate limits count the client's address; and `true` when Cloudflare's proxy stands in front of them (`false` by default), so the visitor Cloudflare reports is counted rather than its edge address, as heimdall-api's `HEIMDALL_CLOUDFLARE_PROXIED` does |
 | Logging | `MONETA_LOG_PATH`, `MONETA_LOG_RETENTION_DAYS` | |
 | Metrics | `MONETA_METRICS_PORT` | 9464, never published; `0` turns metrics and detailed health off |
 
