@@ -61,3 +61,16 @@ takes a moment to confirm the payment, the change applies once it does.
 A suspended subscription has no access left to keep, so it can only be canceled now. Either way you get an email when
 it ends. If a payment of the subscription is still being confirmed, wait a few minutes and try again; nothing changes
 until then. A canceled subscription cannot be restarted: buy it again from the seller's app.
+
+### Paying an overdue bill
+
+When a renewal cannot be charged, the subscription falls past due and you get an email with a link to pay the bill.
+The link opens the bill's page, without signing in: it shows what the bill is for, its total and when it was due, and
+takes your card in the payment company's own fields, with your bank's confirmation step when it asks for one. In the
+customer area, an overdue bill has a **Pay** button instead: choose one of your saved cards, or a new card, which opens
+the same page. A new card pays the bill and is not saved.
+
+Once the bill is paid, the subscription is active again. A subscription that was suspended starts a new period on the
+day you pay. If the card is declined, the bill stays open and you can try another card; nothing else is charged. If a
+payment of the bill is still being confirmed, wait a few minutes before trying again. A bill whose subscription was
+canceled can no longer be paid: buy again from the seller's app.

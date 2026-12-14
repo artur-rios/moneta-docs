@@ -796,6 +796,8 @@ No other card data is stored (FR-PM-04).
 | Bill.Attempts | integer | Required, default 0 | How many times a subscription's bill was charged on its methods: 1 for the renewal, then each retry (FR-SB-11) |
 | Bill.NextRetryAt | timestamptz | Optional | When the next retry is due: 1, 3 and 7 days after the first failure, then none (FR-SB-11) |
 | Bill.PeriodStart, Bill.PeriodEnd | timestamptz | For a subscription's bill; a Renewal bill unique with its SubscriptionId and PeriodStart | The period paid for; the uniqueness keeps two scheduler instances from billing a period twice (UC-26 AF-09) |
+| Bill.PayAccountId, Bill.PayAttemptKey, Bill.PayConfirmationId | bigint, text, text | Optional | The customer's current card attempt on the bill's page (UC-30): the account whose fields are shown, the key the payment is made with, and the confirmation awaiting the bank's step |
+| Bill.PayFailedAccountIds | bigint[] | Required, default empty | The card accounts that failed the customer's attempts on this bill, skipped by the next one (UC-30 AF-04) |
 | BillLine.BillId | bigint | Required | The bill |
 | BillLine.Description | text | Required, at most 300 characters | The price, proration or discount |
 | BillLine.Quantity | integer | Required | |
@@ -812,10 +814,10 @@ No other card data is stored (FR-PM-04).
 | Payment.State | text | Required: Pending, Succeeded or Failed | |
 | Payment.FailureKind | text | Optional: Decline or CompanyFailure | FR-GW-14 |
 | Payment.FailureReason | text | Optional, at most 500 characters | The company's reason |
-| Payment.Attempt | integer | Required, from 1; unique with BillId and PaymentMethodId when a method is set | Retry number (FR-SB-11); the uniqueness keeps two scheduler instances from charging one method twice in an attempt |
+| Payment.Attempt | integer | Required, from 0; unique with BillId and PaymentMethodId when a method is set and it is above 0; at most one Pending at 0 per bill | Retry number (FR-SB-11), 0 for the customer's own payment of an overdue bill (UC-30); the uniqueness keeps two scheduler instances from charging one method twice in an attempt |
 | Payment.ConfirmedBy | uuid | Manual Pix only | The member who confirmed or rejected it (FR-CK-20) |
 | Payment.CreatedAt, Payment.SettledAt | timestamptz | | |
-| Payment.RefundDueAt | timestamptz | Set when the payment succeeded after its checkout expired or was canceled | It is refunded in full automatically (FR-CK-30) |
+| Payment.RefundDueAt | timestamptz | Set when the payment succeeded after its checkout expired or was canceled, or after its bill was paid another way | It is refunded in full automatically (FR-CK-30) |
 
 ### 4.12 Refund, Dispute, Receipt and Invoice
 
@@ -1199,8 +1201,9 @@ Every answer carries the checkout as the page shows it, refusals included. The s
 | POST | /api/customer-area/bills/{id}/payments | Pay an overdue bill | FR-SB-17 |
 | POST | /api/customer-area/payments/{id}/refund | Ask for a refund within 7 days | FR-RF-01 – FR-RF-03 |
 
-A bill's pay link in an email opens `/api/bills/{publicId}` anonymously for that bill only, as a checkout
-is opened (FR-SB-17).
+A bill's pay link in an email opens the UI's `/bills/{publicId}`, which reads `GET /api/bills/{publicId}` anonymously
+for that bill only, as a checkout is opened (FR-SB-17); `POST /api/bills/{publicId}/card-entry`, `/payments` and
+`/refresh` pay it by card as the checkout page does, and answer `404` for a link no subscription bill has.
 
 `POST /api/customer-area/{sellerId}/links` answers `202` with one message whether or not the email is one of that
 seller's customers, or an unknown seller's, and sends nothing then (FR-CA-02); `400` for an address that is not one,
@@ -1236,6 +1239,18 @@ email. A payment of an open bill still being settled holds it back with `409` (F
 undo, after the period, or of a Canceled subscription is. A customer of a suspended seller can still cancel. Nothing
 is refunded until UC-33 grants refunds within 7 days. The seller area's endpoints get their page with UC-40's
 customer page.
+
+Paying an overdue bill (UC-30) takes an Open renewal bill of a PastDue or Suspended subscription, which each bill's
+`payable` says; any other bill is refused with `409`. In the first release it is paid by card alone: on the bill's
+page with a card typed into the company's fields, starting at the first card account of the seller's order that has
+not failed this bill (AF-04), or in the customer area with a saved card of the customer's. A new card is not saved:
+saving one is UC-31's. A saved card whose bank asks for the customer's step answers `402`, and the customer pays on
+the bill's page instead. The customer's payments are attempt `0`: they never count as one of the retries of FR-SB-11,
+never fall back to the subscription's backup method, and one at a time awaits its outcome per bill, another meanwhile
+being a `409`. A decline leaves the bill Open and the subscription as it was. A bank step left behind is given up when
+the customer starts again, or by the settle job after a day; one the company confirms anyway pays the bill if it is
+still Open, and is otherwise owed back through `RefundDueAt`, as a checkout's late payment is (FR-CK-30). Pix and PayPal
+join the page with UC-21 and UC-23.
 
 ### 5.9 App API and Events
 

@@ -59,3 +59,16 @@ a confirmar o pagamento, a mudança vale quando ela confirmar.
 Uma assinatura suspensa não tem mais acesso a manter, então só pode ser cancelada agora. Nos dois casos você recebe um
 e-mail quando ela termina. Se um pagamento da assinatura ainda estiver sendo confirmado, aguarde alguns minutos e tente
 de novo; nada muda até lá. Uma assinatura cancelada não pode ser reiniciada: compre de novo pelo app do vendedor.
+
+### Pagando uma cobrança vencida
+
+Quando uma renovação não pode ser cobrada, a assinatura fica com pagamento atrasado e você recebe um e-mail com um link
+para pagar a cobrança. O link abre a página da cobrança, sem entrar: ela mostra a que se refere, o total e quando
+venceu, e recebe seu cartão nos campos da própria empresa de pagamento, com a etapa de confirmação do seu banco quando
+ele pedir. Na área do cliente, uma cobrança vencida tem o botão **Pagar**: escolha um dos seus cartões salvos, ou um
+novo cartão, que abre a mesma página. Um novo cartão paga a cobrança e não é salvo.
+
+Paga a cobrança, a assinatura volta a ficar ativa. Uma assinatura que estava suspensa começa um novo período no dia do
+pagamento. Se o cartão for recusado, a cobrança continua em aberto e você pode tentar outro cartão; nada mais é
+cobrado. Se um pagamento da cobrança ainda estiver sendo confirmado, aguarde alguns minutos antes de tentar de novo. Uma
+cobrança cuja assinatura foi cancelada não pode mais ser paga: compre de novo pelo app do vendedor.
