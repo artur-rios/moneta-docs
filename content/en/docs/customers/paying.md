@@ -49,6 +49,13 @@ no such day, the period ends on its last day. A free trial ends with the first p
 - **A yearly plan** gets an email seven days before it renews, with the amount and the date. A monthly plan gets none.
 - **When your card is declined**, Moneta charges your backup card at once, if you chose one. If no saved card pays,
   you get an email with a link to pay the bill; your subscription keeps working meanwhile.
+- **Moneta tries again** 1, 3 and 7 days after that first failure, your default card and then your backup each time.
+  When one pays, everything goes on as before.
+- **Fourteen days after the due date**, a bill still unpaid suspends your subscription: it stops working, and you get an
+  email with the link to pay. Paying the bill reactivates it, with a new period starting that day.
+- **At the end of the seller's suspension period**, 30 days unless the seller set another, a suspended subscription is
+  canceled and its unpaid bill voided; you get an email. A charge still waiting on the payment company's answer is
+  seen through first.
 - **When the payment company does not answer**, Moneta never charges another card until it knows whether the first one
   was charged, so the same bill is never paid twice.
 - **A subscription set to cancel** at the end of its period is not billed again: it ends then, and you get an email.

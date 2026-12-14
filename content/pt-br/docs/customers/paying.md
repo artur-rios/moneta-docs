@@ -49,6 +49,13 @@ não tem esse dia, o período termina no último dia dele. Um teste grátis term
 - **Quando seu cartão é recusado**, o Moneta cobra na hora o seu cartão reserva, se você escolheu um. Se nenhum cartão
   salvo pagar, você recebe um email com um link para pagar a fatura; enquanto isso, sua assinatura continua
   funcionando.
+- **O Moneta tenta de novo** 1, 3 e 7 dias depois dessa primeira falha, a cada vez no seu cartão padrão e depois no
+  reserva. Quando um deles paga, tudo segue como antes.
+- **Catorze dias depois do vencimento**, uma fatura ainda em aberto suspende sua assinatura: ela para de funcionar, e
+  você recebe um email com o link para pagar. Pagar a fatura a reativa, com um novo período começando nesse dia.
+- **No fim do período de suspensão do vendedor**, 30 dias se ele não definiu outro, uma assinatura suspensa é cancelada
+  e sua fatura em aberto, anulada; você recebe um email. Uma cobrança ainda à espera da resposta da empresa de pagamento
+  é resolvida antes.
 - **Quando a empresa de pagamento não responde**, o Moneta nunca cobra outro cartão antes de saber se o primeiro foi
   cobrado, então a mesma fatura nunca é paga duas vezes.
 - **Uma assinatura marcada para cancelar** no fim do período não é faturada de novo: ela termina então, e você recebe

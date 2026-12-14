@@ -61,11 +61,17 @@ traz `givesAccess`: dê acesso enquanto ele for `true`, o que vale para `Trialin
 | `bill.paid` e `subscription.renewed` | A fatura de um período é paga: a assinatura fica `Active` no novo período |
 | `payment.failed` | Uma cobrança falhou: um evento por cartão tentado, com `failureKind` (`Decline` ou `CompanyFailure`) e `failureReason` |
 | `subscription.past_due` | Nenhum cartão salvo pagou a fatura: a assinatura fica `PastDue` no período que deve, e o cliente recebeu por email um link para pagar |
-| `subscription.canceled` | Uma assinatura marcada para cancelar no fim do período chegou a ele |
+| `subscription.reactivated` | A fatura de uma assinatura `PastDue` ou `Suspended` foi paga: ela volta a `Active`, depois de `bill.paid` e `subscription.renewed` |
+| `subscription.suspended` | A fatura continuava em aberto 14 dias depois do vencimento: a assinatura fica `Suspended` e `givesAccess` é `false` |
+| `subscription.canceled` | Uma assinatura marcada para cancelar no fim do período chegou a ele, ou uma suspensa chegou ao fim do período de suspensão do vendedor |
 
 Uma renovação cobra o cartão padrão e, na hora, o reserva. Quando a resposta da empresa de pagamento se perde, a
 renovação espera até o Moneta saber se o cartão foi cobrado, e só então tenta o reserva; enquanto isso, a assinatura
 continua `Active`.
+
+Uma renovação que falhou é tentada de novo 1, 3 e 7 dias depois da primeira falha, a cada vez no cartão padrão e depois
+no reserva, e cada cobrança que falha envia `payment.failed`. Uma assinatura suspensa só é cobrada de novo quando o
+cliente paga a fatura, o que começa um novo período no dia do pagamento.
 
 ## Novas tentativas e reenvio
 
