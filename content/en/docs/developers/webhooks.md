@@ -24,3 +24,37 @@ encrypted and never shows it again.
   new one straight away.
 - **Remove endpoint** stops the deliveries: nothing more is sent to the app. Deleting the integration removes its
   endpoint too.
+
+## What a delivery looks like
+
+Each delivery is a `POST` of the event itself, as JSON, to your endpoint:
+
+```json
+{
+  "id": "0b6f1c3e-…",
+  "type": "checkout.paid",
+  "createdAt": "2026-12-13T12:00:00+00:00",
+  "data": { "id": "…" }
+}
+```
+
+with three headers, under Standard Webhooks:
+
+| Header | Value |
+| --- | --- |
+| `webhook-id` | The event's `id`: the same in every delivery of the event, retries and resends included |
+| `webhook-timestamp` | When this attempt was signed, in Unix seconds |
+| `webhook-signature` | `v1,` and the HMAC-SHA256 of `{webhook-id}.{webhook-timestamp}.{body}` under your secret's key (the base64 after `whsec_`), in base64 |
+
+Any Standard Webhooks library verifies it. Then act on each `id` once: the same event can arrive again.
+
+## Retries and resending
+
+Moneta delivers an event within a minute of it happening. An answer other than 2xx, a redirect, or none within the
+time limit is retried 1 minute, 5 minutes, 30 minutes, 2, 5, 10, 14, 20 and 20 hours later, and the delivery is
+given up if the tenth attempt fails too, three days after the first. Removing the endpoint or deleting the
+integration stops the retries. Moneta delivers only to public internet addresses.
+
+In the seller area, **Integrations → Deliveries** lists an integration's latest 100 deliveries for every member: the
+event's type, whether it was delivered, is being retried or was given up, the attempts, and the last answer's status.
+An Owner or Admin can **Resend** an event, which is delivered again with its same `id`.
