@@ -685,12 +685,14 @@ to every product.
 | Customer.Id | bigint | Primary key | Internal key |
 | Customer.PublicId | uuid | Required, unique | Exposed identifier |
 | Customer.SellerId | bigint | Required | The seller |
-| Customer.Email | text | Required, a valid email; unique in the seller ignoring case; erased on deletion | FR-CU-01 |
+| Customer.Email | text | Required, a valid email of at most 254 characters; erased on deletion | FR-CU-01 |
+| Customer.NormalizedEmail | text | The email trimmed and lower-cased; unique with SellerId; erased on deletion | Keeps the email unique in the seller, ignoring case (FR-CU-01) |
 | Customer.Name | text | Required, at most 200 characters; erased on deletion | The customer's name |
 | Customer.BillingCountry | char(2) | Required, ISO 3166-1 | Decides the currency (FR-CK-08) and the language (FR-EM-03) |
 | Customer.TaxNumber | text | Optional, a valid CPF or CNPJ; erased on deletion | Required for Pix and invoices (FR-CK-07) |
 | Customer.Reference | text | Optional, at most 200 characters; erased on deletion | The app's reference (FR-CU-02) |
 | Customer.TrialProducts | bigint[] | Required, may be empty | The products the customer already had a trial of (FR-CK-25) |
+| Customer.CreatedAt | timestamptz | Required | |
 | Customer.DeletedAt | timestamptz | Set when personal data is deleted | FR-CU-06 |
 | PaymentMethod.Id | bigint | Primary key | Internal key |
 | PaymentMethod.PublicId | uuid | Required, unique | Exposed identifier |
@@ -722,12 +724,13 @@ No other card data is stored (FR-PM-04).
 | CustomerId | bigint | Optional until paid | The customer |
 | Email | text | Optional | The email the app gave or the customer typed |
 | Reference | text | Optional, at most 200 characters | The app's reference |
-| Metadata | jsonb | Optional, at most 20 entries (FR-CK-34) | The app's data, stored unread |
-| Currency | char(3) | Set once the billing country is known | FR-CK-08 |
+| Metadata | jsonb | Required, `{}` when the app gives none; at most 20 entries (FR-CK-34) | The app's data, stored unread |
+| Currency | char(3) | Set once the customer gives the billing country on the page | FR-CK-08 |
 | State | text | Required: Open, Processing, Paid, Failed, Expired or Canceled | FR-CK-21 |
-| SuccessUrl | text | Required, an absolute address | FR-CK-27 |
-| CancelUrl | text | Required, an absolute address | FR-CK-27 |
-| ExpiresAt | timestamptz | Required, at most 24 hours after creation | FR-CK-01 |
+| SuccessUrl | text | Required, an absolute `https` address of at most 2000 characters | FR-CK-27 |
+| CancelUrl | text | Required, an absolute `https` address of at most 2000 characters | FR-CK-27 |
+| ExpiresAt | timestamptz | Required, after creation and at most 24 hours after it; 24 hours after it when the app gives none | FR-CK-01 |
+| CreatedAt | timestamptz | Required | When the app opened it |
 | SubscriptionId | bigint | Set when paid, for a plan | FR-CK-23 |
 | BillId | bigint | Set when a payment starts | The bill being paid |
 
@@ -873,8 +876,10 @@ No other card data is stored (FR-PM-04).
 | CompanyNotification.AppliedAt | timestamptz | Set when applied | The body is not stored (NFR-08) |
 | IdempotencyRecord.SellerId | bigint | Required | The seller |
 | IdempotencyRecord.Key | text | Required, at most 255 characters; unique with SellerId | FR-CK-02 |
-| IdempotencyRecord.RequestHash | bytea | Required | A repeat with another body is refused |
-| IdempotencyRecord.Response | jsonb | Required | The first result |
+| IdempotencyRecord.RequestHash | bytea | Required: SHA-256 of the method, the path and the request's fields | A repeat with another request is refused |
+| IdempotencyRecord.StatusCode | integer | Required | The first result's HTTP status |
+| IdempotencyRecord.Response | jsonb | Required | The first result; only a successful one is kept, so a refused request may be corrected and sent again under its key |
+| IdempotencyRecord.CreatedAt | timestamptz | Required | |
 | IdempotencyRecord.ExpiresAt | timestamptz | Required, 24 hours after creation | |
 | ChangeEntry.SellerId | bigint | Required | The seller |
 | ChangeEntry.Actor | uuid | Required | The member's or platform admin's Heimdall identity |
