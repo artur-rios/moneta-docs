@@ -102,4 +102,29 @@ A checkout also ends while the customer's bank is asking them to confirm the pay
 afterwards and the card is charged, the checkout stays ended, nothing is created, and Moneta records the payment as
 owed back to the customer in full.
 
+## Opening the customer area
+
+Your customers manage their subscriptions, bills and payment methods in Moneta's customer area, without a password.
+When a signed-in customer asks your app to manage their billing, your server asks Moneta for a session link and sends
+the customer to it:
+
+```http
+POST /api/v1/customers/{id}/session-links HTTP/1.1
+Authorization: Bearer <your API key>
+Content-Type: application/json
+
+{ "returnUrl": "https://app.example.com/account" }
+```
+
+- `{id}` is the customer's `id` in Moneta. If you keep only your own `reference`, find the customer first with
+  `GET /api/v1/customers?reference=…`: references are not unique, so pick the one you mean.
+- `returnUrl` is optional: an absolute `https` address the customer area links back to.
+- The answer, `201`, is `{ "url": "…", "expiresAt": "…" }`. The link works once, within 15 minutes, so ask for it
+  when the customer clicks, not in advance. A used or expired link tells the customer so.
+- It is refused with `404` for a customer that is not yours, and `400` for a return address that is not an absolute
+  `https` one.
+
+Each request makes a new link, and an `Idempotency-Key` is not honoured here: Moneta never stores a link's address, so
+it could not give the same one back. Asking again is harmless.
+
 Every operation, with its schema, is in the [API reference](../api-reference/).
