@@ -711,6 +711,19 @@ to every product.
 
 No other card data is stored (FR-PM-04).
 
+A card being added (UC-31) is a MethodSetup until the company confirms it:
+
+| Field | Type | Constraints | Notes |
+| --- | --- | --- | --- |
+| MethodSetup.Id | bigint | Primary key | Internal key |
+| MethodSetup.PublicId | uuid | Required, unique | Exposed identifier |
+| MethodSetup.CustomerId, MethodSetup.SubscriptionId | bigint | Required | The customer, and the subscription the card is added for |
+| MethodSetup.Currency | char(3) | Required | The subscription's currency, which picks the card payment order (BR-55) |
+| MethodSetup.PaymentAccountId, MethodSetup.AttemptKey, MethodSetup.ConfirmationId | bigint, uuid, text | Optional | The current attempt: the account whose fields are shown, its idempotency key, and the confirmation awaiting the bank's step (FR-GW-17) |
+| MethodSetup.FailedAccountIds | bigint[] | Required, default empty | The accounts that failed it without acting, skipped by the next attempt (UC-31 AF-01) |
+| MethodSetup.PaymentMethodId | bigint | Set once saved | The card saved |
+| MethodSetup.CreatedAt | timestamptz | Required | |
+
 ### 4.9 Checkout
 
 | Field | Type | Constraints | Description |
@@ -1197,6 +1210,9 @@ Every answer carries the checkout as the page shows it, refusals included. The s
 | PUT | /api/customer-area/subscriptions/{id}/methods | Choose default and backup | FR-PM-05 |
 | GET | /api/customer-area/payment-methods | List saved methods | FR-PM-04 |
 | POST | /api/customer-area/payment-methods | Save a card or PayPal account, or authorize Pix Automático | FR-PM-01 – FR-PM-03 |
+| POST | /api/customer-area/payment-methods/setups | Start adding a card for a subscription, with its card fields | FR-PM-01, FR-CK-33 |
+| POST | /api/customer-area/payment-methods/setups/{id}/card-entry | The card fields again, from the next account | FR-PM-01 |
+| POST | /api/customer-area/payment-methods/setups/{id}/refresh | Read the card's confirmation back after the bank's step | FR-GW-17 |
 | DELETE | /api/customer-area/payment-methods/{id} | Remove a method | FR-PM-07, FR-PM-08 |
 | POST | /api/customer-area/bills/{id}/payments | Pay an overdue bill | FR-SB-17 |
 | POST | /api/customer-area/payments/{id}/refund | Ask for a refund within 7 days | FR-RF-01 – FR-RF-03 |
@@ -1251,6 +1267,23 @@ being a `409`. A decline leaves the bill Open and the subscription as it was. A 
 the customer starts again, or by the settle job after a day; one the company confirms anyway pays the bill if it is
 still Open, and is otherwise owed back through `RefundDueAt`, as a checkout's late payment is (FR-CK-30). Pix and PayPal
 join the page with UC-21 and UC-23.
+
+Adding a card (UC-31) is two steps, as at a checkout. `POST /api/customer-area/payment-methods/setups` names the
+subscription, refused with `409` once it is Canceled, and answers the setup with the card fields, in `Save` mode for
+an amount of 0 in the subscription's currency, from the first card account of the seller's order in that currency
+that has not failed the setup (AF-01). `POST /api/customer-area/payment-methods` names the setup and the company's
+entry token: `200` with the card saved, `202` with the bank's step or while the company has not confirmed it, `402`
+for a decline or a card issued in Brazil on a subscription in another currency (AF-02, AF-08), and `503` when the
+company did not act, the card being entered again at the next account, or at the same one when its outcome is
+unknown (FR-GW-16). The company's MethodSaved and MethodSaveFailed notifications settle a setup waiting on its
+confirmation, as `POST .../setups/{id}/refresh` does (FR-GW-17). A saved card is not put on any subscription by
+itself: `PUT /api/customer-area/subscriptions/{id}/methods` names `defaultMethodId` and, optionally, a different
+`backupMethodId`, which the body leaves out to drop the backup. It answers `400` for a backup equal to the default
+(AF-05), a card issued in Brazil on a subscription in another currency (AF-10), or a card whose account takes no
+payments in the subscription's currency, since that account alone charges it (FR-PM-06); `404` for another
+customer's subscription, card or setup (AF-06); and `409` for a Canceled subscription or a method no longer
+chargeable. A new card later bills nothing until a charge falls due. PayPal and Pix Automático join with UC-23 and
+UC-21's later releases.
 
 ### 5.9 App API and Events
 
