@@ -857,11 +857,14 @@ No other card data is stored (FR-PM-04).
 | Event.Type | text | Required, one of §5.9 | |
 | Event.Payload | jsonb | Required | The object as the App API returns it (FR-EV-12) |
 | Event.CreatedAt | timestamptz | Required | |
+| WebhookDelivery.PublicId | uuid | Required, unique | Exposed identifier |
 | WebhookDelivery.EventId | bigint | Required | The event |
 | WebhookDelivery.IntegrationId | bigint | Required | The integration |
 | WebhookDelivery.State | text | Required: Pending, Delivered or GivenUp | FR-EV-09 |
 | WebhookDelivery.Attempts | integer | Required | |
-| WebhookDelivery.NextAttemptAt | timestamptz | Set while Pending | |
+| WebhookDelivery.NextAttemptAt | timestamptz | Required | When it is due while Pending: at once, then 1 min, 5 min, 30 min, 2 h, 5 h, 10 h, 14 h, 20 h and 20 h after each failed attempt (FR-EV-09); a scheduler instance leases it while sending (UC-15 AF-07) |
+| WebhookDelivery.CreatedAt | timestamptz | Required | When it was queued: with its event, or by a resend (FR-EV-11) |
+| WebhookDelivery.LastAttemptAt | timestamptz | Optional | FR-EV-10 |
 | WebhookDelivery.LastStatusCode | integer | Optional | FR-EV-10 |
 | WebhookDelivery.LastDurationMs | integer | Optional | FR-EV-10 |
 | CompanyNotification.PaymentAccountId | bigint | Required | The account it arrived for |

@@ -25,3 +25,38 @@ fechar a janela. O Moneta o guarda criptografado e nunca mais o mostra.
   o novo imediatamente.
 - **Remover endpoint** interrompe as entregas: nada mais é enviado ao app. Excluir a integração remove o endpoint
   também.
+
+## Como é uma entrega
+
+Cada entrega é um `POST` do próprio evento, em JSON, para o seu endpoint:
+
+```json
+{
+  "id": "0b6f1c3e-…",
+  "type": "checkout.paid",
+  "createdAt": "2026-12-13T12:00:00+00:00",
+  "data": { "id": "…" }
+}
+```
+
+com três cabeçalhos, segundo o Standard Webhooks:
+
+| Cabeçalho | Valor |
+| --- | --- |
+| `webhook-id` | O `id` do evento: o mesmo em toda entrega do evento, inclusive novas tentativas e reenvios |
+| `webhook-timestamp` | Quando esta tentativa foi assinada, em segundos Unix |
+| `webhook-signature` | `v1,` e o HMAC-SHA256 de `{webhook-id}.{webhook-timestamp}.{body}` com a chave do seu segredo (o base64 depois de `whsec_`), em base64 |
+
+Qualquer biblioteca de Standard Webhooks faz a verificação. Depois, trate cada `id` uma vez só: o mesmo evento pode
+chegar de novo.
+
+## Novas tentativas e reenvio
+
+O Moneta entrega um evento em até um minuto depois do acontecido. Uma resposta que não seja 2xx, um redirecionamento
+ou nenhuma resposta dentro do tempo limite é tentada de novo 1 minuto, 5 minutos, 30 minutos, 2, 5, 10, 14, 20 e 20
+horas depois, e a entrega é abandonada se a décima tentativa também falhar, três dias depois da primeira. Remover o
+endpoint ou excluir a integração interrompe as tentativas. O Moneta só entrega a endereços públicos da internet.
+
+Na área do vendedor, **Integrações → Entregas** lista as 100 entregas mais recentes de uma integração para todo membro:
+o tipo do evento, se foi entregue, está sendo tentado de novo ou foi abandonado, as tentativas e o status da última
+resposta. Um Owner ou Admin pode **Reenviar** um evento, que é entregue de novo com o mesmo `id`.
