@@ -30,4 +30,60 @@ Para trocar uma chave sem interrupção, crie uma segunda, que funciona junto co
 então **Revogue** a primeira. A App API recusa uma chave revogada a partir da próxima requisição (`401`). Excluir
 uma integração revoga todas as suas chaves, e o Moneta não envia mais nada a ela.
 
+## Abrindo um checkout
+
+Para vender, seu app abre um checkout e manda o cliente para a página dele.
+
+1. **Leia o catálogo.** `GET /api/v1/products` lista seus produtos não arquivados, cada um com seus preços não
+   arquivados. Um preço tem um valor por moeda em que é vendido, em centavos:
+
+   ```json
+   { "id": "…", "productId": "…", "amounts": [ { "currency": "BRL", "amount": 4990 } ],
+     "interval": "Monthly", "trialDays": 7, "perSeat": false }
+   ```
+
+2. **Abra o checkout** com `POST /api/v1/checkouts`:
+
+   ```http
+   POST /api/v1/checkouts HTTP/1.1
+   Authorization: Bearer <sua chave de API>
+   Idempotency-Key: pedido-1234
+   Content-Type: application/json
+
+   { "priceId": "…", "quantity": 1, "couponCode": "BEMVINDO", "email": "ada@example.com",
+     "reference": "user-42", "metadata": { "plan": "pro" },
+     "successUrl": "https://app.example.com/pago", "cancelUrl": "https://app.example.com/precos" }
+   ```
+
+   - `priceId`, `successUrl` e `cancelUrl` são obrigatórios. Os dois endereços devem ser absolutos e `https`.
+   - `quantity` é 1, a menos que o preço seja por assento.
+   - Indique o cliente por `customerId`, um dos seus clientes, ou por `email`, nunca os dois. Com um email, o Moneta
+     usa o seu cliente com esse email, sem distinguir maiúsculas, ou cria um quando o checkout é pago. Sem nenhum, a
+     página pede o email.
+   - `reference` é o seu identificador do cliente, com no máximo 200 caracteres. Ele fica guardado no cliente.
+   - `metadata` tem no máximo 20 entradas, com chaves de 1 a 40 caracteres e valores de no máximo 500. O Moneta a
+     guarda sem ler e a copia para a assinatura que o checkout cria.
+   - `expiresAt` fica a no máximo 24 horas; sem ele, o checkout expira 24 horas depois de aberto.
+
+3. **Mande o cliente para `url`.** A resposta, `201`, é o checkout, `Open`, com seu `id` e a `url` da página. Sua
+   `currency` e seu `total` ficam `null` até o cliente informar o país de cobrança na página.
+
+O checkout é recusado com:
+- `400` para um campo inválido, uma quantidade acima de 1 num preço que não é por assento, ou um cupom que não pode
+  ser usado, com o motivo (desconhecido, arquivado, expirado, esgotado, não vale para este produto, ou um valor fixo
+  numa moeda em que o preço não tem valor);
+- `404` para um preço ou cliente que não é seu;
+- `409` para um produto ou preço arquivado;
+- `403` enquanto seu vendedor estiver suspenso, em toda requisição da App API.
+
+Abrir um checkout congela o preço: a partir daí seus valores, intervalo, teste e assentos não mudam mais.
+
+### Repetindo uma requisição com segurança
+
+Envie um cabeçalho `Idempotency-Key`, com no máximo 255 caracteres, em toda requisição que cria algo, como o número do
+pedido a que o checkout se refere. Se a resposta se perder e você enviar a mesma requisição de novo com a mesma chave
+em até 24 horas, recebe de volta o primeiro checkout e nenhum segundo é aberto, mesmo quando as duas chegam ao mesmo
+tempo. A mesma chave com outra requisição é recusada com `422`. Uma requisição recusada não é lembrada, então você pode
+corrigi-la e enviá-la de novo com a mesma chave.
+
 Toda operação, com seu esquema, está na [referência da API](../api-reference/).
