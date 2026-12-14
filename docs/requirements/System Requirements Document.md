@@ -385,6 +385,7 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-PM-08 | **(later release)** The API shall cancel the mandate at the company when a customer removes a Pix Automático authorization. | UC-32 |
 | FR-PM-09 | The API shall mark a method unusable when its company reports it revoked or no longer chargeable, treating its subscriptions as FR-PA-12 sets out. | UC-32 |
 | FR-PM-10 | The API shall refuse to save a card issued in Brazil to a subscription in USD, as the gateway reports it by `billing.card_currency_mismatch`, and the UI tell the customer why (BR-55). | UC-31 |
+| FR-PM-11 | The API shall apply a company's report that a saved card was updated, such as with a new expiry or number, by reading the card at the company and storing its new brand, last four digits, expiry and issuing country; a card the company no longer holds is marked unusable as FR-PM-09 sets out. | UC-31 |
 
 ### 3.14 Refunds and Disputes (RF)
 
@@ -1295,8 +1296,11 @@ no method (FR-PA-12); one charging it second loses its backup. A subscription le
 bills one whose methods all failed: the bill is emailed with its pay link (FR-SB-17). The company is then asked to
 remove the method (FR-PM-07); when it cannot be reached, the `remove-saved-methods` scheduler job asks again every 15
 minutes (AF-02). The company's MethodRemoved notification marks a method it removed Unusable, moving its subscriptions
-the same way (AF-01, FR-PM-09), and settles the removal still due of one the customer removed. MethodUpdated
-notifications are not applied. Pix Automático mandates are canceled with FR-PM-08's later release.
+the same way (AF-01, FR-PM-09), and settles the removal still due of one the customer removed. The company's
+MethodUpdated notification, such as Stripe's card updater giving a card a new expiry or number, has Moneta read the
+card at the company and store its new brand, last four digits, expiry and issuing country (UC-31 AF-11, FR-PM-11): a
+card the company no longer holds is marked unusable as above, and when the company cannot be reached the notification
+is answered `503` for the company to send it again. A removed or unusable card is left as it is. Pix Automático mandates are canceled with FR-PM-08's later release.
 
 ### 5.9 App API and Events
 
@@ -1573,7 +1577,7 @@ flowchart TD
 | F-09 Coupons | FR-CP-01 through FR-CP-08 |
 | F-10 Checkout | FR-CK-01 through FR-CK-35 |
 | F-11 Subscriptions and renewals | FR-SB-01 through FR-SB-31 |
-| F-12 Payment methods | FR-PM-01 through FR-PM-10 |
+| F-12 Payment methods | FR-PM-01 through FR-PM-11 |
 | F-13 Refunds and disputes | FR-RF-01 through FR-RF-14 |
 | F-14 Receipts and invoices | FR-IV-01 through FR-IV-10 |
 | F-15 Customer area | FR-CA-01 through FR-CA-08 |
