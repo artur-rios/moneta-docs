@@ -706,7 +706,9 @@ to every product.
 | PaymentMethod.CardLast4 | char(4) | Cards only | The last four digits |
 | PaymentMethod.CardExpiry | char(7) | Cards only, `YYYY-MM` | The expiry |
 | PaymentMethod.AuthorizedAmount | bigint | Pix Automático only | The amount the customer authorized (FR-SB-25) |
-| PaymentMethod.State | text | Required: Usable or Unusable | FR-PM-09 |
+| PaymentMethod.State | text | Required: Usable, Unusable or Removed | FR-PM-09; Removed by its customer (FR-PM-07) and kept only for the payments made with it |
+| PaymentMethod.RemovedAt | timestamptz | Set once removed | When its customer removed it (UC-32) |
+| PaymentMethod.RemovalDue, PaymentMethod.RemovalTriedAt | boolean, timestamptz | RemovalDue required, default false | Removed in Moneta and still to be removed at its company, and when that was last tried (UC-32 AF-02) |
 | PaymentMethod.CreatedAt | timestamptz | Required | |
 
 No other card data is stored (FR-PM-04).
@@ -1284,6 +1286,17 @@ payments in the subscription's currency, since that account alone charges it (FR
 customer's subscription, card or setup (AF-06); and `409` for a Canceled subscription or a method no longer
 chargeable. A new card later bills nothing until a charge falls due. PayPal and Pix Automático join with UC-23 and
 UC-21's later releases.
+
+Removing a method (UC-32) is `DELETE /api/customer-area/payment-methods/{id}`: `404` for another customer's method or
+one already removed (AF-03), `503` when the removal could not be saved, and otherwise `200` once Moneta stops charging
+it, whether or not its company could be reached. The method is Removed and leaves the customer's list, and each
+subscription charging it first charges its backup in its place, when the backup can still be charged, or is left with
+no method (FR-PA-12); one charging it second loses its backup. A subscription left with no method is billed as UC-26
+bills one whose methods all failed: the bill is emailed with its pay link (FR-SB-17). The company is then asked to
+remove the method (FR-PM-07); when it cannot be reached, the `remove-saved-methods` scheduler job asks again every 15
+minutes (AF-02). The company's MethodRemoved notification marks a method it removed Unusable, moving its subscriptions
+the same way (AF-01, FR-PM-09), and settles the removal still due of one the customer removed. MethodUpdated
+notifications are not applied. Pix Automático mandates are canceled with FR-PM-08's later release.
 
 ### 5.9 App API and Events
 
