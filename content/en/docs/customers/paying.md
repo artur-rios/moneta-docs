@@ -4,11 +4,38 @@ weight: 10
 description: "The checkout: paying for a plan or a product."
 ---
 
-The seller's app or site sends you to Moneta's checkout for what you chose. There you give your name, email and billing
-country, which sets the currency: reais (BRL) when you are in Brazil, US dollars (USD) elsewhere.
+The seller's app or site sends you to Moneta's checkout for what you chose. The page shows the product, its price, the
+quantity and, once you have given your country, the total. A switch at the top shows the page in Portuguese or English;
+your choice is remembered on that browser.
+
+## Your details
+
+You give your email, your name and your billing country, which sets the currency: reais (BRL) when you are in Brazil,
+US dollars (USD) elsewhere. When the seller issues invoices and you are in Brazil, the page also asks for your CPF or
+CNPJ. If the product has no price in your currency, the checkout says it cannot be bought from your country.
+
+When the seller allows it, you can type a coupon code; the total shows the discount, and you can take the coupon off.
+
+## Your card
 
 Your card details are typed into fields that belong to the payment company and go straight to it: they never reach
-Moneta or the seller. A card may ask you to confirm the payment with your bank (3D Secure). When the payment succeeds,
-the checkout says so and the seller's app is told; a subscription renews on its own until you cancel it.
+Moneta or the seller. For a plan, the card is also saved with the payment company so the subscription can renew; with a
+free trial, the card is only saved now and is charged when the trial ends.
+
+- **Your bank asks you to confirm** (3D Secure): the confirmation opens in the card fields. Once you finish it, the
+  checkout reads the payment's result.
+- **The card is declined**: the checkout says so and you can try another card.
+- **The payment company has a problem**: the checkout asks you to type the card again, and the payment goes through
+  another of the seller's accounts when the seller has one. It never retries a payment that may already have been
+  charged.
+- **A card issued in Brazil on a checkout in US dollars**: such a card pays in reais only, so the checkout asks you to
+  choose Brazil as your billing country.
+- **The payment is still being confirmed**: the checkout waits and checks again every few seconds.
+
+When the payment succeeds, the checkout says so, the seller's app is told, and you go back to the app; a subscription
+renews on its own until you cancel it. You can also leave without paying and return to the app.
+
+A checkout stays open for a limited time, at most 24 hours: after that it can no longer be paid, and you start again
+from the app.
 
 In the first release, the checkout takes cards. Pix, Pix Automático and PayPal come in later releases.

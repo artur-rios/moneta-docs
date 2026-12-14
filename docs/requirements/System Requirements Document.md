@@ -320,7 +320,7 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-CK-19 | **(later release)** The API shall offer manual Pix only when it is on, the currency is BRL and no Pix payment account is available, with a BR Code carrying the seller's key, the amount and a reference the API generates. | UC-24 |
 | FR-CK-20 | **(later release)** The API shall keep a manual Pix payment Pending until an Owner or Admin confirms or rejects it from the list of pending manual Pix payments. | UC-24 |
 | FR-CK-21 | The API shall keep a checkout Open until a payment starts, Processing while a payment is pending, Paid when it succeeds, and Failed when it fails, from which the customer may try again until the checkout expires. | UC-20, UC-22 |
-| FR-CK-22 | The API shall, when a checkout is paid, use the seller's customer with that email or create one with the app's reference. | UC-19, UC-20, UC-21, UC-22, UC-23, UC-24 |
+| FR-CK-22 | The API shall, when a payment starts on a checkout, use the seller's customer with that email or create one with the app's reference, so the card is saved to that customer at the company. | UC-19, UC-20, UC-21, UC-22, UC-23, UC-24 |
 | FR-CK-23 | The API shall, when a checkout for a plan is paid, create the subscription with the payment method used as its default. | UC-20, UC-21, UC-22, UC-23, UC-24 |
 | FR-CK-24 | The API shall, when a checkout for a one-off product is paid, record the paid bill. | UC-20, UC-21, UC-23 |
 | FR-CK-25 | The API shall, for a price with a trial, save the payment method without charging and start the subscription Trialing, unless the customer already had a trial of the product, in which case it charges at once. | UC-20, UC-22 |
@@ -707,6 +707,7 @@ to every product.
 | PaymentMethod.CardExpiry | char(7) | Cards only, `YYYY-MM` | The expiry |
 | PaymentMethod.AuthorizedAmount | bigint | Pix Automático only | The amount the customer authorized (FR-SB-25) |
 | PaymentMethod.State | text | Required: Usable or Unusable | FR-PM-09 |
+| PaymentMethod.CreatedAt | timestamptz | Required | |
 
 No other card data is stored (FR-PM-04).
 
@@ -721,11 +722,15 @@ No other card data is stored (FR-PM-04).
 | PriceId | bigint | Required | The price bought |
 | Quantity | integer | Required, at least 1; 1 unless per seat | FR-CK-03 |
 | CouponId | bigint | Optional | The coupon applied |
-| CustomerId | bigint | Optional until paid | The customer |
-| Email | text | Optional | The email the app gave or the customer typed |
+| CustomerId | bigint | Set when a payment starts | The customer (FR-CK-22) |
+| Email | text | Optional, a valid email of at most 254 characters | The email the app gave or the customer typed |
+| CustomerName | text | Set from the page, at most 200 characters | The name the customer typed (FR-CK-07) |
+| BillingCountry | char(2) | Set from the page, ISO 3166-1 | Sets the currency (FR-CK-08) |
+| TaxNumber | text | Optional, a valid CPF or CNPJ, digits only | Asked in Brazil when the seller issues invoices (FR-CK-07) |
 | Reference | text | Optional, at most 200 characters | The app's reference |
 | Metadata | jsonb | Required, `{}` when the app gives none; at most 20 entries (FR-CK-34) | The app's data, stored unread |
 | Currency | char(3) | Set once the customer gives the billing country on the page | FR-CK-08 |
+| Total | bigint | Set with the currency, minor units, after the coupon | What the customer pays (FR-CK-06) |
 | State | text | Required: Open, Processing, Paid, Failed, Expired or Canceled | FR-CK-21 |
 | SuccessUrl | text | Required, an absolute `https` address of at most 2000 characters | FR-CK-27 |
 | CancelUrl | text | Required, an absolute `https` address of at most 2000 characters | FR-CK-27 |
@@ -733,6 +738,12 @@ No other card data is stored (FR-PM-04).
 | CreatedAt | timestamptz | Required | When the app opened it |
 | SubscriptionId | bigint | Set when paid, for a plan | FR-CK-23 |
 | BillId | bigint | Set when a payment starts | The bill being paid |
+| PaymentAccountId | bigint | Set when the card fields load | The account of the current or last attempt (FR-CK-10) |
+| AttemptKey | uuid | Set when the card fields load, new for each attempt; cleared when the attempt ends or the details or coupon change | The attempt's idempotency key, sent to the company (FR-GW-06) |
+| ConfirmationId | text | Optional, at most 255 characters | The company's confirmation waiting for the customer's step, read back when they return (FR-GW-17) |
+| FailedAccountIds | bigint[] | Required, `{}` at first | The card accounts that failed this checkout without acting; the next attempt goes to the next account of the order (FR-CK-10) |
+| FailureCode | text | Optional, at most 100 characters | Why the last attempt failed: the company's or the issuer's code |
+| ConcurrencyStamp | uuid | Required, changed on every save | Of two payments started at once, only one is saved |
 
 ### 4.10 Subscription
 
@@ -762,7 +773,8 @@ No other card data is stored (FR-PM-04).
 | ScheduledPriceId | bigint | Optional | A change for the next renewal (FR-SB-23) |
 | ScheduledQuantity | integer | Optional | A change for the next renewal |
 | IntegrationId | bigint | Required | The integration whose checkout created it |
-| Metadata | jsonb | Optional | Copied from its checkout (FR-CK-35) |
+| Metadata | jsonb | Required, `{}` when its checkout had none | Copied from its checkout (FR-CK-35) |
+| CreatedAt | timestamptz | Required | |
 
 ### 4.11 Bill, BillLine and Payment
 
@@ -781,7 +793,7 @@ No other card data is stored (FR-PM-04).
 | Bill.PaidAt | timestamptz | Set when paid | |
 | Bill.PeriodStart, Bill.PeriodEnd | timestamptz | For a subscription's bill | The period paid for |
 | BillLine.BillId | bigint | Required | The bill |
-| BillLine.Description | text | Required | The price, proration or discount |
+| BillLine.Description | text | Required, at most 300 characters | The price, proration or discount |
 | BillLine.Quantity | integer | Required | |
 | BillLine.Amount | bigint | Required, minor units, negative for a discount | |
 | Payment.Id | bigint | Primary key | Internal key |
@@ -790,12 +802,12 @@ No other card data is stored (FR-PM-04).
 | Payment.PaymentAccountId | bigint | Optional; absent for manual Pix | The account that took it (FR-RF-04) |
 | Payment.Method | text | Required: Card, Pix, PixAutomatico, PayPal or ManualPix | |
 | Payment.PaymentMethodId | bigint | Optional | The saved method charged |
-| Payment.CompanyReference | text | Optional; unique with PaymentAccountId | The company's identifier |
+| Payment.CompanyReference | text | Optional, at most 255 characters; unique with PaymentAccountId when set | The company's identifier |
 | Payment.IdempotencyKey | uuid | Required, unique | Sent to the company (FR-GW-06) |
 | Payment.Amount | bigint | Required, minor units | |
 | Payment.State | text | Required: Pending, Succeeded or Failed | |
 | Payment.FailureKind | text | Optional: Decline or CompanyFailure | FR-GW-14 |
-| Payment.FailureReason | text | Optional | The company's reason |
+| Payment.FailureReason | text | Optional, at most 500 characters | The company's reason |
 | Payment.Attempt | integer | Required, from 1 | Retry number (FR-SB-11) |
 | Payment.ConfirmedBy | uuid | Manual Pix only | The member who confirmed or rejected it (FR-CK-20) |
 | Payment.CreatedAt, Payment.SettledAt | timestamptz | | |
@@ -871,9 +883,9 @@ No other card data is stored (FR-PM-04).
 | WebhookDelivery.LastStatusCode | integer | Optional | FR-EV-10 |
 | WebhookDelivery.LastDurationMs | integer | Optional | FR-EV-10 |
 | CompanyNotification.PaymentAccountId | bigint | Required | The account it arrived for |
-| CompanyNotification.CompanyEventId | text | Required; unique with PaymentAccountId | FR-GW-13 |
+| CompanyNotification.CompanyEventId | text | Required, at most 255 characters; unique with PaymentAccountId | FR-GW-13; a notification already applied is answered 200 and not applied again |
 | CompanyNotification.ReceivedAt | timestamptz | Required | |
-| CompanyNotification.AppliedAt | timestamptz | Set when applied | The body is not stored (NFR-08) |
+| CompanyNotification.AppliedAt | timestamptz | Set when applied | The body is not stored (NFR-08); a notification Moneta cannot apply yet is kept unapplied and answered 503, so the company sends it again |
 | IdempotencyRecord.SellerId | bigint | Required | The seller |
 | IdempotencyRecord.Key | text | Required, at most 255 characters; unique with SellerId | FR-CK-02 |
 | IdempotencyRecord.RequestHash | bytea | Required: SHA-256 of the method, the path and the request's fields | A repeat with another request is refused |
@@ -1140,8 +1152,23 @@ UC-28's.
 | GET | /api/checkouts/{publicId} | The checkout: product, price, amounts, state, methods | FR-AU-13, FR-CK-06, FR-CK-09 |
 | PUT | /api/checkouts/{publicId}/customer | The customer's email, name, country and tax number | FR-CK-07, FR-CK-08 |
 | PUT | /api/checkouts/{publicId}/coupon | Apply a typed coupon code | FR-CP-04, FR-CP-08 |
+| DELETE | /api/checkouts/{publicId}/coupon | Take the coupon off | FR-CP-08 |
+| POST | /api/checkouts/{publicId}/card-entry | The card fields of the first card account that has not failed the checkout: the company, its public key and options, and whether the card pays, is saved, or both | FR-CK-10, FR-CK-11, FR-CK-25, FR-CK-33 |
 | POST | /api/checkouts/{publicId}/payments | Start a payment: card token, Pix, Pix Automático, PayPal or manual Pix | FR-CK-10 – FR-CK-19 |
-| GET | /api/checkouts/{publicId}/state | The checkout's state, read until paid | FR-CK-15, FR-CK-21 |
+| POST | /api/checkouts/{publicId}/refresh | Read the payment back from the company, once the customer returns from their bank's step or while it is being confirmed | FR-CK-12, FR-CK-15, FR-CK-21, FR-GW-17 |
+
+Every answer carries the checkout as the page shows it, refusals included. The statuses the page acts on:
+
+| Status | When |
+| --- | --- |
+| 200 | Done, or paid |
+| 202 | The bank asks the customer to confirm (with the step for the company's widget), or the company has not settled the payment yet |
+| 400 | A field of the customer's details, or a coupon code, is not valid; each error names its reason |
+| 402 | The card was declined (FR-CK-13), or a card issued in Brazil was used on a USD checkout (`billing.card_currency_mismatch`, FR-CK-32) |
+| 403 | The seller cannot take payments now, or does not take coupon codes |
+| 404 | No checkout has that identifier |
+| 409 | The checkout can no longer be paid, the customer's details are missing, the price has no amount in the currency, no card account takes it, nothing is due, or the card fields were not loaded |
+| 503 | The company failed without acting: the card is entered again, at the next account; or no card account is left (FR-CK-10) |
 
 ### 5.8 Customer Area
 
@@ -1216,7 +1243,7 @@ Events sent to apps (FR-EV-05), under Standard Webhooks:
 
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
-| POST | /webhooks/{company}/{paymentAccountPublicId} | A payment company's notification | FR-GW-07 – FR-GW-13 |
+| POST | /webhooks/{company}/{paymentAccountPublicId} | A payment company's notification, at most 1 MiB: 200 when applied, already applied or of a kind Moneta does not act on; 400 when its signature or body is refused; 404 for an unknown account; 503 when it cannot be applied now, so the company sends it again | FR-GW-07 – FR-GW-13 |
 | POST | /webhooks/tabularius | Tabularius' result for an invoice | FR-IV-07 |
 
 What each company serves, and how its notifications are verified:
