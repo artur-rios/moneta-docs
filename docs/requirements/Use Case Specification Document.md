@@ -1102,22 +1102,23 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 4. Where the seller allows it, the customer may type a coupon code (FR-CP-08); the API checks it
    (FR-CP-04) and the UI shows the new total.
 5. The customer chooses card. The API takes the first available account of the card order for the currency
-   (FR-CK-10), and the UI loads that company's own card fields or library from the company (FR-CK-11),
+   (FR-CK-10) (`POST /api/checkouts/{publicId}/card-entry`), and the UI loads that company's own card fields or library from the company (FR-CK-11),
    through that company's widget (FR-CK-33): Stripe's Payment Element in the first release, and Pagar.me's
    tokenization or PagBank's encryption in a later one, each behind its adapter of the payment-gateway
    interface (FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04).
 6. The customer types the card into the company's fields; the company turns it into a token, and the UI
    sends the API only that token (FR-CK-11) (`POST /api/checkouts/{publicId}/payments`).
-7. The API starts the payment through the adapter; the checkout is Processing (FR-CK-21). For a plan, the
-   card is saved at the company for later charges.
+7. The API uses the seller's customer with the email given, or creates one with the app's reference
+   (FR-CK-22), and starts the payment through the adapter; the checkout is Processing (FR-CK-21). For a plan,
+   the card is saved at the company, to that customer, for later charges.
 8. When the company asks for its own authentication step, such as 3-D Secure, the API keeps the
    confirmation's id and the UI runs the step (FR-CK-12); the API completes the confirmation from the
-   company's notification, or reads it back when the customer returns (FR-GW-17).
+   company's notification, or reads it back when the customer returns
+   (`POST /api/checkouts/{publicId}/refresh`, FR-GW-17).
 9. The company confirms the payment in its answer and by a notification to the account's notification
    address (FR-GW-07), which the API verifies: Stripe's by signature (FR-GW-08), PagBank's by authenticity
    token (FR-GW-09), Pagar.me's by reading the payment back from Pagar.me's API (FR-GW-11).
-10. The API marks the payment succeeded and the checkout Paid (FR-CK-21), and uses the seller's customer
-    with the email given, or creates one with the app's reference (FR-CK-22).
+10. The API marks the payment succeeded and the checkout Paid (FR-CK-21).
 11. For a plan, the API creates the subscription with the card as its default method (FR-CK-23). When the
     price has a trial, the card is saved without a charge and the subscription starts Trialing (FR-CK-25).
     For a one-off product, the API records the paid bill (FR-CK-24).
@@ -1180,7 +1181,7 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 6. The company notifies the account's notification address (FR-GW-07); the API verifies it, by Stripe's
    signature (FR-GW-08), PagBank's authenticity token (FR-GW-09) or by reading the charge back from
    Pagar.me (FR-GW-11), and applies it once, by the company's identifier for it (FR-GW-13).
-7. The API marks the checkout Paid; the UI, reading its state (`GET /api/checkouts/{publicId}/state`), shows
+7. The API marks the checkout Paid; the UI, reading the checkout again (`GET /api/checkouts/{publicId}`), shows
    it paid without the customer reloading the page (FR-CK-15).
 8. For a plan, the API creates the subscription, paid by Pix each period (FR-CK-23); for a one-off product,
    it records the paid bill (FR-CK-24).
