@@ -84,3 +84,10 @@ somente em reais, então não pode ser salvo para uma assinatura em dólares.
 **Formas de pagamento** escolhe então qual cartão salvo a assinatura cobra primeiro e, se quiser, um cartão diferente
 cobrado quando o primeiro falhar. Só aparecem cartões que ainda podem ser cobrados. As formas de pagamento de uma
 assinatura cancelada não mudam mais.
+
+### Removendo um cartão
+
+**Cartões salvos** lista os cartões que você salvou e avisa quando um não pode mais ser cobrado porque a empresa de
+pagamento o removeu. **Remover** pergunta uma vez, então deixa de cobrar o cartão na hora e pede à empresa de pagamento
+que também o remova. Uma assinatura cobrada primeiro nele passa a ser cobrada no cartão reserva; sem reserva, suas
+cobranças são enviadas por e-mail com um link para pagá-las. Uma assinatura que o tinha como reserva fica sem reserva.

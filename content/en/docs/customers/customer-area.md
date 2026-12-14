@@ -86,3 +86,10 @@ in dollars.
 **Payment methods** then chooses which saved card a subscription charges first and, if you like, a different card it
 charges when the first fails. Only cards that can still be charged are offered. A canceled subscription's methods no
 longer change.
+
+### Removing a card
+
+**Saved cards** lists the cards you saved, and says when one can no longer be charged because its payment company
+removed it. **Remove** asks you once, then stops charging the card at once and has the payment company remove it too. A
+subscription charged to it first is charged to its backup card from then on; without a backup, its bills are emailed to
+you with a link to pay them. A subscription that had it as its backup simply has no backup.
