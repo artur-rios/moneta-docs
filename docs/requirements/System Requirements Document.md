@@ -772,6 +772,8 @@ No other card data is stored (FR-PM-04).
 | PaysByPixEachPeriod | boolean | Required | Whether bills are emailed Pix charges (FR-SB-06) |
 | ScheduledPriceId | bigint | Optional | A change for the next renewal (FR-SB-23) |
 | ScheduledQuantity | integer | Optional | A change for the next renewal |
+| RenewalRemindedFor | timestamptz | Optional | The period end a yearly renewal reminder was sent for, so it is sent once (FR-SB-08) |
+| TrialEndingAnnouncedAt | timestamptz | Optional | When the `subscription.trial_ending` event was created, so it is created once (FR-SB-09) |
 | IntegrationId | bigint | Required | The integration whose checkout created it |
 | Metadata | jsonb | Required, `{}` when its checkout had none | Copied from its checkout (FR-CK-35) |
 | CreatedAt | timestamptz | Required | |
@@ -791,7 +793,7 @@ No other card data is stored (FR-PM-04).
 | Bill.DueAt | timestamptz | Required | The due date |
 | Bill.State | text | Required: Open, Paid or Void | |
 | Bill.PaidAt | timestamptz | Set when paid | |
-| Bill.PeriodStart, Bill.PeriodEnd | timestamptz | For a subscription's bill | The period paid for |
+| Bill.PeriodStart, Bill.PeriodEnd | timestamptz | For a subscription's bill; a Renewal bill unique with its SubscriptionId and PeriodStart | The period paid for; the uniqueness keeps two scheduler instances from billing a period twice (UC-26 AF-09) |
 | BillLine.BillId | bigint | Required | The bill |
 | BillLine.Description | text | Required, at most 300 characters | The price, proration or discount |
 | BillLine.Quantity | integer | Required | |

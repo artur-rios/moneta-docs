@@ -39,3 +39,19 @@ A checkout stays open for a limited time, at most 24 hours: after that it can no
 from the app.
 
 In the first release, the checkout takes cards. Pix, Pix Automático and PayPal come in later releases.
+
+## Renewals
+
+At the end of each period, monthly or yearly, Moneta bills the next one and charges your saved card for it: the price
+times your seats, less any coupon while it lasts. Periods start on the day your subscription started; when a month has
+no such day, the period ends on its last day. A free trial ends with the first period's charge.
+
+- **A yearly plan** gets an email seven days before it renews, with the amount and the date. A monthly plan gets none.
+- **When your card is declined**, Moneta charges your backup card at once, if you chose one. If no saved card pays,
+  you get an email with a link to pay the bill; your subscription keeps working meanwhile.
+- **When the payment company does not answer**, Moneta never charges another card until it knows whether the first one
+  was charged, so the same bill is never paid twice.
+- **A subscription set to cancel** at the end of its period is not billed again: it ends then, and you get an email.
+
+Every email about your subscription comes in the seller's name, in Portuguese when your billing country is Brazil and
+in English otherwise.

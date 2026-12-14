@@ -1405,7 +1405,8 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
    start day, and a month without that day ends on its last day.
 3. When the default method is a saved card or a saved PayPal account, the scheduler charges the bill through
    the payment-gateway interface, at the payment account that saved the method, with an idempotency key;
-   when that charge fails, it charges the backup method at once.
+   when that charge fails, it charges the backup method at once. A charge the issuer asks the absent customer
+   to authenticate counts as declined: the customer pays that bill themselves (UC-30).
 4. When the default method is a Pix Automático authorization, the scheduler has already sent the charge to
    Stripe early enough for the notice Stripe requires before the due date.
 5. When the subscription is paid by Pix each period, the scheduler has emailed the Pix charge 5 days before
@@ -1421,9 +1422,9 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 
 | ID | Condition | Outcome |
 | --- | --- | --- |
-| AF-01 | The charge fails on the default and on the backup method, or the bill is still unpaid at the due date | The subscription becomes PastDue and UC-27 takes over |
+| AF-01 | The charge fails on the default and on the backup method, or the bill is still unpaid at the due date | The subscription becomes PastDue in the period the bill is for, still giving access; the API creates a `payment.failed` event for each charge that failed and the `subscription.past_due` event, emails the customer the bill's pay link (FR-EM-07), and UC-27 takes over |
 | AF-02 | The seller is suspended | The scheduler neither renews nor reminds; when the seller is reactivated, it runs the renewals that came due meanwhile |
-| AF-03 | The company cannot be reached, or its answer is lost, and the gateway reports the outcome unknown | The scheduler charges neither the backup method nor any other until it settles what happened: from the company's notification, the same idempotency key, or `FindPaymentAsync` by the bill's reference (FR-GW-16), so the bill is never charged twice |
+| AF-03 | The company cannot be reached, or its answer is lost, and the gateway reports the outcome unknown | The scheduler charges neither the backup method nor any other until it settles what happened: from the company's notification, the same idempotency key, or `FindPaymentAsync` by the bill's reference (FR-GW-16), so the bill is never charged twice; the subscription stays Active meanwhile |
 | AF-04 | The subscription is set to cancel at the end of the period | No bill is created; the subscription is Canceled at the period's end (UC-29) |
 | AF-05 | A decrease of price or seats was scheduled for this renewal (UC-28) | The new period is billed at the scheduled price and quantity |
 | AF-06 | The coupon's duration has ended | The bill carries the full price |

@@ -48,6 +48,23 @@ with three headers, under Standard Webhooks:
 
 Any Standard Webhooks library verifies it. Then act on each `id` once: the same event can arrive again.
 
+## Renewal events
+
+Moneta renews subscriptions on its own, and tells your app what came of each renewal. Every subscription in an event
+carries `givesAccess`: grant access while it is `true`, which it is for `Trialing`, `Active` and `PastDue`.
+
+| Event | When |
+| --- | --- |
+| `subscription.trial_ending` | Three days before a trial ends |
+| `bill.paid` and `subscription.renewed` | A period's bill is paid: the subscription is `Active` in its new period |
+| `payment.failed` | A charge failed: one event per card tried, with `failureKind` (`Decline` or `CompanyFailure`) and `failureReason` |
+| `subscription.past_due` | No saved card paid the bill: the subscription is `PastDue` in the period it owes, and the customer was emailed a link to pay |
+| `subscription.canceled` | A subscription set to cancel at the end of its period reached it |
+
+A renewal charges the default card, then the backup at once. When the payment company's answer is lost, the renewal
+waits until Moneta learns whether the card was charged, and only then tries the backup; the subscription stays `Active`
+meanwhile.
+
 ## Retries and resending
 
 Moneta delivers an event within a minute of it happening. An answer other than 2xx, a redirect, or none within the
