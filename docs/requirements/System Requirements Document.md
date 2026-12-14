@@ -1186,6 +1186,7 @@ Every answer carries the checkout as the page shows it, refusals included. The s
 | GET | /api/customer-area/subscriptions | Subscriptions and their methods | FR-CA-04 |
 | GET | /api/customer-area/bills | Bills, payments, refunds, receipts and invoices | FR-CA-05, FR-IV-10 |
 | GET | /api/customer-area/receipts/{id} | Download a receipt | FR-CA-05 |
+| GET | /api/customer-area/details | Read name, email, country and tax number | FR-CA-06 |
 | PUT | /api/customer-area/details | Change name, country and tax number | FR-CA-06 |
 | POST | /api/customer-area/subscriptions/{id}/change | Change plan or seats | FR-SB-20 – FR-SB-25 |
 | POST | /api/customer-area/subscriptions/{id}/cancel | Cancel | FR-SB-26 |
@@ -1206,6 +1207,13 @@ and `429` with `Retry-After` when one email is asked for more often than its tar
 named (IR-10). The UI's sign-in page is `/customer-area/sign-in/{sellerId}`, which members find in the seller's
 settings. Session links name their seller (`/customer-area/link/{token}?seller={sellerId}`), so a page whose link no
 longer works offers to email another (UC-37 AF-03, UC-38 AF-02).
+
+Every other customer-area endpoint answers a customer session alone: `401` without one, or once it has ended, and `403`
+for a member's or an app's token. A subscription shows its next charge's date and amount, at the terms scheduled for
+its renewal, only while it is Trialing or Active and not canceling. `PUT /api/customer-area/details` answers `400`
+naming the field (UC-39 AF-02), and keeps a CPF or CNPJ for a customer in Brazil of a seller with invoices on, as the
+checkout does. Receipts, refunds and invoices join each bill in `GET /api/customer-area/bills`, and
+`GET /api/customer-area/receipts/{id}` answers, when UC-36, UC-33 and UC-34 create those records.
 
 ### 5.9 App API and Events
 
