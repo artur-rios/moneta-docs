@@ -862,8 +862,9 @@ No other card data is stored (FR-PM-04).
 | SessionLink.ExpiresAt | timestamptz | Required, 15 minutes after creation | FR-AU-10 |
 | SessionLink.UsedAt | timestamptz | Set when used | Single use |
 | CustomerSession.Id | bigint | Primary key | Internal key |
+| CustomerSession.PublicId | uuid | Required, unique | The identifier the session token names |
 | CustomerSession.CustomerId | bigint | Required | The customer |
-| CustomerSession.TokenHash | bytea | Required, unique | Hash of the session token |
+| CustomerSession.TokenHash | bytea | Required, unique | SHA-256 of the session token, a JWT Moneta signs (HS256) that names the session; a token is accepted only while its session is open |
 | CustomerSession.LastSeenAt | timestamptz | Required | Ends 30 minutes after (FR-AU-11) |
 | CustomerSession.EndedAt | timestamptz | Set when ended | |
 

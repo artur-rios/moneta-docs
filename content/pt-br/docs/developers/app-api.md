@@ -103,4 +103,29 @@ Um checkout também termina enquanto o banco do cliente pede que ele confirme o 
 depois e o cartão for cobrado, o checkout continua terminado, nada é criado, e o Moneta registra que o pagamento deve
 ser devolvido integralmente ao cliente.
 
+## Abrindo a área do cliente
+
+Seus clientes gerenciam assinaturas, cobranças e formas de pagamento na área do cliente do Moneta, sem senha. Quando um
+cliente conectado pede ao seu app para gerenciar a cobrança, seu servidor pede ao Moneta um link de sessão e envia o
+cliente para ele:
+
+```http
+POST /api/v1/customers/{id}/session-links HTTP/1.1
+Authorization: Bearer <sua chave de API>
+Content-Type: application/json
+
+{ "returnUrl": "https://app.example.com/account" }
+```
+
+- `{id}` é o `id` do cliente no Moneta. Se você guarda só a sua `reference`, encontre o cliente antes com
+  `GET /api/v1/customers?reference=…`: referências não são únicas, então escolha a que você quer.
+- `returnUrl` é opcional: um endereço `https` absoluto para o qual a área do cliente oferece voltar.
+- A resposta, `201`, é `{ "url": "…", "expiresAt": "…" }`. O link funciona uma vez, em até 15 minutos, então peça-o
+  quando o cliente clicar, não antes. Um link usado ou expirado avisa o cliente disso.
+- Ele é recusado com `404` para um cliente que não é seu, e `400` para um endereço de volta que não seja `https`
+  absoluto.
+
+Cada requisição cria um link novo, e aqui o `Idempotency-Key` não vale: o Moneta nunca guarda o endereço de um link,
+então não poderia devolver o mesmo. Pedir de novo não causa problema.
+
 Toda operação, com seu esquema, está na [referência da API](../api-reference/).
