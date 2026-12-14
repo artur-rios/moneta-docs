@@ -38,3 +38,21 @@ Um checkout fica aberto por tempo limitado, no máximo 24 horas: depois disso el
 recomeça pelo app.
 
 Na primeira versão, o checkout aceita cartões. Pix, Pix Automático e PayPal vêm em versões seguintes.
+
+## Renovações
+
+Ao fim de cada período, mensal ou anual, o Moneta fatura o seguinte e o cobra no seu cartão salvo: o preço vezes os
+seus assentos, menos o cupom enquanto ele durar. Os períodos começam no dia em que sua assinatura começou; quando um mês
+não tem esse dia, o período termina no último dia dele. Um teste grátis termina com a cobrança do primeiro período.
+
+- **Um plano anual** recebe um email sete dias antes de renovar, com o valor e a data. Um plano mensal não recebe.
+- **Quando seu cartão é recusado**, o Moneta cobra na hora o seu cartão reserva, se você escolheu um. Se nenhum cartão
+  salvo pagar, você recebe um email com um link para pagar a fatura; enquanto isso, sua assinatura continua
+  funcionando.
+- **Quando a empresa de pagamento não responde**, o Moneta nunca cobra outro cartão antes de saber se o primeiro foi
+  cobrado, então a mesma fatura nunca é paga duas vezes.
+- **Uma assinatura marcada para cancelar** no fim do período não é faturada de novo: ela termina então, e você recebe
+  um email.
+
+Todo email sobre sua assinatura vem em nome do vendedor, em português quando seu país de cobrança é o Brasil e em
+inglês nos outros casos.

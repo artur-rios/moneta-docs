@@ -50,6 +50,23 @@ com três cabeçalhos, segundo o Standard Webhooks:
 Qualquer biblioteca de Standard Webhooks faz a verificação. Depois, trate cada `id` uma vez só: o mesmo evento pode
 chegar de novo.
 
+## Eventos de renovação
+
+O Moneta renova as assinaturas sozinho e informa ao seu app o resultado de cada renovação. Toda assinatura num evento
+traz `givesAccess`: dê acesso enquanto ele for `true`, o que vale para `Trialing`, `Active` e `PastDue`.
+
+| Evento | Quando |
+| --- | --- |
+| `subscription.trial_ending` | Três dias antes de um teste grátis terminar |
+| `bill.paid` e `subscription.renewed` | A fatura de um período é paga: a assinatura fica `Active` no novo período |
+| `payment.failed` | Uma cobrança falhou: um evento por cartão tentado, com `failureKind` (`Decline` ou `CompanyFailure`) e `failureReason` |
+| `subscription.past_due` | Nenhum cartão salvo pagou a fatura: a assinatura fica `PastDue` no período que deve, e o cliente recebeu por email um link para pagar |
+| `subscription.canceled` | Uma assinatura marcada para cancelar no fim do período chegou a ele |
+
+Uma renovação cobra o cartão padrão e, na hora, o reserva. Quando a resposta da empresa de pagamento se perde, a
+renovação espera até o Moneta saber se o cartão foi cobrado, e só então tenta o reserva; enquanto isso, a assinatura
+continua `Active`.
+
 ## Novas tentativas e reenvio
 
 O Moneta entrega um evento em até um minuto depois do acontecido. Uma resposta que não seja 2xx, um redirecionamento
