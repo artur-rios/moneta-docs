@@ -13,4 +13,12 @@ e-mail na página da área do cliente do vendedor, e ele chega por e-mail. Um li
 sessão que ele abre termina após 30 minutos sem uso, ou quando você sai.
 
 Quando o app abriu a área, um botão leva você de volta ao app. Um link que já foi usado, ou tem mais de 15 minutos,
-avisa isso: volte ao app e abra sua cobrança de novo para receber um novo.
+avisa isso e oferece enviar um novo por e-mail; ou volte ao app e abra sua cobrança de novo.
+
+### Pedindo um link por e-mail
+
+Na página de acesso do vendedor, digite o e-mail que você usa com ele e peça um link. A página dá a mesma resposta
+para qualquer e-mail, para que ninguém descubra por ela quem é cliente: se o e-mail for de um cliente do vendedor, o
+link chega em alguns minutos, em português quando seu país de cobrança é o Brasil e em inglês nos outros casos. Se nada
+chegar, confira o endereço, ou a pasta de spam. Depois de cinco pedidos para um e-mail, aguarde alguns minutos antes de
+pedir de novo.

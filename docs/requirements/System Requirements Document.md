@@ -1200,6 +1200,13 @@ Every answer carries the checkout as the page shows it, refusals included. The s
 A bill's pay link in an email opens `/api/bills/{publicId}` anonymously for that bill only, as a checkout
 is opened (FR-SB-17).
 
+`POST /api/customer-area/{sellerId}/links` answers `202` with one message whether or not the email is one of that
+seller's customers, or an unknown seller's, and sends nothing then (FR-CA-02); `400` for an address that is not one,
+and `429` with `Retry-After` when one email is asked for more often than its target budget allows, whichever seller is
+named (IR-10). The UI's sign-in page is `/customer-area/sign-in/{sellerId}`, which members find in the seller's
+settings. Session links name their seller (`/customer-area/link/{token}?seller={sellerId}`), so a page whose link no
+longer works offers to email another (UC-37 AF-03, UC-38 AF-02).
+
 ### 5.9 App API and Events
 
 | Method | Path | Description | Requirement |

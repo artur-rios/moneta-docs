@@ -17,3 +17,9 @@ them; Owners and Admins change them and save. While your seller is suspended, th
 | **Customers may type coupon codes** | Whether your checkout lets customers type a coupon code themselves. Off at first: your apps apply coupons when they open the checkout. |
 
 When a field is refused, it says why. Every change is kept in the seller's change history, with who made it and when.
+
+## Your customers' sign-in page
+
+Below the settings, **Your customers' sign-in page** gives the address where your customers ask for a link to their
+customer area by email, without going through your app. Link to it from your site, your app or your emails. Your apps
+can also open the customer area for a signed-in customer directly: see the [App API](../../developers/app-api/).
