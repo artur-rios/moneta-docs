@@ -102,6 +102,40 @@ A checkout also ends while the customer's bank is asking them to confirm the pay
 afterwards and the card is charged, the checkout stays ended, nothing is created, and Moneta records the payment as
 owed back to the customer in full.
 
+## Changing a subscription
+
+Your app changes a subscription's price, its seats or both, with an `Idempotency-Key` to repeat it safely:
+
+```http
+POST /api/v1/subscriptions/{id}/change HTTP/1.1
+Authorization: Bearer <your API key>
+Idempotency-Key: upgrade-4821
+Content-Type: application/json
+
+{ "priceId": "…", "quantity": 3 }
+```
+
+Send `priceId`, `quantity` or both; what you leave out stays as it is. The price must be one of your plans, not
+archived, with an amount in the subscription's currency, which never changes.
+
+- A price that costs more per period, or more seats, applies at once: the difference for the rest of the period is
+  charged on the subscription's default card, and the answer, `200`, is the subscription with its new terms. From
+  monthly to yearly, the year starts that day, charged less the unused part of the month.
+- A cheaper price, fewer seats or a move to monthly waits for the renewal: the answer, `200`, shows it in
+  `scheduledPriceId` and `scheduledQuantity`, and your app is sent `subscription.updated`.
+- During a trial, a change applies at once and charges nothing.
+- `202` means the card's payment is waiting for the company to confirm it: the change applies then, and your app
+  learns it from `subscription.updated`.
+
+It is refused with `400` for a quantity the price does not allow; `402` when the card is declined or the subscription
+has none, and nothing changed; `404` for a subscription or price that is not yours; `409` for a suspended or canceled
+subscription, or while an earlier change awaits its payment; and `422` for a price that cannot be chosen.
+
+To set a coupon, send `PUT /api/v1/subscriptions/{id}/coupon` with `{ "couponCode": "SAVE10" }`; it replaces any
+other, and applies from the next bill for its periods. `DELETE /api/v1/subscriptions/{id}/coupon` removes it. A coupon
+that cannot apply is refused with `400` and the reason: unknown, archived, expired, used up, not for the product, or
+in another currency.
+
 ## Opening the customer area
 
 Your customers manage their subscriptions, bills and payment methods in Moneta's customer area, without a password.

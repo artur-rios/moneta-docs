@@ -1188,6 +1188,7 @@ Every answer carries the checkout as the page shows it, refusals included. The s
 | GET | /api/customer-area/receipts/{id} | Download a receipt | FR-CA-05 |
 | GET | /api/customer-area/details | Read name, email, country and tax number | FR-CA-06 |
 | PUT | /api/customer-area/details | Change name, country and tax number | FR-CA-06 |
+| GET | /api/customer-area/subscriptions/{id}/prices | The prices a subscription may move to | FR-SB-24 |
 | POST | /api/customer-area/subscriptions/{id}/change | Change plan or seats | FR-SB-20 – FR-SB-25 |
 | POST | /api/customer-area/subscriptions/{id}/cancel | Cancel | FR-SB-26 |
 | POST | /api/customer-area/subscriptions/{id}/uncancel | Undo a cancellation | FR-SB-27 |
@@ -1214,6 +1215,18 @@ its renewal, only while it is Trialing or Active and not canceling. `PUT /api/cu
 naming the field (UC-39 AF-02), and keeps a CPF or CNPJ for a customer in Brazil of a seller with invoices on, as the
 checkout does. Receipts, refunds and invoices join each bill in `GET /api/customer-area/bills`, and
 `GET /api/customer-area/receipts/{id}` answers, when UC-36, UC-33 and UC-34 create those records.
+
+A change of price or seats (UC-28) works the same from the customer area, the App API and the seller area. A move to a
+longer interval starts a new period that day, billed in full less what is unused of the current period, and anchors
+the renewals on that day; a move to a shorter interval waits for the renewal. Otherwise the price of a period, unit
+amount times quantity, decides: higher applies at once and bills the difference times the share of the period left,
+lower or equal waits for the renewal, and the current terms again drop what was scheduled. Only a percentage coupon
+reduces a change's bill, and a change's bill uses up none of the coupon's periods. In a trial every change applies at
+once and bills nothing. The bill (`reason` `Change`) is charged once, on the default method: declined, it is voided and
+the change is refused with `402`; pending, the answer is `202` and the change applies when the payment settles, a
+second change meanwhile being a `409`. A coupon set through the App API or the seller area applies from the next bill,
+for its periods, and counts a use; setting the coupon a subscription already has changes nothing. The seller area's
+endpoint gets its page with UC-40's customer page.
 
 ### 5.9 App API and Events
 

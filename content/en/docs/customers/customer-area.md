@@ -32,3 +32,19 @@ answer whatever you type, so nobody can learn there who is a customer: if the em
 the link arrives within a few minutes, in Portuguese when your billing country is Brazil and in English otherwise. If
 nothing arrives, check the address, or the spam folder. After five requests for one email, wait a few minutes before
 asking again.
+
+### Changing your plan or seats
+
+**Change plan**, on a subscription that is in its trial, active or past due, lists the seller's plans in the
+subscription's currency, yours marked as current, and for a plan priced per seat, the number of seats.
+
+- **A higher price, or more seats**, applies at once. Your card is charged the difference for the rest of the current
+  period, to the centavo or cent, and a percentage coupon takes its share of it.
+- **From monthly to yearly**, your year starts that day: you pay the year, less the unused part of the month you
+  already paid, and your subscription renews on that day of the month from then on.
+- **A lower price, fewer seats, or from yearly to monthly**, waits for your next renewal and shows as scheduled. Choosing
+  your current plan again cancels what was scheduled.
+- **During a trial**, any change applies at once, and nothing is charged until the trial ends.
+
+If the card is declined, or there is no card to charge, nothing changes and the page says so. If the card company
+takes a moment to confirm the payment, the change applies once it does.

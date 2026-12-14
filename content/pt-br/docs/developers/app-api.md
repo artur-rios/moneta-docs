@@ -103,6 +103,40 @@ Um checkout também termina enquanto o banco do cliente pede que ele confirme o 
 depois e o cartão for cobrado, o checkout continua terminado, nada é criado, e o Moneta registra que o pagamento deve
 ser devolvido integralmente ao cliente.
 
+## Mudando uma assinatura
+
+Seu app muda o preço de uma assinatura, os assentos ou os dois, com uma `Idempotency-Key` para repetir com segurança:
+
+```http
+POST /api/v1/subscriptions/{id}/change HTTP/1.1
+Authorization: Bearer <sua chave de API>
+Idempotency-Key: upgrade-4821
+Content-Type: application/json
+
+{ "priceId": "…", "quantity": 3 }
+```
+
+Envie `priceId`, `quantity` ou os dois; o que você deixar de fora continua como está. O preço precisa ser de um dos
+seus planos, não arquivado, com valor na moeda da assinatura, que nunca muda.
+
+- Um preço que custa mais por período, ou mais assentos, vale na hora: a diferença do resto do período é cobrada no
+  cartão principal da assinatura, e a resposta, `200`, é a assinatura com os novos termos. De mensal para anual, o ano
+  começa naquele dia, cobrado menos a parte não usada do mês.
+- Um preço mais barato, menos assentos ou a mudança para mensal espera a renovação: a resposta, `200`, mostra a mudança
+  em `scheduledPriceId` e `scheduledQuantity`, e seu app recebe `subscription.updated`.
+- Durante o período de teste, uma mudança vale na hora e não cobra nada.
+- `202` quer dizer que o pagamento do cartão espera a confirmação da empresa: a mudança vale então, e seu app fica
+  sabendo por `subscription.updated`.
+
+Ela é recusada com `400` para uma quantidade que o preço não permite; `402` quando o cartão é recusado ou a assinatura
+não tem cartão, e nada mudou; `404` para uma assinatura ou preço que não é seu; `409` para uma assinatura suspensa ou
+cancelada, ou enquanto uma mudança anterior espera o pagamento; e `422` para um preço que não pode ser escolhido.
+
+Para definir um cupom, envie `PUT /api/v1/subscriptions/{id}/coupon` com `{ "couponCode": "SAVE10" }`; ele substitui
+qualquer outro e vale a partir da próxima cobrança, pelos períodos dele. `DELETE /api/v1/subscriptions/{id}/coupon`
+o remove. Um cupom que não pode valer é recusado com `400` e o motivo: desconhecido, arquivado, expirado, esgotado, não
+vale para o produto, ou em outra moeda.
+
 ## Abrindo a área do cliente
 
 Seus clientes gerenciam assinaturas, cobranças e formas de pagamento na área do cliente do Moneta, sem senha. Quando um
