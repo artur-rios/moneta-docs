@@ -137,6 +137,22 @@ qualquer outro e vale a partir da próxima cobrança, pelos períodos dele. `DEL
 o remove. Um cupom que não pode valer é recusado com `400` e o motivo: desconhecido, arquivado, expirado, esgotado, não
 vale para o produto, ou em outra moeda.
 
+## Cancelando uma assinatura
+
+Envie `POST /api/v1/subscriptions/{id}/cancel`, com uma `Idempotency-Key`, e `{ "timing": "AtPeriodEnd" }`, o padrão
+quando você não envia corpo, ou `{ "timing": "Immediately" }`. A resposta, `200`, é a assinatura.
+
+- **No fim do período**, `cancelAtPeriodEnd` passa a `true` e seu app recebe `subscription.updated`. A assinatura
+  mantém `givesAccess` até `currentPeriodEnd`, e então fica `Canceled`.
+- **Na hora**, a assinatura fica `Canceled` agora e as cobranças abertas dela são anuladas.
+- Quando ela fica `Canceled`, seu app recebe `subscription.canceled` e o cliente, um e-mail.
+- Uma assinatura `Suspended` é cancelada na hora, seja qual for o momento pedido.
+
+`POST /api/v1/subscriptions/{id}/uncancel` desfaz um cancelamento no fim do período até o período acabar, e seu app
+recebe `subscription.updated`. Os dois são recusados com `404` para uma assinatura que não é sua, e `409` para uma já
+`Canceled`. Desfazer sem cancelamento a desfazer, ou depois do fim do período, também é `409`, assim como cancelar
+enquanto um pagamento da assinatura está sendo confirmado: envie de novo em alguns minutos.
+
 ## Abrindo a área do cliente
 
 Seus clientes gerenciam assinaturas, cobranças e formas de pagamento na área do cliente do Moneta, sem senha. Quando um

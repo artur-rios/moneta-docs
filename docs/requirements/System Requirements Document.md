@@ -1228,6 +1228,15 @@ second change meanwhile being a `409`. A coupon set through the App API or the s
 for its periods, and counts a use; setting the coupon a subscription already has changes nothing. The seller area's
 endpoint gets its page with UC-40's customer page.
 
+A cancellation (UC-29) works the same from the customer area, the App API and the seller area, and its `timing` is
+`AtPeriodEnd` when the body is left out. At the end of the period the subscription keeps its access, `CanceledAt`
+stays empty and `currentPeriodEnd` says when it ends; the renewal job then ends it as for UC-26 AF-04. At once, or for
+a Suspended subscription whoever asks, it ends through that same path: open bills voided, `subscription.canceled`, the
+email. A payment of an open bill still being settled holds it back with `409` (FR-GW-16), as an undo with nothing to
+undo, after the period, or of a Canceled subscription is. A customer of a suspended seller can still cancel. Nothing
+is refunded until UC-33 grants refunds within 7 days. The seller area's endpoints get their page with UC-40's
+customer page.
+
 ### 5.9 App API and Events
 
 | Method | Path | Description | Requirement |

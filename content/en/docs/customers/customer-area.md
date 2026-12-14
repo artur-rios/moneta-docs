@@ -48,3 +48,16 @@ subscription's currency, yours marked as current, and for a plan priced per seat
 
 If the card is declined, or there is no card to charge, nothing changes and the page says so. If the card company
 takes a moment to confirm the payment, the change applies once it does.
+
+### Canceling your subscription
+
+**Cancel subscription** asks when:
+
+- **At the end of the period**, the default: you keep using what you paid for until the period ends, and nothing more
+  is charged. Until then, the subscription shows the day it ends, and **Undo cancellation** takes it back, so it renews
+  as before.
+- **Now**: the subscription ends at once, and any bill still open is dropped.
+
+A suspended subscription has no access left to keep, so it can only be canceled now. Either way you get an email when
+it ends. If a payment of the subscription is still being confirmed, wait a few minutes and try again; nothing changes
+until then. A canceled subscription cannot be restarted: buy it again from the seller's app.

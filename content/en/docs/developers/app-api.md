@@ -136,6 +136,22 @@ other, and applies from the next bill for its periods. `DELETE /api/v1/subscript
 that cannot apply is refused with `400` and the reason: unknown, archived, expired, used up, not for the product, or
 in another currency.
 
+## Canceling a subscription
+
+Send `POST /api/v1/subscriptions/{id}/cancel`, with an `Idempotency-Key`, and `{ "timing": "AtPeriodEnd" }`, the
+default when you send no body, or `{ "timing": "Immediately" }`. The answer, `200`, is the subscription.
+
+- **At the end of the period**, `cancelAtPeriodEnd` becomes `true` and your app is sent `subscription.updated`. The
+  subscription keeps `givesAccess` until `currentPeriodEnd`, then becomes `Canceled`.
+- **At once**, the subscription is `Canceled` now and its open bills are voided.
+- When it becomes `Canceled`, your app is sent `subscription.canceled` and the customer an email.
+- A `Suspended` subscription is canceled at once, whatever the timing.
+
+`POST /api/v1/subscriptions/{id}/uncancel` undoes a cancellation at the end of the period until the period ends, and
+your app is sent `subscription.updated`. Both are refused with `404` for a subscription that is not yours, and `409`
+for one already `Canceled`. An undo with no cancellation to undo, or after the period ended, is also `409`, and so is
+a cancellation while one of the subscription's payments is being confirmed: send it again in a few minutes.
+
 ## Opening the customer area
 
 Your customers manage their subscriptions, bills and payment methods in Moneta's customer area, without a password.
