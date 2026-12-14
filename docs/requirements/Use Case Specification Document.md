@@ -1474,6 +1474,7 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | AF-05 | The seller is suspended | No retry, reminder, suspension or cancellation runs until the seller is reactivated |
 | AF-06 | An Owner or Admin cancels the suspended subscription earlier | It is Canceled at once (UC-29) |
 | AF-07 | Hermes does not accept an email | The email is retried; the change it announces is not held back |
+| AF-08 | A charge's outcome is still unknown when a retry or the end of the suspension period comes due | The retry or the cancellation waits until the charge settles (FR-GW-16); a charge then paid while Suspended makes the subscription Active with a new period starting that day (BR-36) |
 
 ---
 

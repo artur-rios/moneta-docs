@@ -59,11 +59,17 @@ carries `givesAccess`: grant access while it is `true`, which it is for `Trialin
 | `bill.paid` and `subscription.renewed` | A period's bill is paid: the subscription is `Active` in its new period |
 | `payment.failed` | A charge failed: one event per card tried, with `failureKind` (`Decline` or `CompanyFailure`) and `failureReason` |
 | `subscription.past_due` | No saved card paid the bill: the subscription is `PastDue` in the period it owes, and the customer was emailed a link to pay |
-| `subscription.canceled` | A subscription set to cancel at the end of its period reached it |
+| `subscription.reactivated` | A `PastDue` or `Suspended` subscription's bill was paid: it is `Active` again, after `bill.paid` and `subscription.renewed` |
+| `subscription.suspended` | The bill was still unpaid 14 days after its due date: the subscription is `Suspended` and `givesAccess` is `false` |
+| `subscription.canceled` | A subscription set to cancel at the end of its period reached it, or a suspended one reached the end of the seller's suspension period |
 
 A renewal charges the default card, then the backup at once. When the payment company's answer is lost, the renewal
 waits until Moneta learns whether the card was charged, and only then tries the backup; the subscription stays `Active`
 meanwhile.
+
+A failed renewal is retried 1, 3 and 7 days after the first failure, each time on the default card and then the
+backup, and each failed charge sends `payment.failed`. A suspended subscription is charged again only when the customer
+pays its bill, which starts a new period on the day of payment.
 
 ## Retries and resending
 

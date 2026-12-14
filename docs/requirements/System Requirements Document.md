@@ -793,6 +793,8 @@ No other card data is stored (FR-PM-04).
 | Bill.DueAt | timestamptz | Required | The due date |
 | Bill.State | text | Required: Open, Paid or Void | |
 | Bill.PaidAt | timestamptz | Set when paid | |
+| Bill.Attempts | integer | Required, default 0 | How many times a subscription's bill was charged on its methods: 1 for the renewal, then each retry (FR-SB-11) |
+| Bill.NextRetryAt | timestamptz | Optional | When the next retry is due: 1, 3 and 7 days after the first failure, then none (FR-SB-11) |
 | Bill.PeriodStart, Bill.PeriodEnd | timestamptz | For a subscription's bill; a Renewal bill unique with its SubscriptionId and PeriodStart | The period paid for; the uniqueness keeps two scheduler instances from billing a period twice (UC-26 AF-09) |
 | BillLine.BillId | bigint | Required | The bill |
 | BillLine.Description | text | Required, at most 300 characters | The price, proration or discount |
@@ -810,7 +812,7 @@ No other card data is stored (FR-PM-04).
 | Payment.State | text | Required: Pending, Succeeded or Failed | |
 | Payment.FailureKind | text | Optional: Decline or CompanyFailure | FR-GW-14 |
 | Payment.FailureReason | text | Optional, at most 500 characters | The company's reason |
-| Payment.Attempt | integer | Required, from 1 | Retry number (FR-SB-11) |
+| Payment.Attempt | integer | Required, from 1; unique with BillId and PaymentMethodId when a method is set | Retry number (FR-SB-11); the uniqueness keeps two scheduler instances from charging one method twice in an attempt |
 | Payment.ConfirmedBy | uuid | Manual Pix only | The member who confirmed or rejected it (FR-CK-20) |
 | Payment.CreatedAt, Payment.SettledAt | timestamptz | | |
 | Payment.RefundDueAt | timestamptz | Set when the payment succeeded after its checkout expired or was canceled | It is refunded in full automatically (FR-CK-30) |
