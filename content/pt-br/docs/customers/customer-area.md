@@ -31,3 +31,19 @@ para qualquer e-mail, para que ninguém descubra por ela quem é cliente: se o e
 link chega em alguns minutos, em português quando seu país de cobrança é o Brasil e em inglês nos outros casos. Se nada
 chegar, confira o endereço, ou a pasta de spam. Depois de cinco pedidos para um e-mail, aguarde alguns minutos antes de
 pedir de novo.
+
+### Mudando seu plano ou seus assentos
+
+**Mudar plano**, numa assinatura em período de teste, ativa ou com pagamento atrasado, lista os planos do vendedor na
+moeda da assinatura, o seu marcado como atual, e, num plano cobrado por assento, o número de assentos.
+
+- **Um preço maior, ou mais assentos**, vale na hora. Seu cartão é cobrado pela diferença do resto do período atual, ao
+  centavo, e um cupom de porcentagem desconta a parte dele.
+- **De mensal para anual**, seu ano começa naquele dia: você paga o ano, menos a parte não usada do mês que já pagou, e
+  sua assinatura passa a renovar naquele dia do mês.
+- **Um preço menor, menos assentos, ou de anual para mensal**, espera a próxima renovação e aparece como agendado.
+  Escolher de novo seu plano atual cancela o que estava agendado.
+- **Durante o período de teste**, qualquer mudança vale na hora, e nada é cobrado até o teste acabar.
+
+Se o cartão for recusado, ou não houver cartão para cobrar, nada muda e a página avisa. Se a empresa do cartão demorar
+a confirmar o pagamento, a mudança vale quando ela confirmar.
