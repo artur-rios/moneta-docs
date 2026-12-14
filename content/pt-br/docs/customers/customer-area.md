@@ -8,6 +8,15 @@ A área do cliente mostra suas assinaturas com plano, preço, próxima cobrança
 pagamentos, reembolsos e recibos, que você pode baixar. Lá você muda seu nome, país de cobrança e CPF ou CNPJ, e faz
 nas assinaturas as mudanças que o vendedor permite.
 
+Cada assinatura mostra seu estado, preço e assentos, o cupom, se houver, a data e o valor da próxima cobrança, uma
+mudança que você agendou para a renovação, e o cartão em que é cobrada, com um cartão reserva se você escolheu um. Uma
+assinatura cancelada, ou com pagamento atrasado, não mostra próxima cobrança. Cada cobrança mostra valor, vencimento e
+estado, e os pagamentos feitos para ela.
+
+Mudar seu país de cobrança não muda a moeda das suas assinaturas: elas continuam cobrando na moeda em que começaram, e
+só novas compras seguem o novo país. Um CPF ou CNPJ é conferido quando você salva, e um campo recusado diz o motivo. A
+área segue o idioma do seu navegador, português ou inglês, e você pode trocá-lo no topo, ao lado de **Sair**.
+
 Você entra nela só por um link, nunca com senha: o app do vendedor a abre para você, ou você pede um link com seu
 e-mail na página da área do cliente do vendedor, e ele chega por e-mail. Um link funciona uma vez, por 15 minutos. A
 sessão que ele abre termina após 30 minutos sem uso, ou quando você sai.
