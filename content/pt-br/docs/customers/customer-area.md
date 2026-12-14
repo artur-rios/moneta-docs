@@ -47,3 +47,15 @@ moeda da assinatura, o seu marcado como atual, e, num plano cobrado por assento,
 
 Se o cartão for recusado, ou não houver cartão para cobrar, nada muda e a página avisa. Se a empresa do cartão demorar
 a confirmar o pagamento, a mudança vale quando ela confirmar.
+
+### Cancelando sua assinatura
+
+**Cancelar assinatura** pergunta quando:
+
+- **No fim do período**, o padrão: você continua usando o que pagou até o período acabar, e nada mais é cobrado. Até lá,
+  a assinatura mostra o dia em que termina, e **Desfazer cancelamento** a traz de volta, para renovar como antes.
+- **Agora**: a assinatura termina na hora, e qualquer cobrança ainda aberta é descartada.
+
+Uma assinatura suspensa não tem mais acesso a manter, então só pode ser cancelada agora. Nos dois casos você recebe um
+e-mail quando ela termina. Se um pagamento da assinatura ainda estiver sendo confirmado, aguarde alguns minutos e tente
+de novo; nada muda até lá. Uma assinatura cancelada não pode ser reiniciada: compre de novo pelo app do vendedor.
