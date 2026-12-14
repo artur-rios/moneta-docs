@@ -19,3 +19,10 @@ ficam só para consulta.
 
 Quando um campo é recusado, ele diz o motivo. Toda alteração fica no histórico de alterações do vendedor, com quem fez
 e quando.
+
+## Página de acesso dos seus clientes
+
+Abaixo das configurações, **Página de acesso dos seus clientes** dá o endereço onde seus clientes pedem por e-mail um
+link para a área do cliente, sem passar pelo seu app. Coloque um link para ela no seu site, no seu app ou nos seus
+e-mails. Seus apps também podem abrir a área do cliente direto para um cliente conectado: veja a
+[App API](../../developers/app-api/).
