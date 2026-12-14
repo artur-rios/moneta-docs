@@ -85,4 +85,21 @@ hours, you get the first checkout back and no second one is opened, even when bo
 key with a different request is refused with `422`. A refused request is not remembered, so you can correct it and
 send it again under the same key.
 
+### When a checkout ends
+
+A checkout your customer never pays ends at its `expiresAt`: within a minute, Moneta marks it `Expired` and sends your
+app `checkout.expired`.
+
+To end it sooner, for instance when the order is canceled on your side, send `POST /api/v1/checkouts/{id}/cancel`,
+with an `Idempotency-Key` to repeat it safely. The answer, `200`, is the checkout, `Canceled`, and your app is sent
+`checkout.canceled`. The cancellation is refused with:
+- `404` for a checkout that is not yours;
+- `409` for one already `Paid`, `Expired` or `Canceled`, one past its `expiresAt`, or one whose payment is still being
+  settled with the card company. A checkout the customer changed at the same moment is also answered `409`: send the
+  request again.
+
+A checkout also ends while the customer's bank is asking them to confirm the payment (3-D Secure). If they confirm it
+afterwards and the card is charged, the checkout stays ended, nothing is created, and Moneta records the payment as
+owed back to the customer in full.
+
 Every operation, with its schema, is in the [API reference](../api-reference/).

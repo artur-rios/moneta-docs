@@ -248,7 +248,7 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | UC-22: Authorize Pix Automático | Customer | FR-AU-13, FR-PL-12, FR-GW-02, FR-GW-07, FR-GW-08, FR-GW-12, FR-GW-13, FR-CK-09, FR-CK-10, FR-CK-16, FR-CK-17, FR-CK-21, FR-CK-22, FR-CK-23, FR-CK-25 |
 | UC-23: Pay with PayPal | Customer | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-05, FR-GW-07, FR-GW-10, FR-GW-12, FR-GW-13, FR-EV-05, FR-CK-08, FR-CK-09, FR-CK-18, FR-CK-22, FR-CK-23, FR-CK-24 |
 | UC-24: Pay by manual Pix and confirm it | Customer; Admin | FR-AU-05, FR-AU-13, FR-PL-12, FR-EV-05, FR-CK-19, FR-CK-20, FR-CK-22, FR-CK-23, FR-CK-31 |
-| UC-25: Expire or cancel a checkout | Scheduler; App | FR-AU-08, FR-EV-05, FR-CK-28, FR-CK-29, FR-CK-30, FR-EV-14 |
+| UC-25: Expire or cancel a checkout | Scheduler; App | FR-AU-08, FR-EV-05, FR-CK-21, FR-CK-28, FR-CK-29, FR-CK-30, FR-EV-14 |
 | UC-26: Renew a subscription | Scheduler | FR-PL-13, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-05, FR-GW-06, FR-GW-16, FR-EV-05, FR-EV-13, FR-CP-05, FR-SB-01, FR-SB-02, FR-SB-03, FR-SB-04, FR-SB-05, FR-SB-06, FR-SB-07, FR-SB-08, FR-SB-09, FR-PM-06, FR-EM-01, FR-EM-02, FR-EM-03, FR-EM-06, FR-EM-10 |
 | UC-27: Retry a failed renewal, suspend and end | Scheduler | FR-GW-06, FR-GW-13, FR-GW-14, FR-GW-16, FR-EV-05, FR-SB-01, FR-SB-10, FR-SB-11, FR-SB-12, FR-SB-13, FR-SB-14, FR-SB-15, FR-EM-07, FR-EM-08, FR-EM-10 |
 | UC-28: Change plan or seats | Customer; App; Admin | FR-AU-05, FR-AU-08, FR-AU-12, FR-EV-05, FR-CP-04, FR-CP-07, FR-CK-02, FR-SB-20, FR-SB-21, FR-SB-22, FR-SB-23, FR-SB-24, FR-SB-25, FR-SB-29, FR-SB-30, FR-SB-31, FR-EV-14 |
@@ -1348,24 +1348,25 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | **Name** | Expire or cancel a checkout |
 | **Actors** | Scheduler, App, Payment company |
 | **Description** | A checkout nobody paid ends at its expiry, or when the app that opened it cancels it |
-| **Preconditions** | The checkout is Open or Failed |
+| **Preconditions** | The checkout is unpaid: Open, Failed, or Processing while its payment waits for the customer's bank step or the company's confirmation (FR-CK-21) |
 | **Postconditions** | The checkout is Expired or Canceled; any open Pix charge of it is cancelled at its company; a payment confirmed afterwards is refunded |
 | **Business rules** | BR-27, BR-48, BR-57 |
-| **Requirements** | FR-AU-08, FR-EV-05, FR-CK-28, FR-CK-29, FR-CK-30, FR-EV-14 |
+| **Requirements** | FR-AU-08, FR-EV-05, FR-CK-21, FR-CK-28, FR-CK-29, FR-CK-30, FR-EV-14 |
 
 **Main Flow (expiry)**
 
 1. The scheduler, running every minute, finds the checkouts still unpaid past their expiry.
-2. For each, it marks the checkout Expired and, when the checkout has an open Pix charge, cancels it at its
-   payment company.
+2. For each, it marks the checkout Expired, voids its open bill and, when the checkout has an open Pix charge,
+   cancels it at its payment company.
 3. The API creates a `checkout.expired` event for the seller's apps.
 
 **Main Flow (cancellation by the app)**
 
-1. The app calls the App API to cancel an open checkout, with its API key.
-2. The API checks the key, and that the checkout belongs to the key's seller and is open.
-3. The API marks the checkout Canceled, cancels any open Pix charge at its company, and creates a
-   `checkout.canceled` event.
+1. The app calls the App API to cancel an unpaid checkout, with its API key.
+2. The API checks the key, and that the checkout belongs to the key's seller, is unpaid and is not past its
+   expiry.
+3. The API marks the checkout Canceled, voids its open bill, cancels any open Pix charge at its company, and
+   creates a `checkout.canceled` event.
 4. The App API answers with the canceled checkout.
 
 **Alternative Flows**
@@ -1374,10 +1375,10 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | --- | --- | --- |
 | AF-01 | The API key is missing, unknown or revoked | The App API answers 401 |
 | AF-02 | The checkout belongs to another seller, or does not exist | The App API answers 404 |
-| AF-03 | The checkout is Paid, Expired or Canceled | The App API answers 409 and changes nothing |
+| AF-03 | The checkout is Paid, Expired or Canceled, past its expiry, or Processing a payment whose outcome the company left unknown (UC-20 AF-16) | The App API answers 409 and changes nothing |
 | AF-04 | The app repeats the cancellation with the same idempotency key | The App API answers with the first result and does nothing else |
 | AF-05 | The company cannot be reached to cancel the open Pix charge | The checkout is still Expired or Canceled, and a payment the company confirms later is handled by AF-06 |
-| AF-06 | A payment is confirmed for the checkout after it expired or was canceled | The API refunds it in full automatically, and the customer is told by the refund's email |
+| AF-06 | A payment is confirmed for the checkout after it expired or was canceled, such as when the customer finishes their bank's step late | The checkout stays Expired or Canceled and nothing is created; the payment is recorded as owed back, and the API refunds it in full automatically, the customer being told by the refund's email |
 | AF-07 | The customer opens an Expired or Canceled checkout | The page shows its state and the way back to the app |
 
 ---
@@ -2132,7 +2133,7 @@ realize, as the [System Requirements Document](System%20Requirements%20Document.
 | UC-22: Authorize Pix Automático | FR-AU-13, FR-PL-12, FR-GW-02, FR-GW-07, FR-GW-08, FR-GW-12, FR-GW-13, FR-CK-09, FR-CK-10, FR-CK-16, FR-CK-17, FR-CK-21, FR-CK-22, FR-CK-23, FR-CK-25 | BR-01, BR-07, BR-09, BR-11, BR-14, BR-18, BR-22, BR-23, BR-28, BR-30 |
 | UC-23: Pay with PayPal | FR-AU-13, FR-PL-12, FR-GW-01, FR-GW-05, FR-GW-07, FR-GW-10, FR-GW-12, FR-GW-13, FR-EV-05, FR-CK-08, FR-CK-09, FR-CK-18, FR-CK-22, FR-CK-23, FR-CK-24 | BR-01, BR-07, BR-08, BR-09, BR-14, BR-16, BR-18, BR-28, BR-48 |
 | UC-24: Pay by manual Pix and confirm it | FR-AU-05, FR-AU-13, FR-PL-12, FR-EV-05, FR-CK-19, FR-CK-20, FR-CK-22, FR-CK-23, FR-CK-31 | BR-01, BR-05, BR-07, BR-15, BR-48 |
-| UC-25: Expire or cancel a checkout | FR-AU-08, FR-EV-05, FR-CK-28, FR-CK-29, FR-CK-30 | BR-27, BR-48, FR-EV-14 |
+| UC-25: Expire or cancel a checkout | FR-AU-08, FR-EV-05, FR-CK-21, FR-CK-28, FR-CK-29, FR-CK-30 | BR-27, BR-48, FR-EV-14 |
 | UC-26: Renew a subscription | FR-PL-13, FR-GW-01, FR-GW-02, FR-GW-03, FR-GW-04, FR-GW-05, FR-GW-06, FR-GW-16, FR-EV-05, FR-EV-13, FR-CP-05, FR-SB-01, FR-SB-02, FR-SB-03, FR-SB-04, FR-SB-05, FR-SB-06, FR-SB-07, FR-SB-08, FR-SB-09, FR-PM-06, FR-EM-01, FR-EM-02, FR-EM-03, FR-EM-06, FR-EM-10 | BR-07, BR-08, BR-09, BR-12, BR-24, BR-25, BR-30, BR-31, BR-32, BR-33, BR-48, BR-51 |
 | UC-27: Retry a failed renewal, suspend and end | FR-GW-06, FR-GW-13, FR-GW-14, FR-GW-16, FR-EV-05, FR-SB-01, FR-SB-10, FR-SB-11, FR-SB-12, FR-SB-13, FR-SB-14, FR-SB-15, FR-EM-07, FR-EM-08, FR-EM-10 | BR-14, BR-31, BR-34, BR-35, BR-36, BR-48 |
 | UC-28: Change plan or seats | FR-AU-05, FR-AU-08, FR-AU-12, FR-EV-05, FR-CP-04, FR-CP-07, FR-CK-02, FR-SB-20, FR-SB-21, FR-SB-22, FR-SB-23, FR-SB-24, FR-SB-25, FR-SB-29, FR-SB-30, FR-SB-31 | BR-01, BR-05, BR-17, BR-25, BR-37, BR-38, BR-39, BR-48, BR-49, BR-50, FR-EV-14 |
@@ -2171,8 +2172,10 @@ stateDiagram-v2
     Failed --> Processing : the customer tries again
     Open --> Expired : expiry passes (UC-25)
     Failed --> Expired : expiry passes (UC-25)
+    Processing --> Expired : expiry passes while the payment waits for the customer (UC-25)
     Open --> Canceled : app cancels it (UC-25)
     Failed --> Canceled : app cancels it (UC-25)
+    Processing --> Canceled : app cancels it while the payment waits for the customer (UC-25)
     Paid --> [*]
     Expired --> [*]
     Canceled --> [*]

@@ -319,7 +319,7 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-CK-18 | **(later release)** The UI shall show PayPal's own buttons, loaded from PayPal, and the API capture the payment once the customer approves it. | UC-23 |
 | FR-CK-19 | **(later release)** The API shall offer manual Pix only when it is on, the currency is BRL and no Pix payment account is available, with a BR Code carrying the seller's key, the amount and a reference the API generates. | UC-24 |
 | FR-CK-20 | **(later release)** The API shall keep a manual Pix payment Pending until an Owner or Admin confirms or rejects it from the list of pending manual Pix payments. | UC-24 |
-| FR-CK-21 | The API shall keep a checkout Open until a payment starts, Processing while a payment is pending, Paid when it succeeds, and Failed when it fails, from which the customer may try again until the checkout expires. | UC-20, UC-22 |
+| FR-CK-21 | The API shall keep a checkout Open until a payment starts, Processing while a payment is pending, Paid when it succeeds, and Failed when it fails, from which the customer may try again until the checkout expires; an unpaid checkout, which is one Open, Failed, or Processing while its payment waits for the customer's bank step or the company's confirmation, ends Expired or Canceled (FR-CK-28, FR-CK-29). | UC-20, UC-22, UC-25 |
 | FR-CK-22 | The API shall, when a payment starts on a checkout, use the seller's customer with that email or create one with the app's reference, so the card is saved to that customer at the company. | UC-19, UC-20, UC-21, UC-22, UC-23, UC-24 |
 | FR-CK-23 | The API shall, when a checkout for a plan is paid, create the subscription with the payment method used as its default. | UC-20, UC-21, UC-22, UC-23, UC-24 |
 | FR-CK-24 | The API shall, when a checkout for a one-off product is paid, record the paid bill. | UC-20, UC-21, UC-23 |
@@ -327,7 +327,7 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-CK-26 | **(later release)** The API shall start the trial of a customer who pays by Pix each period without a payment method, and email the first Pix charge before the trial ends. | UC-21 |
 | FR-CK-27 | The UI shall return the customer to the app's success address once the checkout is paid, and to its cancellation address when the customer leaves. | UC-20 |
 | FR-CK-28 | The scheduler shall expire a checkout still unpaid at its expiry, cancelling its open Pix charge at the company. | UC-25 |
-| FR-CK-29 | The App API shall cancel an open checkout. | UC-25 |
+| FR-CK-29 | The App API shall cancel an unpaid checkout (FR-CK-21) before its expiry. | UC-25 |
 | FR-CK-30 | The API shall refund in full, automatically, a payment confirmed for a checkout that had expired or was canceled. | UC-25 |
 | FR-CK-31 | **(later release)** The API shall record a manual Pix payment an Owner or Admin confirms after its checkout expired or was canceled, and show the seller that the money must be returned outside Moneta. | UC-24 |
 | FR-CK-32 | The UI shall ask for the billing country, which sets the currency, before it loads any card fields, and on `billing.card_currency_mismatch` tell the customer to choose Brazil as their billing country and pay in BRL (BR-55). | UC-20 |
@@ -811,6 +811,7 @@ No other card data is stored (FR-PM-04).
 | Payment.Attempt | integer | Required, from 1 | Retry number (FR-SB-11) |
 | Payment.ConfirmedBy | uuid | Manual Pix only | The member who confirmed or rejected it (FR-CK-20) |
 | Payment.CreatedAt, Payment.SettledAt | timestamptz | | |
+| Payment.RefundDueAt | timestamptz | Set when the payment succeeded after its checkout expired or was canceled | It is refunded in full automatically (FR-CK-30) |
 
 ### 4.12 Refund, Dispute, Receipt and Invoice
 
@@ -1201,7 +1202,7 @@ is opened (FR-SB-17).
 | GET | /api/v1/products | Products and prices not archived | FR-CT-10 |
 | POST | /api/v1/checkouts | Open a checkout | FR-CK-01 – FR-CK-05 |
 | GET | /api/v1/checkouts/{id} | Read a checkout | FR-CK-21 |
-| POST | /api/v1/checkouts/{id}/cancel | Cancel an open checkout | FR-CK-29 |
+| POST | /api/v1/checkouts/{id}/cancel | Cancel an unpaid checkout before its expiry | FR-CK-29 |
 | POST | /api/v1/customers | Create a customer | FR-CU-01 – FR-CU-03 |
 | GET | /api/v1/customers | Find customers by reference or email | FR-CU-03 |
 | GET | /api/v1/customers/{id} | A customer with subscriptions, bills and payments | FR-CU-03 |

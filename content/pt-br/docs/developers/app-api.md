@@ -86,4 +86,21 @@ em até 24 horas, recebe de volta o primeiro checkout e nenhum segundo é aberto
 tempo. A mesma chave com outra requisição é recusada com `422`. Uma requisição recusada não é lembrada, então você pode
 corrigi-la e enviá-la de novo com a mesma chave.
 
+### Quando um checkout termina
+
+Um checkout que o cliente nunca paga termina no seu `expiresAt`: em até um minuto, o Moneta o marca como `Expired` e
+envia `checkout.expired` ao seu app.
+
+Para terminá-lo antes, por exemplo quando o pedido é cancelado do seu lado, envie
+`POST /api/v1/checkouts/{id}/cancel`, com uma `Idempotency-Key` para repeti-lo com segurança. A resposta, `200`, é o
+checkout, `Canceled`, e seu app recebe `checkout.canceled`. O cancelamento é recusado com:
+- `404` para um checkout que não é seu;
+- `409` para um já `Paid`, `Expired` ou `Canceled`, um que passou do `expiresAt`, ou um cujo pagamento ainda está sendo
+  confirmado com a empresa do cartão. Um checkout que o cliente alterou no mesmo instante também recebe `409`: envie a
+  requisição de novo.
+
+Um checkout também termina enquanto o banco do cliente pede que ele confirme o pagamento (3-D Secure). Se ele confirmar
+depois e o cartão for cobrado, o checkout continua terminado, nada é criado, e o Moneta registra que o pagamento deve
+ser devolvido integralmente ao cliente.
+
 Toda operação, com seu esquema, está na [referência da API](../api-reference/).
