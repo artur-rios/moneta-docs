@@ -15,8 +15,8 @@ the roadmap below) and, from the foundation on, its website. The code is in
 > **Status:** M-01 to M-05 are built and run in development: the foundation, sellers and teams, payment setup
 > and catalogue, apps and checkout, and subscriptions with the customer area. M-06, refunds, disputes and
 > documents, has refunds by the seller and receipts done; its automatic refunds and disputes wait for the Stripe
-> package's 0.3.0 release. M-07 is under way; the first release goes to homologation and production after them (see
-> [Releases](#releases)).
+> package's 0.3.0 release. M-07, customers, privacy and insight, is done; the first release goes to homologation
+> and production once M-06 is (see [Releases](#releases)).
 
 ## What it does
 
@@ -130,7 +130,7 @@ Every milestone depends on Foundation and only on earlier milestones. No due dat
 | [M-04 — Apps and checkout](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/127) | Apps connect with API keys and signed webhooks and open checkouts, and customers pay by card through Stripe, 3-D Secure included; a Brazilian card pays in BRL only; fallback between accounts, never after a charge that may have gone through, is built and tested with fake gateways. Covers UC-13 through UC-15, UC-19, UC-20 and UC-25. | M-01, M-02, M-03 | 6 | 6 / 6 closed |
 | [M-05 — Subscriptions and the customer area](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/128) | Moneta renews, retries, suspends and ends subscriptions on its own, and customers reach their area from an app or by email to change plan or seats, cancel, pay an overdue bill and manage their payment methods. Covers UC-26 through UC-32 and UC-37 through UC-39. | M-01 to M-04 | 10 | 10 / 10 closed |
 | [M-06 — Refunds, disputes and documents](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/129) | Automatic refunds within 7 days and of the payments confirmed after their checkout ended (UC-25 records them as owed back), refunds by the seller, disputes from Stripe, and a receipt for every paid bill (its NFS-e comes in a later release). Covers UC-33 through UC-36. | M-01 to M-05 | 4 | 2 / 4 closed |
-| [M-07 — Customers, privacy and insight](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/130) | Finding and viewing customers, deleting a customer's personal data, deleting records past their retention, and the seller's reports and change history. Covers UC-40 through UC-44. | M-01 to M-06 | 5 | 4 / 5 closed |
+| [M-07 — Customers, privacy and insight](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/130) | Finding and viewing customers, deleting a customer's personal data, deleting records past their retention, and the seller's reports and change history. Covers UC-40 through UC-44. | M-01 to M-06 | 5 | 5 / 5 closed |
 | [Later releases](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/135) | Pix through Stripe (UC-21) and manual Pix (UC-11, UC-24), invoices through Tabularius (UC-12, and UC-36's invoice steps), PayPal (UC-23), Pix Automático (UC-22), and the Pagar.me and PagBank gateway packages. Built after the first release. | M-01 to M-07 | 6 | 0 / 6 closed |
 
 ## Releases
@@ -222,7 +222,7 @@ The System Requirements Document §1.2, *Releases*, lists the requirements of ea
 | [#42](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/42) | UC-41 — Delete a customer's personal data | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | done |
 | [#43](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/43) | UC-42 — Delete records past their retention | `moneta-api` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | done |
 | [#44](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/44) | UC-43 — See what was charged, what failed and what is due | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | done |
-| [#45](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/45) | UC-44 — Review the change history | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | planned |
+| [#45](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/45) | UC-44 — Review the change history | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | done |
 
 ### Later releases
 

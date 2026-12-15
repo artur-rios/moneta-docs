@@ -1156,6 +1156,13 @@ at most 200, and the subscriptions PastDue or Suspended now. `due` adds up, per 
 period and the renewals of the Trialing and Active subscriptions not canceling, for what they will charge at their
 terms then; by default today and the next 29 days.
 
+The change history (UC-44) is for every member too: newest first, at most 200 entries, with `more` when older ones
+match, filtered by `kind` of record (case ignored), `member` (a Heimdall identity) and days `from` and `to` (UTC); an
+unknown kind or a period ending before it starts is 400. Each entry names who made the change (their name and email
+while they are a member; neither for the platform admin or a former member), the record, and its values before and
+after as JSON. A member's change to a subscription (a cancellation, an undone cancellation, or a change of price,
+seats or coupon) is recorded once it succeeds, with the bill it charged; a change refused records nothing.
+
 Products (UC-16) are listed to any member, archived ones included with `archivedAt`, oldest first. Owners and Admins of
 an active seller create, change and archive them. A product's `kind` is `Plan` or `OneOff` in any case; a `PUT` that
 names another `kind` than the product's is refused with `400`, and one that leaves it out changes the name and
