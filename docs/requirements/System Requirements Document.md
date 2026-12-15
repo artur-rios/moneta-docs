@@ -1148,6 +1148,14 @@ is answered without changing anything (AF-06, §5.10).
 | GET | /api/sellers/{sellerId}/reports/due | Open bills and coming renewals | FR-RP-03 |
 | GET | /api/sellers/{sellerId}/history | The change history | FR-RP-05 |
 
+The reports (UC-43) are for every member. Their periods are UTC days, `from` and `to` both included as
+`yyyy-MM-dd`; one that ends before it starts is 400, and one with nothing in it answers empty figures. `charged`
+counts a payment on the day it succeeded and a refund on the day it did, per currency, `by` `Day` (the default) or
+`Month`, over the last 30 days by default. `failures` lists the payments that failed in the period, newest first and
+at most 200, and the subscriptions PastDue or Suspended now. `due` adds up, per currency, the open bills due in the
+period and the renewals of the Trialing and Active subscriptions not canceling, for what they will charge at their
+terms then; by default today and the next 29 days.
+
 Products (UC-16) are listed to any member, archived ones included with `archivedAt`, oldest first. Owners and Admins of
 an active seller create, change and archive them. A product's `kind` is `Plan` or `OneOff` in any case; a `PUT` that
 names another `kind` than the product's is refused with `400`, and one that leaves it out changes the name and
