@@ -12,9 +12,10 @@ the roadmap below) and, from the foundation on, its website. The code is in
 [moneta-api](https://git.techcraftsmen.net/artur-rios/moneta-api), the back end, and
 [moneta-ui](https://git.techcraftsmen.net/artur-rios/moneta-ui), the front end.
 
-> **Status:** the foundation ([#1](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/1)) is merged and
-> awaits its homologation and production setup; M-02, sellers and teams, and M-03, payment setup and catalogue, are
-> built; M-04, apps and checkout, is being built.
+> **Status:** M-01 to M-05 are built and run in development: the foundation, sellers and teams, payment setup
+> and catalogue, apps and checkout, and subscriptions with the customer area. M-06, refunds, disputes and
+> documents, is next, then M-07; the first release goes to homologation and production after them (see
+> [Releases](#releases)).
 
 ## What it does
 
@@ -116,13 +117,13 @@ Each use case has one issue, in this repository, whichever code repository its w
 foundation issue comes first. The Repositories column names the repositories each one touches; every use
 case also has a pull request here that marks it done and adds its pages to the website's documentation.
 In the backlog's Status column a use case is `planned`, then `done` once its pull requests are merged and its
-issue closed; the foundation is `merged` while its issue stays open for the owner's environment setup.
-Every milestone depends on Foundation and only on earlier milestones. No due dates or labels are assigned. The closed counts are as of creation; the
+issue closed.
+Every milestone depends on Foundation and only on earlier milestones. No due dates or labels are assigned. The closed counts are updated as use cases are done; the
 [milestones page](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestones) is the live view.
 
 | Milestone | Delivers | Depends on | Issues | Status |
 | --- | --- | --- | --- | --- |
-| [M-01 — Foundation](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/124) | The three repositories scaffolded, tested, checked by Jenkins and deployable: `moneta-api` with its database, scheduler, encrypted secrets, the clients of Heimdall and Hermes, and the payment-gateway interface from `ArturRios.Billing.Gateway` with Stripe's gateway package registered; `moneta-ui`, responsive, in Portuguese and English; and the website. Covers IR-01 through IR-27, except IR-23, which is Heimdall's. | — | 1 | 0 / 1 closed |
+| [M-01 — Foundation](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/124) | The three repositories scaffolded, tested, checked by Jenkins and deployable: `moneta-api` with its database, scheduler, encrypted secrets, the clients of Heimdall and Hermes, and the payment-gateway interface from `ArturRios.Billing.Gateway` with Stripe's gateway package registered; `moneta-ui`, responsive, in Portuguese and English; and the website. Covers IR-01 through IR-27, except IR-23, which is Heimdall's. | — | 1 | 1 / 1 closed |
 | [M-02 — Sellers and teams](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/125) | The platform admin invites sellers; invitees create their seller, invite their team as Owners, Admins and Viewers, and change its settings; the platform admin suspends and reactivates sellers. Needed [artur-rios/heimdall-api#341](https://git.techcraftsmen.net/artur-rios/heimdall-api/issues/341), delivered in heimdall-api 8.4.0. Covers UC-01 through UC-07. | M-01 | 7 | 7 / 7 closed |
 | [M-03 — Payment setup and catalogue](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/126) | Sellers connect and order their Stripe accounts and build their catalogue of products, prices and coupons. Covers UC-08 through UC-10 and UC-16 through UC-18. | M-01, M-02 | 6 | 6 / 6 closed |
 | [M-04 — Apps and checkout](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/127) | Apps connect with API keys and signed webhooks and open checkouts, and customers pay by card through Stripe, 3-D Secure included; a Brazilian card pays in BRL only; fallback between accounts, never after a charge that may have gone through, is built and tested with fake gateways. Covers UC-13 through UC-15, UC-19, UC-20 and UC-25. | M-01, M-02, M-03 | 6 | 6 / 6 closed |
@@ -152,7 +153,7 @@ The System Requirements Document §1.2, *Releases*, lists the requirements of ea
 
 | Issue | Work | Repositories | Spec | Status |
 | --- | --- | --- | --- | --- |
-| [#1](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/1) | Project scaffold and initial infrastructure | `moneta-api`, `moneta-ui`, `moneta-docs` | [Operations & Infrastructure](docs/requirements/Operations%20%26%20Infrastructure%20Document.md) | merged |
+| [#1](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/1) | Project scaffold and initial infrastructure | `moneta-api`, `moneta-ui`, `moneta-docs` | [Operations & Infrastructure](docs/requirements/Operations%20%26%20Infrastructure%20Document.md) | done |
 
 ### M-02 — Sellers and teams
 
