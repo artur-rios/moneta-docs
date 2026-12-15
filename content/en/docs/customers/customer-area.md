@@ -81,7 +81,8 @@ canceled can no longer be paid: buy again from the seller's app.
 it is saved with the company, which gives Moneta only a token, the brand, the last four digits and the expiry. If your
 bank asks you to confirm the card, its window opens, and the card is saved once you do. If the card is declined, nothing
 is saved and you can try another. A card issued in Brazil pays in reais only, so it cannot be saved for a subscription
-in dollars.
+in dollars. When your bank renews the card or gives it a new number, the payment company tells Moneta, which then shows
+and charges the card with its new details.
 
 **Payment methods** then chooses which saved card a subscription charges first and, if you like, a different card it
 charges when the first fails. Only cards that can still be charged are offered. A canceled subscription's methods no

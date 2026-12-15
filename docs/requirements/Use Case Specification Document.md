@@ -254,7 +254,7 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | UC-28: Change plan or seats | Customer; App; Admin | FR-AU-05, FR-AU-08, FR-AU-12, FR-EV-05, FR-CP-04, FR-CP-07, FR-CK-02, FR-SB-20, FR-SB-21, FR-SB-22, FR-SB-23, FR-SB-24, FR-SB-25, FR-SB-29, FR-SB-30, FR-SB-31, FR-EV-14 |
 | UC-29: Cancel a subscription or undo the cancellation | Customer; App; Admin | FR-AU-05, FR-AU-08, FR-AU-12, FR-EV-05, FR-CK-02, FR-SB-16, FR-SB-26, FR-SB-27, FR-SB-28, FR-SB-29, FR-EM-08, FR-EV-14 |
 | UC-30: Pay an overdue bill | Customer | FR-AU-12, FR-EV-05, FR-SB-17, FR-SB-18, FR-SB-19 |
-| UC-31: Add a payment method and choose the default and backup | Customer | FR-AU-12, FR-GW-15, FR-GW-17, FR-CK-33, FR-PM-01, FR-PM-02, FR-PM-03, FR-PM-04, FR-PM-05, FR-PM-06, FR-PM-10 |
+| UC-31: Add a payment method and choose the default and backup | Customer | FR-AU-12, FR-GW-15, FR-GW-17, FR-CK-33, FR-PM-01, FR-PM-02, FR-PM-03, FR-PM-04, FR-PM-05, FR-PM-06, FR-PM-10, FR-PM-11 |
 | UC-32: Remove a payment method | Customer | FR-AU-12, FR-PA-12, FR-PM-07, FR-PM-08, FR-PM-09 |
 | UC-33: Ask for a refund within 7 days | Customer | FR-AU-12, FR-EV-05, FR-RF-01, FR-RF-02, FR-RF-03, FR-RF-04, FR-RF-07, FR-RF-08, FR-RF-14, FR-IV-09, FR-EM-09 |
 | UC-34: Refund a payment | Admin | FR-AU-05, FR-GW-01, FR-EV-05, FR-RF-04, FR-RF-05, FR-RF-06, FR-RF-07, FR-RF-08, FR-IV-09, FR-EM-09 |
@@ -1612,7 +1612,7 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | **Preconditions** | The customer is in a customer session |
 | **Postconditions** | The new method is saved as the company's token; each subscription has a default method and, optionally, a different backup |
 | **Business rules** | BR-01, BR-12, BR-13, BR-55 |
-| **Requirements** | FR-AU-12, FR-GW-15, FR-GW-17, FR-CK-33, FR-PM-01, FR-PM-02, FR-PM-03, FR-PM-04, FR-PM-05, FR-PM-06, FR-PM-10 |
+| **Requirements** | FR-AU-12, FR-GW-15, FR-GW-17, FR-CK-33, FR-PM-01, FR-PM-02, FR-PM-03, FR-PM-04, FR-PM-05, FR-PM-06, FR-PM-10, FR-PM-11 |
 
 **Main Flow**
 
@@ -1645,6 +1645,7 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | AF-08 | The card was issued in Brazil and a subscription it would pay is in USD | The gateway reports `billing.card_currency_mismatch`; nothing is saved (FR-PM-10), it is a decline, not a company failure (FR-GW-15), and the page tells the customer the card can pay only in BRL |
 | AF-09 | The company asks for 3-D Secure while saving the card | The UI runs the step; the card is stored only once the confirmation completes, from the company's notification or read back when the customer returns (FR-GW-17) |
 | AF-10 | The customer sets a card issued in Brazil as the default or backup of a subscription in USD | The API refuses it (FR-PM-05); the page says why |
+| AF-11 | The company reports a saved card updated, such as with a new expiry or number | The API reads the card at the company and stores its new brand, last four digits, expiry and issuing country (FR-PM-11); one the company no longer holds is marked unusable as UC-32 AF-01 does; when the company cannot be reached, the company sends the report again |
 
 ---
 
@@ -2141,7 +2142,7 @@ realize, as the [System Requirements Document](System%20Requirements%20Document.
 | UC-28: Change plan or seats | FR-AU-05, FR-AU-08, FR-AU-12, FR-EV-05, FR-CP-04, FR-CP-07, FR-CK-02, FR-SB-20, FR-SB-21, FR-SB-22, FR-SB-23, FR-SB-24, FR-SB-25, FR-SB-29, FR-SB-30, FR-SB-31 | BR-01, BR-05, BR-17, BR-25, BR-37, BR-38, BR-39, BR-48, BR-49, BR-50, FR-EV-14 |
 | UC-29: Cancel a subscription or undo the cancellation | FR-AU-05, FR-AU-08, FR-AU-12, FR-EV-05, FR-CK-02, FR-SB-16, FR-SB-26, FR-SB-27, FR-SB-28, FR-SB-29, FR-EM-08 | BR-01, BR-05, BR-36, BR-39, BR-48, BR-49, FR-EV-14 |
 | UC-30: Pay an overdue bill | FR-AU-12, FR-EV-05, FR-SB-17, FR-SB-18, FR-SB-19 | BR-01, BR-34, BR-36, BR-48 |
-| UC-31: Add a payment method and choose the default and backup | FR-AU-12, FR-GW-15, FR-GW-17, FR-CK-33, FR-PM-01, FR-PM-02, FR-PM-03, FR-PM-04, FR-PM-05, FR-PM-06, FR-PM-10 | BR-01, BR-12, BR-13, BR-55 |
+| UC-31: Add a payment method and choose the default and backup | FR-AU-12, FR-GW-15, FR-GW-17, FR-CK-33, FR-PM-01, FR-PM-02, FR-PM-03, FR-PM-04, FR-PM-05, FR-PM-06, FR-PM-10, FR-PM-11 | BR-01, BR-12, BR-13, BR-55 |
 | UC-32: Remove a payment method | FR-AU-12, FR-PA-12, FR-PM-07, FR-PM-08, FR-PM-09 | BR-01 |
 | UC-33: Ask for a refund within 7 days | FR-AU-12, FR-EV-05, FR-RF-01, FR-RF-02, FR-RF-03, FR-RF-04, FR-RF-07, FR-RF-08, FR-RF-14, FR-IV-09, FR-EM-09 | BR-01, BR-40, BR-44, BR-48 |
 | UC-34: Refund a payment | FR-AU-05, FR-GW-01, FR-EV-05, FR-RF-04, FR-RF-05, FR-RF-06, FR-RF-07, FR-RF-08, FR-IV-09, FR-EM-09 | BR-05, BR-08, BR-41, BR-44, BR-48 |
