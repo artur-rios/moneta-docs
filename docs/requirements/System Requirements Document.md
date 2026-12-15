@@ -1237,8 +1237,11 @@ Every other customer-area endpoint answers a customer session alone: `401` witho
 for a member's or an app's token. A subscription shows its next charge's date and amount, at the terms scheduled for
 its renewal, only while it is Trialing or Active and not canceling. `PUT /api/customer-area/details` answers `400`
 naming the field (UC-39 AF-02), and keeps a CPF or CNPJ for a customer in Brazil of a seller with invoices on, as the
-checkout does. Receipts, refunds and invoices join each bill in `GET /api/customer-area/bills`, and
-`GET /api/customer-area/receipts/{id}` answers, when UC-36, UC-33 and UC-34 create those records.
+checkout does. In `GET /api/customer-area/bills`, each bill names its receipt (`receiptId`, `receiptNumber`) and each
+payment lists its refunds; `GET /api/customer-area/receipts/{id}` answers a receipt as of payment, `404` for another
+customer's. The scheduler's `issue-receipts` job issues the receipts of the bills paid since its last run, in the order
+they were paid, and emails each; a receipt saved meanwhile under the same number makes the bill wait for the next run.
+Invoices join the bills in a later release.
 
 A change of price or seats (UC-28) works the same from the customer area, the App API and the seller area. A move to a
 longer interval starts a new period that day, billed in full less what is unused of the current period, and anchors
