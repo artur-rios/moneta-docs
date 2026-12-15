@@ -1134,7 +1134,7 @@ is answered without changing anything (AF-06, §5.10).
 | GET | /api/sellers/{sellerId}/customers | Search customers by part of their email, name or reference (`?search=`), ignoring case; the newest first, at most 100 | FR-CU-04 |
 | GET | /api/sellers/{sellerId}/customers/{id} | A customer with subscriptions, and bills with their payments, refunds and receipt | FR-CU-04 |
 | GET | /api/sellers/{sellerId}/customers/{id}/export | Export a customer's data as one JSON file (`customer-{id}.json`): details, subscriptions, bills, payments, refunds, receipts and saved methods, never a method's token | FR-CU-05 |
-| POST | /api/sellers/{sellerId}/customers/{id}/erase | Delete a customer's personal data | FR-CU-06 – FR-CU-08 |
+| POST | /api/sellers/{sellerId}/customers/{id}/erase | Delete a customer's personal data, with the copies their checkouts hold; 409 when already deleted or while a payment of theirs is being confirmed | FR-CU-06 – FR-CU-08 |
 | GET | /api/sellers/{sellerId}/subscriptions | List subscriptions | FR-RP-02 |
 | POST | /api/sellers/{sellerId}/subscriptions/{id}/change | Change price, seats or coupon | FR-SB-20 – FR-SB-25 |
 | POST | /api/sellers/{sellerId}/subscriptions/{id}/cancel | Cancel at period end or at once | FR-SB-16, FR-SB-26, FR-SB-28 |
