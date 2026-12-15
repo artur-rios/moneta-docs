@@ -1574,7 +1574,11 @@ flowchart TD
 ```
 
 - Nothing is deleted that tax law requires to keep: fiscal records outlive a customer's personal data, and
-  are deleted only when the seller's retention period has passed (FR-CU-07, FR-CU-09).
+  are deleted only when the seller's retention period has passed (FR-CU-07, FR-CU-09). The period counts
+  from 1 January (UTC) after the year a record was made, a bill's year being that of its due date; a bill
+  goes with its lines, payments, refunds, receipt and checkout once every one of them has passed it, and an
+  open bill is kept. A customer goes once created before it with no bill, no subscription and no saved
+  method still held by a company left (FR-CU-10).
 - A price used by a checkout is never changed or deleted; it can only be archived (FR-CT-07, FR-CT-08).
 - A Canceled subscription is never resumed; the customer buys again (FR-SB-29).
 - A seller is never deleted in the first version; the platform admin suspends it (FR-PL-11).
