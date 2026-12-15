@@ -1131,9 +1131,9 @@ is answered without changing anything (AF-06, §5.10).
 | GET | /api/sellers/{sellerId}/coupons | List coupons | FR-CP-01 |
 | POST | /api/sellers/{sellerId}/coupons | Create a coupon | FR-CP-01, FR-CP-02 |
 | POST | /api/sellers/{sellerId}/coupons/{id}/archive | Archive a coupon | FR-CP-03 |
-| GET | /api/sellers/{sellerId}/customers | Search customers | FR-CU-04 |
-| GET | /api/sellers/{sellerId}/customers/{id} | A customer with subscriptions, bills and payments | FR-CU-04 |
-| GET | /api/sellers/{sellerId}/customers/{id}/export | Export a customer's data | FR-CU-05 |
+| GET | /api/sellers/{sellerId}/customers | Search customers by part of their email, name or reference (`?search=`), ignoring case; the newest first, at most 100 | FR-CU-04 |
+| GET | /api/sellers/{sellerId}/customers/{id} | A customer with subscriptions, and bills with their payments, refunds and receipt | FR-CU-04 |
+| GET | /api/sellers/{sellerId}/customers/{id}/export | Export a customer's data as one JSON file (`customer-{id}.json`): details, subscriptions, bills, payments, refunds, receipts and saved methods, never a method's token | FR-CU-05 |
 | POST | /api/sellers/{sellerId}/customers/{id}/erase | Delete a customer's personal data | FR-CU-06 – FR-CU-08 |
 | GET | /api/sellers/{sellerId}/subscriptions | List subscriptions | FR-RP-02 |
 | POST | /api/sellers/{sellerId}/subscriptions/{id}/change | Change price, seats or coupon | FR-SB-20 – FR-SB-25 |
@@ -1333,7 +1333,7 @@ page for it comes with UC-40's customer page.
 | GET | /api/v1/checkouts/{id} | Read a checkout | FR-CK-21 |
 | POST | /api/v1/checkouts/{id}/cancel | Cancel an unpaid checkout before its expiry | FR-CK-29 |
 | POST | /api/v1/customers | Create a customer | FR-CU-01 – FR-CU-03 |
-| GET | /api/v1/customers | Find customers by reference or email | FR-CU-03 |
+| GET | /api/v1/customers | Find customers by `email` (ignoring case) or `reference`; 400 with neither. Read their records by identifier | FR-CU-03 |
 | GET | /api/v1/customers/{id} | A customer with subscriptions, bills and payments | FR-CU-03 |
 | POST | /api/v1/customers/{id}/session-links | Create a customer-area session link | FR-CA-01 |
 | GET | /api/v1/subscriptions/{id} | Read a subscription, with whether it gives access | FR-EV-13 |
