@@ -847,6 +847,8 @@ A card being added (UC-31) is a MethodSetup until the company confirms it:
 | Refund.State | text | Required: Pending, Succeeded or Failed | FR-RF-08 |
 | Refund.RequestedBy | text | Required | The customer, a member's identity, or the API (FR-CK-30) |
 | Refund.CompanyReference | text | Optional | The company's identifier |
+| Refund.IdempotencyKey | uuid | Required, unique | Sent to the company with the refund, and again when its answer is lost (FR-GW-06) |
+| Refund.CreatedAt, Refund.AskedAt, Refund.SettledAt | timestamptz | CreatedAt and AskedAt required | When it was made, when its company was last asked for it, and when it became Succeeded or Failed |
 | Dispute.Id | bigint | Primary key | Internal key |
 | Dispute.PublicId | uuid | Required, unique | Exposed identifier |
 | Dispute.PaymentId | bigint | Required, unique | At most one per payment |
@@ -1301,6 +1303,23 @@ MethodUpdated notification, such as Stripe's card updater giving a card a new ex
 card at the company and store its new brand, last four digits, expiry and issuing country (UC-31 AF-11, FR-PM-11): a
 card the company no longer holds is marked unusable as above, and when the company cannot be reached the notification
 is answered `503` for the company to send it again. A removed or unusable card is left as it is. Pix Automático mandates are canceled with FR-PM-08's later release.
+
+Refunding a payment (UC-34) is `POST /api/sellers/{sellerId}/payments/{id}/refunds`, for Owners and Admins. Its
+`amount`, in the minor units of the payment's currency, is left out to refund whatever remains. It answers `201` once
+the company returned the money and `202` while the company confirms it; `400` for an amount of zero or less or past
+what remains, or a payment with nothing left to refund (AF-01); `404` for a payment of another seller (AF-06); `409`
+while another refund of the payment is Pending, one at a time; `422` past a Pix payment's 90 days (AF-02) or when the
+company refuses or fails the refund (AF-04), a refused one being kept as Failed; and `503` when the company did not
+act, nothing being refunded and the member free to try again (AF-03). The refund is written Pending with its
+idempotency key before the company is asked (FR-GW-06): when the company's answer is lost, the `settle-refunds`
+scheduler job asks again with the same key every 5 minutes, for 23 hours, within the company's key lifetime. The
+company's refund notifications settle it (FR-RF-08), a failure after a success included, as when the bank returns the
+money: the app gets `refund.succeeded` or `refund.failed`, the customer an email when the money is returned
+(FR-EM-09), and a member's refund enters the change history (FR-RP-04). A notification naming a refund Moneta did not
+ask for is acted on by no one, unless a refund of that account was asked in the last 10 minutes and still awaits its
+answer: it is then answered `503`, for the company to send it again. The same job refunds in full each payment
+confirmed after its checkout ended (FR-CK-30), once: one its company refuses is left to the seller. The seller area's
+page for it comes with UC-40's customer page.
 
 ### 5.9 App API and Events
 
