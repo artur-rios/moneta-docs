@@ -12,10 +12,10 @@ the roadmap below) and, from the foundation on, its website. The code is in
 [moneta-api](https://git.techcraftsmen.net/artur-rios/moneta-api), the back end, and
 [moneta-ui](https://git.techcraftsmen.net/artur-rios/moneta-ui), the front end.
 
-> **Status:** M-01 to M-07 are built and run in development: the foundation, sellers and teams, payment setup
-> and catalogue, apps and checkout, subscriptions with the customer area, refunds, disputes and receipts, and
-> customers, privacy and insight. The first release goes next to homologation, then production (see
-> [Releases](#releases)).
+> **Status:** M-01 to M-07 are built, and the first release, 0.1.0, runs in production: the foundation, sellers
+> and teams, payment setup and catalogue, apps and checkout, subscriptions with the customer area, refunds,
+> disputes and receipts, and customers, privacy and insight (see [Releases](#releases)). IR-28, `moneta-ui`'s
+> public home page, was added after it and ships as a fix to the first release, outside the milestones.
 
 ## What it does
 
