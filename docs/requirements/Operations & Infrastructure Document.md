@@ -225,6 +225,7 @@ moneta-docs/
 | IR-25 | All three repositories shall have Renovate, a CONTRIBUTING.md with the branch, pull request and release flow, a LICENSE and a README; both code repositories also a CHANGELOG with an `[Unreleased]` section. |
 | IR-26 | yggdrasil's catalog shall define a `moneta` system with the applications `moneta-api` (host `moneta-api`, metrics and detailed health on the private port, integrations with Heimdall and Hermes), `moneta-ui` (host `moneta`) and `moneta-docs` (published from `main`, with its host and path set in the catalog), `moneta-api` and `moneta-ui` in the development, homologation and production environments, production behind an approval; the catalog change is the owner's to merge. |
 | IR-27 | `moneta-api` shall never write card numbers, CVVs, payment credentials, API keys, secrets, tokens, single-use links or the bodies of the payment companies' requests, responses and notifications to its logs. |
+| IR-28 | `moneta-ui`'s web build shall serve, at `/`, a public home page generated at build time as static HTML, in Portuguese (Brazil) and English, from the app's own translations: what Moneta is and for whom, how a seller starts, that sellers join by invitation and pay nothing in the first version, and links to sign in and to the documentation. A browser signed in to the app is taken to the app's home, at `/home`. |
 
 ### 2.5 Tasks for the owner
 
@@ -383,6 +384,7 @@ website is published once, from `moneta-docs`' `main`.
 | Secrets at rest | IR-07, IR-08, IR-27 |
 | Scheduled work | IR-09 |
 | Front-end foundation | IR-14 through IR-18 |
+| Public home page | IR-28 |
 | Website | IR-19 through IR-21 |
 | Identity configuration and the Heimdall change | IR-22, IR-23 |
 | Operations and repository hygiene | IR-24 through IR-26 |
@@ -392,4 +394,4 @@ website is published once, from `moneta-docs`' `main`.
 | Isolation tests and coverage (NFR-13, NFR-23) | IR-13, IR-18 |
 | Observability (NFR-22) | IR-11 |
 | Backups (NFR-19) | IR-24 |
-| Responsive, bilingual, browser first and Android later (NFR-20, NFR-21, NFR-24) | IR-16 |
+| Responsive, bilingual, browser first and Android later (NFR-20, NFR-21, NFR-24) | IR-16, IR-28 |
