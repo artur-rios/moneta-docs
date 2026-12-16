@@ -1,0 +1,3 @@
+# O Docsy acrescenta "All Rights Reserved" ao rodapé por padrão, o que contradiz a licença do projeto. Um valor vazio o
+# esconde.
+footer_all_rights_reserved = ""

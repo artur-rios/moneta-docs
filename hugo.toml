@@ -1,0 +1,80 @@
+baseURL = "https://docs.artur-rios.tech/moneta-docs/"
+title = "Moneta"
+# `locale`, not the deprecated `languageCode` (renamed in Hugo v0.158.0).
+locale = "en-us"
+enableGitInfo = false
+enableRobotsTXT = true
+# Docsy renders section landing pages from each section's _index.md and needs the section tree, so only taxonomies
+# are excluded.
+disableKinds = ["taxonomy", "term"]
+# English and Portuguese (Brazil) (IR-19): every page has both, and English is served at the site's root.
+defaultContentLanguage = "en"
+defaultContentLanguageInSubdir = false
+
+[module]
+  [module.hugoVersion]
+    extended = true
+    # `locale` and `languages.*.label` arrived in 0.158.0.
+    min = "0.158.0"
+  [[module.imports]]
+    path = "github.com/docsy/docsy/theme"
+
+[markup]
+  [markup.goldmark.renderer]
+    # Docsy's shortcodes emit HTML; Goldmark drops it otherwise.
+    unsafe = true
+  [markup.highlight]
+    # Class-based highlighting so code blocks follow the light/dark mode.
+    noClasses = false
+    lineNos = false
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 3
+
+[languages]
+  [languages.en]
+    label = "English"
+    locale = "en-us"
+    contentDir = "content/en"
+    weight = 1
+    title = "Moneta"
+    [languages.en.params]
+      description = "Card and Pix payments, subscriptions and invoices for small sellers, through their own payment accounts."
+  [languages.pt-br]
+    label = "Português"
+    locale = "pt-br"
+    contentDir = "content/pt-br"
+    weight = 2
+    title = "Moneta"
+    [languages.pt-br.params]
+      description = "Pagamentos com cartão e Pix, assinaturas e notas fiscais para pequenos vendedores, pelas suas próprias contas de pagamento."
+
+[params]
+  copyright.authors = "Artur Rios | [Artur Rios Attribution License](https://github.com/artur-rios/moneta-docs/blob/main/LICENSE)"
+  github_repo = "https://github.com/artur-rios/moneta-docs"
+  github_branch = "main"
+  offlineSearch = true
+  [params.ui]
+    showLightDarkModeMenu = true
+    sidebar_menu_compact = false
+    sidebar_search_disable = false
+    navbar_logo = false
+    breadcrumb_disable = false
+    [params.ui.feedback]
+      enable = false
+  [params.links]
+    [[params.links.developer]]
+      name = "moneta-api"
+      url = "https://github.com/artur-rios/moneta-api"
+      icon = "fab fa-github"
+      desc = "The .NET API"
+    [[params.links.developer]]
+      name = "moneta-ui"
+      url = "https://github.com/artur-rios/moneta-ui"
+      icon = "fab fa-github"
+      desc = "The Flutter web app"
+    [[params.links.developer]]
+      name = "moneta-docs"
+      url = "https://github.com/artur-rios/moneta-docs"
+      icon = "fab fa-github"
+      desc = "The specifications and this site"
