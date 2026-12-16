@@ -13,7 +13,9 @@ the [Development Workflow Document](docs/requirements/Development%20Workflow%20D
 - `static/api/openapi/moneta.json`: a copy of moneta-api's `docs/openapi/moneta.json`, never edited here.
   yggdrasil's sync copies it on every push to moneta-api's `main` (IR-20) with a commit straight to this
   repository's `main`, so never change it on `develop` either: a release would carry an older copy into `main`.
-  Until the `moneta` system is merged in yggdrasil, the copy is the one the foundation committed.
+  `develop`'s copy is `main`'s as of moneta-api 0.1.0; since `develop` leaves it alone, `main`'s newer copies win
+  at every release. If the two branches ever add or change it separately, copy `main`'s version to `develop`
+  (`git checkout origin/main -- static/api/openapi/moneta.json` in a `fix/` branch), or the release conflicts.
 
 ## Build and check the site
 
