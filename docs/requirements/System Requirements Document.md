@@ -857,6 +857,8 @@ A card being added (UC-31) is a MethodSetup until the company confirms it:
 | Dispute.AnswerBy | timestamptz | Optional | The company's deadline |
 | Dispute.State | text | Required: Open, Won or Lost | FR-RF-11 |
 | Dispute.CompanyUrl | text | Optional | Where to answer it (FR-RF-13) |
+| Dispute.CompanyReference | text | Required | The company's dispute id, such as Stripe's `du_…` (FR-RF-09) |
+| Dispute.OpenedAt, Dispute.ClosedAt | timestamptz | OpenedAt required | When it was recorded, and when its outcome arrived |
 | Receipt.Id | bigint | Primary key | Internal key |
 | Receipt.PublicId | uuid | Required, unique | Exposed identifier |
 | Receipt.BillId | bigint | Required, unique | One per paid bill |
@@ -1155,6 +1157,13 @@ counts a payment on the day it succeeded and a refund on the day it did, per cur
 at most 200, and the subscriptions PastDue or Suspended now. `due` adds up, per currency, the open bills due in the
 period and the renewals of the Trialing and Active subscriptions not canceling, for what they will charge at their
 terms then; by default today and the next 29 days.
+
+The disputes (UC-35) are for every member: open ones first, then the newest, at most 200, with `more` when there are
+others. Each names its payment, bill and customer, its amount and state, and `companyUrl`, where it is answered: for
+Stripe, the dispute's page in its dashboard, under `/test/` when the account's publishable key is a test one. The
+gateway's notifications carry neither the disputed amount, nor the reason, nor the deadline, so a dispute records its
+payment's amount, and `reason` and `answerBy` stay empty until the gateway reports them. An outcome that arrives for a
+dispute never recorded records it and closes it at once.
 
 The change history (UC-44) is for every member too: newest first, at most 200 entries, with `more` when older ones
 match, filtered by `kind` of record (case ignored), `member` (a Heimdall identity) and days `from` and `to` (UTC); an
