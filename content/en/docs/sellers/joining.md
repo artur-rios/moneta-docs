@@ -55,5 +55,5 @@ password.
 Your session lasts an hour. When it ends, Moneta asks you to sign in again. Signing out forgets the session on that
 browser.
 
-Moneta refuses a Heimdall account that is not one of Moneta's, such as an account of another product on Heimdall,
-and an account whose data processing is restricted: manage that in Heimdall.
+Moneta refuses to sign in an account that was not created for Moneta, and an account whose data processing is
+restricted.
