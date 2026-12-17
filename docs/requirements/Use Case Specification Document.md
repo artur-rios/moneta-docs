@@ -371,10 +371,12 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | AF-07 | The invitee is already a member of other sellers | The new seller is added to their list; they choose which seller to act in |
 | AF-08 | Heimdall is unavailable at sign-in, or does not give the person's email on acceptance | The API answers 503; the UI says to try later; the invitation stays open |
 | AF-09 | Creating the account, the address already has one in Moneta's scope | The API answers 409 "This address already has an account. Sign in instead."; the UI switches to sign-in with that message |
-| AF-10 | Creating the account, the name or the password breaks Heimdall's rules | The API answers 400 with Heimdall's field errors; the UI shows them on the fields; a second attempt gets a fresh code |
+| AF-10 | Creating the account, the name or the password breaks Heimdall's rules | The API answers 400 with Heimdall's field errors; the UI shows them on the fields, in the page's language when it knows the message; a second attempt gets a fresh code |
 | AF-11 | Creating the account, Heimdall no longer accepts the code it just gave | The API answers 409 "This invitation can no longer create an account. Ask for a new one." |
 | AF-12 | Creating the account, Heimdall is unavailable, limits Moneta, or refuses Moneta's application | The API answers 503; the UI says to try later; nothing is created and the invitation stays open |
 | AF-13 | Creating the account, the invitation has expired, was used or was revoked | The API answers 409 as on reading it; no account is created |
+| AF-14 | Creating the account, the invitation was tried too often (per invitation, IR-10) | The API answers 429 "Too many attempts with this invitation. Try again later." with `Retry-After`; Heimdall is not asked; the UI says to try later |
+| AF-15 | Creating the account, Heimdall asks for a second factor at the sign-in that follows | The API answers the challenge as `POST /api/auth/sign-in` does; the UI opens sign-in at its code step, saying the account was created, and returns to the invitation once the code is accepted |
 
 ---
 
@@ -505,7 +507,7 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | AF-05 | The invitee accepts twice | The second request answers 409 as used; one membership exists |
 | AF-06 | The seller is suspended | The invitee joins; the seller is read-only to them, as to every member, until it is reactivated |
 | AF-07 | Heimdall is unavailable at sign-in | The UI API answers 503; the invitation stays open |
-| AF-08 | Creating the account, the address already has one, the fields break Heimdall's rules, Heimdall no longer accepts the code, or Heimdall is unavailable | As UC-02 AF-09 to AF-12 |
+| AF-08 | Creating the account, the address already has one, the fields break Heimdall's rules, Heimdall no longer accepts the code, Heimdall is unavailable, the invitation was tried too often, or Heimdall asks for a second factor | As UC-02 AF-09 to AF-12, AF-14 and AF-15 |
 
 ---
 
@@ -2121,7 +2123,7 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | **ID** | UC-45 |
 | **Name** | Recover a forgotten password |
 | **Actors** | Member, Heimdall |
-| **Description** | A member, or the platform admin, who forgot their password sets a new one without leaving Moneta |
+| **Description** | A member who forgot their password sets a new one without leaving Moneta. The platform admin is a Heimdall Scope Admin, whose password Heimdall does not reset through Moneta's scope: they recover it in Heimdall |
 | **Preconditions** | The person has an account in Moneta's scope with a password |
 | **Postconditions** | The account has the new password; the person signs in with it |
 | **Business rules** | BR-04 |
