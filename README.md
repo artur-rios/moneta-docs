@@ -12,10 +12,10 @@ the roadmap below) and, from the foundation on, its website. The code is in
 [moneta-api](https://git.techcraftsmen.net/artur-rios/moneta-api), the back end, and
 [moneta-ui](https://git.techcraftsmen.net/artur-rios/moneta-ui), the front end.
 
-> **Status:** M-01 to M-07 are built and run in development: the foundation, sellers and teams, payment setup
-> and catalogue, apps and checkout, subscriptions with the customer area, refunds, disputes and receipts, and
-> customers, privacy and insight. The first release goes next to homologation, then production (see
-> [Releases](#releases)).
+> **Status:** M-01 to M-07 are built, and the first release, 0.1.0, runs in production: the foundation, sellers
+> and teams, payment setup and catalogue, apps and checkout, subscriptions with the customer area, refunds,
+> disputes and receipts, and customers, privacy and insight (see [Releases](#releases)). IR-28, `moneta-ui`'s
+> public home page, was added after it and ships as a fix to the first release, outside the milestones.
 
 ## What it does
 
@@ -124,7 +124,7 @@ Every milestone depends on Foundation and only on earlier milestones. No due dat
 | Milestone | Delivers | Depends on | Issues | Status |
 | --- | --- | --- | --- | --- |
 | [M-01 — Foundation](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/124) | The three repositories scaffolded, tested, checked by Jenkins and deployable: `moneta-api` with its database, scheduler, encrypted secrets, the clients of Heimdall and Hermes, and the payment-gateway interface from `ArturRios.Billing.Gateway` with Stripe's gateway package registered; `moneta-ui`, responsive, in Portuguese and English; and the website. Covers IR-01 through IR-27, except IR-23, which is Heimdall's. | — | 1 | 1 / 1 closed |
-| [M-02 — Sellers and teams](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/125) | The platform admin invites sellers; invitees create their seller, invite their team as Owners, Admins and Viewers, and change its settings; the platform admin suspends and reactivates sellers. Needed [artur-rios/heimdall-api#341](https://git.techcraftsmen.net/artur-rios/heimdall-api/issues/341), delivered in heimdall-api 8.4.0. Covers UC-01 through UC-07. | M-01 | 7 | 7 / 7 closed |
+| [M-02 — Sellers and teams](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/125) | The platform admin invites sellers; invitees create their seller, invite their team as Owners, Admins and Viewers, and change its settings; the platform admin suspends and reactivates sellers. Invitees create their account and recover their password on Moneta's pages, with one email. Needed [artur-rios/heimdall-api#341](https://git.techcraftsmen.net/artur-rios/heimdall-api/issues/341), delivered in heimdall-api 8.4.0, and [artur-rios/heimdall-api#356](https://git.techcraftsmen.net/artur-rios/heimdall-api/pulls/356). Covers UC-01 through UC-07 and UC-45. | M-01 | 8 | 8 / 8 closed |
 | [M-03 — Payment setup and catalogue](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/126) | Sellers connect and order their Stripe accounts and build their catalogue of products, prices and coupons. Covers UC-08 through UC-10 and UC-16 through UC-18. | M-01, M-02 | 6 | 6 / 6 closed |
 | [M-04 — Apps and checkout](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/127) | Apps connect with API keys and signed webhooks and open checkouts, and customers pay by card through Stripe, 3-D Secure included; a Brazilian card pays in BRL only; fallback between accounts, never after a charge that may have gone through, is built and tested with fake gateways. Covers UC-13 through UC-15, UC-19, UC-20 and UC-25. | M-01, M-02, M-03 | 6 | 6 / 6 closed |
 | [M-05 — Subscriptions and the customer area](https://git.techcraftsmen.net/artur-rios/moneta-docs/milestone/128) | Moneta renews, retries, suspends and ends subscriptions on its own, and customers reach their area from an app or by email to change plan or seats, cancel, pay an overdue bill and manage their payment methods. Covers UC-26 through UC-32 and UC-37 through UC-39. | M-01 to M-04 | 10 | 10 / 10 closed |
@@ -166,6 +166,7 @@ The System Requirements Document §1.2, *Releases*, lists the requirements of ea
 | [#6](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/6) | UC-05 — Accept a member invitation | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | done |
 | [#7](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/7) | UC-06 — Change a member's role, remove a member, or leave | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | done |
 | [#8](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/8) | UC-07 — Change the seller's settings | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | done |
+| [#96](https://git.techcraftsmen.net/artur-rios/moneta-docs/issues/96) | UC-45 — Recover a forgotten password, and account creation from an invitation (FR-AU-14) | `moneta-api`, `moneta-ui` | [Use Case Specification](docs/requirements/Use%20Case%20Specification%20Document.md) | done |
 
 ### M-03 — Payment setup and catalogue
 
