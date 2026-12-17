@@ -149,7 +149,7 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-AU-13 | The API shall serve a checkout to anyone holding its public identifier, and that checkout only. | UC-20, UC-21, UC-22, UC-23, UC-24 |
 | FR-AU-14 | The API shall let the holder of an open seller or member invitation create their account in Moneta's scope from it, with a name and a password: in one request it asks Heimdall, as Moneta's application, for a registration code delivered to Moneta rather than mailed (one hour), registers the invitation's address with it, and signs the person in. It shall store no password and no code, and log neither. | UC-02, UC-05 |
 | FR-AU-15 | The API shall relay a password-recovery request for Moneta's scope to Heimdall and answer it the same way whether or not the address has an account. | UC-45 |
-| FR-AU-16 | The API shall relay the setting of a new password with a recovery token to Heimdall, answering Heimdall's refusals of the token or the password. | UC-45 |
+| FR-AU-16 | The API shall relay the setting of a new password with a recovery token to Heimdall, answering Heimdall's refusals of the token or the password, and `429` when Heimdall limits the caller. | UC-45 |
 
 ### 3.2 Platform and Sellers (PL)
 
@@ -992,9 +992,12 @@ after the same checks of token, state, and the person's email, a person already 
 transaction, answering `201` with the membership. Each sign-in copies the person's name and email from Heimdall
 to their members (§4.4) when Heimdall gives them, and signs them in all the same when it does not.
 
-Creating the account from an invitation (FR-AU-14) needs no sign-in and is limited per address like sign-in. It takes
-`name` and `password` and checks, in order: that the token exists (`404`) and the invitation is open and unexpired
-(`409`, as reading it). It then asks Heimdall, as Moneta's application, for a registration invitation of the
+Creating the account from an invitation (FR-AU-14) needs no sign-in and is limited per address like sign-in, and per
+invitation as the customer area's links are per email (IR-10): every attempt spends a code from Moneta's one
+application budget in Heimdall, so one link's holder must not spend it for every invitee. It takes `name` and
+`password` and checks, in order: that the token exists (`404`) and the invitation is open and unexpired (`409`, as
+reading it), the fields (`400`), and the invitation's budget (`429` — "Too many attempts with this invitation. Try
+again later.", with `Retry-After`). It then asks Heimdall, as Moneta's application, for a registration invitation of the
 invitation's address to Moneta's scope with `delivery: caller` and a one-hour lifetime, and with the code Heimdall
 answers relays `POST /api/auth/register` for Moneta's scope with the address, the name and the password, and on
 success relays a sign-in and answers as `POST /api/auth/sign-in` does, a two-step challenge included. The code and
@@ -1003,7 +1006,9 @@ or registration's `409`, answers `409` — "This address already has an account.
 field errors (the name, the password rules) answer `400` with Heimdall's messages, and the next attempt gets a fresh
 code, which revokes the unused one; a code Heimdall no longer accepts answers `409` — "This invitation can no longer
 create an account. Ask for a new one."; Heimdall refusing Moneta's application, unreachable, or limiting it answers
-`503`. The invitation stays open: accepting it is the next step, as before.
+`503` — "Account creation is unavailable right now. Try again later.", and a refusal other than the form's or an
+existing account's is logged as a warning with its status. A Heimdall that answers a sent invitation without a code
+(older than caller delivery) is logged as a warning too. The invitation stays open: accepting it is the next step, as before.
 
 Password recovery (FR-AU-15) takes `email`, relays Heimdall's `POST /api/auth/password-recovery` for Moneta's scope,
 and answers `202` — "If the address has an account, a link to reset its password is on its way." for every address,
@@ -1011,8 +1016,8 @@ an unknown or unreadable one included; only a Heimdall that cannot be reached an
 caller `429`, neither of which says anything about the address. Heimdall mails the link from Moneta's sender to moneta-ui's `/reset-password`
 (the scope's password-reset link, Operations & Infrastructure). Password reset (FR-AU-16) takes `token` and
 `password`, relays Heimdall's `POST /api/auth/password-reset`, and answers its outcome: `200` once set, `400` with
-Heimdall's messages for an invalid, expired or used token or a password that breaks its rules, `503` when Heimdall
-cannot be reached. Both are anonymous
+Heimdall's messages for an invalid, expired or used token or a password that breaks its rules, `429` when Heimdall
+limits the caller, `503` when Heimdall cannot be reached. Both are anonymous
 and limited per address.
 
 `GET /api/me/sellers` answers each seller's public identifier, name, country, state and the person's role, by name.
