@@ -2146,7 +2146,7 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | AF-02 | The token is invalid, has expired or was already used | The API answers 400 with Heimdall's message; the UI offers to ask for a new link |
 | AF-03 | The new password breaks Heimdall's rules | The API answers 400 with Heimdall's message on the password field; the token still works |
 | AF-04 | Too many requests from the address | The API answers 429 |
-| AF-05 | Heimdall is unavailable | Recovery answers 202 all the same, so as not to say whether the address exists; a reset answers 503 and the token still works |
+| AF-05 | Heimdall is unavailable | The API answers 503 and the UI says to try later; an outage says nothing about the address. A reset's token still works afterwards |
 
 ---
 

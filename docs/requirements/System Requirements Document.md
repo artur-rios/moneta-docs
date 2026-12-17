@@ -1006,11 +1006,13 @@ create an account. Ask for a new one."; Heimdall refusing Moneta's application, 
 `503`. The invitation stays open: accepting it is the next step, as before.
 
 Password recovery (FR-AU-15) takes `email`, relays Heimdall's `POST /api/auth/password-recovery` for Moneta's scope,
-and answers `202` — "If the address has an account, a link to reset its password is on its way." whatever Heimdall
-says, an unknown address included. Heimdall mails the link from Moneta's sender to moneta-ui's `/reset-password`
+and answers `202` — "If the address has an account, a link to reset its password is on its way." for every address,
+an unknown or unreadable one included; only a Heimdall that cannot be reached answers `503`, and one that limits the
+caller `429`, neither of which says anything about the address. Heimdall mails the link from Moneta's sender to moneta-ui's `/reset-password`
 (the scope's password-reset link, Operations & Infrastructure). Password reset (FR-AU-16) takes `token` and
 `password`, relays Heimdall's `POST /api/auth/password-reset`, and answers its outcome: `200` once set, `400` with
-Heimdall's messages for an invalid, expired or used token or a password that breaks its rules. Both are anonymous
+Heimdall's messages for an invalid, expired or used token or a password that breaks its rules, `503` when Heimdall
+cannot be reached. Both are anonymous
 and limited per address.
 
 `GET /api/me/sellers` answers each seller's public identifier, name, country, state and the person's role, by name.
