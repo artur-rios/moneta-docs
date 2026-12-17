@@ -45,7 +45,7 @@ outcome say so.
 | **App** | One of a seller's applications, calling the App API with an API key of one of the seller's integrations, and receiving Moneta's webhooks |
 | **Payment company** | Stripe, Pagar.me, PagBank or PayPal, through the seller's own payment account: takes payments, refunds and authorizations, and notifies Moneta |
 | **Tabularius** | The owner's NFS-e service, which issues and cancels invoices and reports the outcome |
-| **Heimdall** | The identity service: signs the platform admin and members in, and sends registration invitations to Moneta's scope on Moneta's behalf |
+| **Heimdall** | The identity service, out of the person's sight: signs the platform admin and members in, registers invitees in Moneta's scope with a code it gives Moneta, and sends members' password-reset and two-step emails from Moneta's sender |
 | **Hermes** | The owner's email API, through which Moneta sends every email |
 | **Scheduler** | `moneta-api`'s background service: renewals, retries, reminders, suspensions, ends, checkout expiry, webhook deliveries and data deletion |
 
@@ -74,6 +74,7 @@ graph LR
         UC03[UC-03: Suspend or reactivate a seller]
         UC04[UC-04: Invite a member]
         UC05[UC-05: Accept a member invitation]
+        UC45[UC-45: Recover a forgotten password]
         UC06[UC-06: Change a member's role, remove a member, or leave]
         UC07[UC-07: Change the seller's settings]
     end
@@ -161,6 +162,7 @@ graph LR
     MEM --> UC40
     MEM --> UC43
     MEM --> UC44
+    MEM --> UC45
     ADM --> UC07
     ADM --> UC13
     ADM --> UC14
@@ -224,11 +226,11 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 
 | Use case | Primary actor | Requirements |
 | --- | --- | --- |
-| UC-01: Invite a seller | Platform admin | FR-AU-01, FR-AU-02, FR-AU-03, FR-PL-01, FR-PL-02, FR-PL-03, FR-PL-04, FR-PL-05, FR-EM-01 |
-| UC-02: Accept a seller invitation and create the seller | Invitee | FR-AU-01, FR-AU-04, FR-PL-06, FR-PL-07, FR-PL-08, FR-PL-09 |
+| UC-01: Invite a seller | Platform admin | FR-AU-01, FR-AU-02, FR-AU-03, FR-PL-01, FR-PL-03, FR-PL-04, FR-PL-05, FR-EM-01 |
+| UC-02: Accept a seller invitation and create the seller | Invitee | FR-AU-01, FR-AU-04, FR-AU-14, FR-PL-06, FR-PL-07, FR-PL-08, FR-PL-09 |
 | UC-03: Suspend or reactivate a seller | Platform admin | FR-AU-02, FR-AU-03, FR-PL-10, FR-PL-11, FR-PL-12, FR-PL-13, FR-PL-14, FR-RP-06 |
-| UC-04: Invite a member | Owner | FR-AU-02, FR-AU-05, FR-PL-02, FR-PL-03, FR-MB-01, FR-MB-02, FR-MB-03, FR-MB-04, FR-EM-01 |
-| UC-05: Accept a member invitation | Invitee | FR-AU-01, FR-AU-04, FR-PL-08, FR-MB-05 |
+| UC-04: Invite a member | Owner | FR-AU-02, FR-AU-05, FR-PL-03, FR-MB-01, FR-MB-02, FR-MB-03, FR-MB-04, FR-EM-01 |
+| UC-05: Accept a member invitation | Invitee | FR-AU-01, FR-AU-04, FR-AU-14, FR-PL-08, FR-MB-05 |
 | UC-06: Change a member's role, remove a member, or leave | Owner; Member | FR-AU-04, FR-AU-05, FR-MB-03, FR-MB-06, FR-MB-07, FR-MB-08, FR-MB-09, FR-MB-10 |
 | UC-07: Change the seller's settings | Owner; Admin | FR-AU-02, FR-AU-05, FR-ST-01, FR-ST-02, FR-ST-03, FR-ST-04, FR-ST-05, FR-ST-06, FR-ST-07 |
 | UC-08: Connect a payment account | Owner | FR-AU-05, FR-PA-01, FR-PA-02, FR-PA-03, FR-PA-04, FR-PA-05, FR-PA-06, FR-PA-07, FR-PA-08 |
@@ -268,6 +270,7 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | UC-42: Delete records past their retention | Scheduler | FR-CU-09, FR-CU-10 |
 | UC-43: See what was charged, what failed and what is due | Member | FR-AU-05, FR-RP-01, FR-RP-02, FR-RP-03 |
 | UC-44: Review the change history | Member | FR-AU-05, FR-RP-04, FR-RP-05, FR-RP-06 |
+| UC-45: Recover a forgotten password | Member | FR-AU-15, FR-AU-16 |
 
 ---
 
@@ -283,10 +286,10 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | **Name** | Invite a seller |
 | **Actors** | Platform admin, Heimdall, Hermes |
 | **Description** | The platform admin invites a person, by email, to create a seller and become its first Owner; it is the only way a seller comes to exist in the first version |
-| **Preconditions** | The platform admin is signed in through Heimdall as a Scope Admin of Moneta's scope; Moneta's application in Heimdall is allowed by the scope's owner to send registration invitations to the scope |
-| **Postconditions** | An open seller invitation exists for the address, valid for 7 days; Heimdall has sent the address a registration invitation to Moneta's scope, or reported it already registered; Moneta's own invitation email is on its way through Hermes |
+| **Preconditions** | The platform admin is signed in through Heimdall as a Scope Admin of Moneta's scope |
+| **Postconditions** | An open seller invitation exists for the address, valid for 7 days; Moneta's invitation email, the only one the invitee receives, is on its way through Hermes |
 | **Business rules** | BR-02, BR-04 |
-| **Requirements** | FR-AU-01, FR-AU-02, FR-AU-03, FR-PL-01, FR-PL-02, FR-PL-03, FR-PL-04, FR-PL-05, FR-EM-01 |
+| **Requirements** | FR-AU-01, FR-AU-02, FR-AU-03, FR-PL-01, FR-PL-03, FR-PL-04, FR-PL-05, FR-EM-01 |
 
 **Main Flow**
 
@@ -300,11 +303,10 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
    is a Scope Admin of the scope (FR-AU-03).
 5. The API checks that the address has no open seller invitation, and records the invitation with a
    single-use token valid for 7 days.
-6. The API, as Moneta's application in its scope, asks Heimdall to send the address a registration
-   invitation to Moneta's scope; Heimdall sends it, or answers that the address is already registered,
-   and the API carries on either way (FR-PL-02).
-7. The API emails the invitation through Hermes, with the single-use link to the UI's invitation page
-   (FR-PL-03).
+6. The API asks nothing of Heimdall: the invitee creates their account, if they have none, from the
+   invitation's page (UC-02, FR-AU-14).
+7. The API emails the invitation through Hermes, with the single-use link to the UI's invitation page, where
+   the invitee creates their account or signs in (FR-PL-03).
 8. The UI shows the invitation in the list as open, with its expiry.
 
 **Revoking an invitation:** the platform admin chooses an open invitation and revokes it
@@ -318,8 +320,8 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | AF-02 | The signed-in person is not a Scope Admin of Moneta's scope | The API answers 403; the UI shows no platform pages |
 | AF-03 | The email is missing or not a valid address | The API answers 400 with the field error; nothing is recorded |
 | AF-04 | The address already has an open seller invitation | The API answers 409; the UI offers to revoke the open one and send again |
-| AF-05 | Heimdall reports the address already registered in Moneta's scope | The API records the invitation and sends Moneta's email, which tells the invitee to sign in rather than register |
-| AF-06 | Heimdall is unavailable, or refuses because Moneta's application may not send invitations | The API answers 503 and records nothing; the UI says to try later, or to allow Moneta's application in Heimdall |
+| AF-05 | Withdrawn 2026-12-17: the API no longer asks Heimdall when inviting (FR-PL-02) | — |
+| AF-06 | Withdrawn 2026-12-17: the API no longer asks Heimdall when inviting (FR-PL-02) | — |
 | AF-07 | Hermes is unavailable | The invitation stands; the email is queued and retried, and the list shows it as not yet sent |
 | AF-08 | The platform admin revokes an invitation that was already used, revoked or expired | The API answers 409 saying which; nothing changes |
 
@@ -332,19 +334,20 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | **ID** | UC-02 |
 | **Name** | Accept a seller invitation and create the seller |
 | **Actors** | Invitee, Heimdall |
-| **Description** | A person holding a seller invitation signs in, or registers, through Heimdall, names the seller and creates it, becoming its first Owner |
+| **Description** | A person holding a seller invitation creates their account on the invitation's page, or signs in, names the seller and creates it, becoming its first Owner, without leaving Moneta |
 | **Preconditions** | An open seller invitation was sent to the invitee's address (UC-01) |
 | **Postconditions** | The seller exists, active, with no plan, fee or charge of its own; the invitee is its first Owner; the invitation is used |
 | **Business rules** | BR-02, BR-03, BR-04 |
-| **Requirements** | FR-AU-01, FR-AU-04, FR-PL-06, FR-PL-07, FR-PL-08, FR-PL-09 |
+| **Requirements** | FR-AU-01, FR-AU-04, FR-AU-14, FR-PL-06, FR-PL-07, FR-PL-08, FR-PL-09 |
 
 **Main Flow**
 
 1. The invitee opens the link of Moneta's invitation email; the UI reads the invitation
    (`GET /api/invitations/{token}`) and shows that it invites them to create a seller.
-2. The invitee signs in through Heimdall on the UI (FR-AU-01). An invitee without an account in Moneta's
-   scope first registers with the code of Heimdall's registration invitation, on the page Heimdall's
-   email links to, and then signs in.
+2. Signed out, the invitee creates their account on the same page: the invitation's address, shown and not
+   editable, a name, and a password twice; the UI calls `POST /api/invitations/{token}/account`, which
+   registers them in Moneta's scope through Heimdall and signs them in (FR-AU-14). An invitee who already
+   has an account chooses **I already have an account** and signs in instead (FR-AU-01).
 3. The invitee enters the seller's name and country and accepts; the UI calls
    `POST /api/invitations/{token}/accept`.
 4. The API checks that the invitation is open and was sent to the signed-in person's Heimdall email
@@ -362,11 +365,16 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | AF-01 | The token is unknown | The API answers 404; the UI says the invitation does not exist |
 | AF-02 | The invitation has expired, was used or was revoked | The API answers 409 saying which; the UI says to ask the platform admin for a new one |
 | AF-03 | The signed-in person's Heimdall email is not the invitation's | The API answers 403; the UI says the invitation was sent to another address and offers to sign out |
-| AF-04 | The invitee opens the accept page without signing in | The UI asks them to sign in, or to register through Heimdall, and returns to the invitation |
+| AF-04 | The invitee opens the accept page without signing in | The UI offers to create their account, or to sign in, and returns to the invitation |
 | AF-05 | The seller's name or country is missing, the name is longer than 100 characters, or the country is not a known code | The API answers 400 with the field errors; nothing is created |
 | AF-06 | The invitee accepts twice, for example by submitting the form again | The second request answers 409 as used; one seller exists |
 | AF-07 | The invitee is already a member of other sellers | The new seller is added to their list; they choose which seller to act in |
 | AF-08 | Heimdall is unavailable at sign-in, or does not give the person's email on acceptance | The API answers 503; the UI says to try later; the invitation stays open |
+| AF-09 | Creating the account, the address already has one in Moneta's scope | The API answers 409 "This address already has an account. Sign in instead."; the UI switches to sign-in with that message |
+| AF-10 | Creating the account, the name or the password breaks Heimdall's rules | The API answers 400 with Heimdall's field errors; the UI shows them on the fields; a second attempt gets a fresh code |
+| AF-11 | Creating the account, Heimdall no longer accepts the code it just gave | The API answers 409 "This invitation can no longer create an account. Ask for a new one." |
+| AF-12 | Creating the account, Heimdall is unavailable, limits Moneta, or refuses Moneta's application | The API answers 503; the UI says to try later; nothing is created and the invitation stays open |
+| AF-13 | Creating the account, the invitation has expired, was used or was revoked | The API answers 409 as on reading it; no account is created |
 
 ---
 
@@ -422,10 +430,10 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | **Name** | Invite a member |
 | **Actors** | Owner, Heimdall, Hermes |
 | **Description** | An Owner invites a person, by email, to join the seller as an Owner, Admin or Viewer |
-| **Preconditions** | The Owner is signed in and acting in the seller; Moneta's application may send Heimdall registration invitations to Moneta's scope |
-| **Postconditions** | An open member invitation exists for the address and role, valid for 7 days; Heimdall has sent a registration invitation or reported the address registered; Moneta's email is on its way |
+| **Preconditions** | The Owner is signed in and acting in the seller |
+| **Postconditions** | An open member invitation exists for the address and role, valid for 7 days; Moneta's email, the only one the invitee receives, is on its way |
 | **Business rules** | BR-04, BR-05 |
-| **Requirements** | FR-AU-02, FR-AU-05, FR-PL-02, FR-PL-03, FR-MB-01, FR-MB-02, FR-MB-03, FR-MB-04, FR-EM-01 |
+| **Requirements** | FR-AU-02, FR-AU-05, FR-PL-03, FR-MB-01, FR-MB-02, FR-MB-03, FR-MB-04, FR-EM-01 |
 
 **Main Flow**
 
@@ -437,8 +445,8 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
    an Owner of the seller (FR-AU-05).
 4. The API checks that the address is neither a member of the seller nor holds an open invitation to it
    (FR-MB-02), and records the invitation with a single-use token valid for 7 days (FR-MB-01).
-5. The API asks Heimdall, as Moneta's application, to send the address a registration invitation to
-   Moneta's scope, carrying on when the address is already registered (FR-PL-02).
+5. The API asks nothing of Heimdall: the invitee creates their account, if they have none, from the
+   invitation's page (UC-05, FR-AU-14).
 6. The API emails the invitation through Hermes (FR-PL-03, FR-EM-01).
 7. The UI shows the invitation among the open ones.
 
@@ -452,8 +460,8 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | AF-01 | The caller is an Admin or a Viewer | The API answers 403; the UI shows no invite action to them |
 | AF-02 | The email is invalid or the role is not Owner, Admin or Viewer | The API answers 400 with the field errors |
 | AF-03 | The address is already a member of the seller, or has an open invitation to it | The API answers 409 saying which (FR-MB-02) |
-| AF-04 | Heimdall reports the address already registered in Moneta's scope | The invitation is recorded; Moneta's email tells the invitee to sign in |
-| AF-05 | Heimdall is unavailable, or refuses Moneta's application | The API answers 503 and records nothing |
+| AF-04 | Withdrawn 2026-12-17: the API no longer asks Heimdall when inviting (FR-PL-02) | — |
+| AF-05 | Withdrawn 2026-12-17: the API no longer asks Heimdall when inviting (FR-PL-02) | — |
 | AF-06 | Hermes is unavailable | The invitation stands; the email is queued and retried |
 | AF-07 | The Owner revokes an invitation already used, revoked or expired | The API answers 409; nothing changes |
 | AF-08 | The seller is suspended | The API answers 403; the seller is read-only |
@@ -467,18 +475,18 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | **ID** | UC-05 |
 | **Name** | Accept a member invitation |
 | **Actors** | Invitee, Heimdall |
-| **Description** | A person invited to a seller signs in, or registers, through Heimdall and joins the seller in the invitation's role |
+| **Description** | A person invited to a seller creates their account on the invitation's page, or signs in, and joins the seller in the invitation's role, without leaving Moneta |
 | **Preconditions** | An open member invitation was sent to the invitee's address (UC-04) |
 | **Postconditions** | The invitee is a member of the seller in the invitation's role; the invitation is used |
 | **Business rules** | BR-04 |
-| **Requirements** | FR-AU-01, FR-AU-04, FR-PL-08, FR-MB-05 |
+| **Requirements** | FR-AU-01, FR-AU-04, FR-AU-14, FR-PL-08, FR-MB-05 |
 
 **Main Flow**
 
 1. The invitee opens the link of Moneta's invitation email; the UI reads the invitation
    (`GET /api/invitations/{token}`) and shows the seller's name and the role offered.
-2. The invitee signs in through Heimdall on the UI, registering first through Heimdall's invitation when
-   they have no account in Moneta's scope (FR-AU-01).
+2. Signed out, the invitee creates their account on the same page (`POST /api/invitations/{token}/account`,
+   FR-AU-14), which signs them in; one who already has an account signs in instead (FR-AU-01).
 3. The invitee accepts; the UI calls `POST /api/invitations/{token}/accept`.
 4. The API checks that the invitation is open and was sent to the signed-in person's Heimdall email
    (FR-PL-08).
@@ -493,10 +501,11 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 | AF-01 | The token is unknown | The API answers 404 |
 | AF-02 | The invitation has expired, was used or was revoked | The API answers 409 saying which; the UI says to ask an Owner for a new one |
 | AF-03 | The signed-in person's Heimdall email is not the invitation's | The API answers 403; the UI offers to sign out |
-| AF-04 | The invitee is not signed in | The UI asks them to sign in, or register through Heimdall, and returns to the invitation |
+| AF-04 | The invitee is not signed in | The UI offers to create their account, or to sign in, and returns to the invitation |
 | AF-05 | The invitee accepts twice | The second request answers 409 as used; one membership exists |
 | AF-06 | The seller is suspended | The invitee joins; the seller is read-only to them, as to every member, until it is reactivated |
 | AF-07 | Heimdall is unavailable at sign-in | The UI API answers 503; the invitation stays open |
+| AF-08 | Creating the account, the address already has one, the fields break Heimdall's rules, Heimdall no longer accepts the code, or Heimdall is unavailable | As UC-02 AF-09 to AF-12 |
 
 ---
 
@@ -2105,6 +2114,42 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 
 ---
 
+### UC-45: Recover a forgotten password
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-45 |
+| **Name** | Recover a forgotten password |
+| **Actors** | Member, Heimdall |
+| **Description** | A member, or the platform admin, who forgot their password sets a new one without leaving Moneta |
+| **Preconditions** | The person has an account in Moneta's scope with a password |
+| **Postconditions** | The account has the new password; the person signs in with it |
+| **Business rules** | BR-04 |
+| **Requirements** | FR-AU-15, FR-AU-16 |
+
+**Main Flow**
+
+1. On the sign-in page the person chooses **Forgot your password?**; the UI opens `/forgot-password`.
+2. The person enters their address; the UI calls `POST /api/auth/password-recovery`, and says a link is on its
+   way if the address has an account (FR-AU-15).
+3. The API relays the request to Heimdall for Moneta's scope, which emails the address, from Moneta's sender, a
+   link to the UI's `/reset-password` with a single-use token.
+4. The person opens the link, enters a new password twice, and the UI calls `POST /api/auth/password-reset`
+   (FR-AU-16).
+5. The API relays it to Heimdall, which sets the password; the UI says so and returns to sign-in.
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | The address has no account in Moneta's scope, or is not a valid address | The API answers 202 with the same message; no email is sent |
+| AF-02 | The token is invalid, has expired or was already used | The API answers 400 with Heimdall's message; the UI offers to ask for a new link |
+| AF-03 | The new password breaks Heimdall's rules | The API answers 400 with Heimdall's message on the password field; the token still works |
+| AF-04 | Too many requests from the address | The API answers 429 |
+| AF-05 | Heimdall is unavailable | The API answers 503 and the UI says to try later; an outage says nothing about the address. A reset's token still works afterwards |
+
+---
+
 ## 3. Use Case — Requirements Traceability
 
 Every use case, the functional requirements it implements, and the business rules those requirements
@@ -2112,11 +2157,11 @@ realize, as the [System Requirements Document](System%20Requirements%20Document.
 
 | Use Case | Requirements | Business rules |
 | --- | --- | --- |
-| UC-01: Invite a seller | FR-AU-01, FR-AU-02, FR-AU-03, FR-PL-01, FR-PL-02, FR-PL-03, FR-PL-04, FR-PL-05, FR-EM-01 | BR-02, BR-04 |
-| UC-02: Accept a seller invitation and create the seller | FR-AU-01, FR-AU-04, FR-PL-06, FR-PL-07, FR-PL-08, FR-PL-09 | BR-02, BR-03, BR-04 |
+| UC-01: Invite a seller | FR-AU-01, FR-AU-02, FR-AU-03, FR-PL-01, FR-PL-03, FR-PL-04, FR-PL-05, FR-EM-01 | BR-02, BR-04 |
+| UC-02: Accept a seller invitation and create the seller | FR-AU-01, FR-AU-04, FR-AU-14, FR-PL-06, FR-PL-07, FR-PL-08, FR-PL-09 | BR-02, BR-03, BR-04 |
 | UC-03: Suspend or reactivate a seller | FR-AU-02, FR-AU-03, FR-PL-10, FR-PL-11, FR-PL-12, FR-PL-13, FR-PL-14, FR-RP-06 | BR-04, BR-07 |
-| UC-04: Invite a member | FR-AU-02, FR-AU-05, FR-PL-02, FR-PL-03, FR-MB-01, FR-MB-02, FR-MB-03, FR-MB-04, FR-EM-01 | BR-04, BR-05 |
-| UC-05: Accept a member invitation | FR-AU-01, FR-AU-04, FR-PL-08, FR-MB-05 | BR-04 |
+| UC-04: Invite a member | FR-AU-02, FR-AU-05, FR-PL-03, FR-MB-01, FR-MB-02, FR-MB-03, FR-MB-04, FR-EM-01 | BR-04, BR-05 |
+| UC-05: Accept a member invitation | FR-AU-01, FR-AU-04, FR-AU-14, FR-PL-08, FR-MB-05 | BR-04 |
 | UC-06: Change a member's role, remove a member, or leave | FR-AU-04, FR-AU-05, FR-MB-03, FR-MB-06, FR-MB-07, FR-MB-08, FR-MB-09, FR-MB-10 | BR-05, BR-06 |
 | UC-07: Change the seller's settings | FR-AU-02, FR-AU-05, FR-ST-01, FR-ST-02, FR-ST-03, FR-ST-04, FR-ST-05, FR-ST-06, FR-ST-07 | BR-04, BR-05, BR-26, BR-36, BR-53 |
 | UC-08: Connect a payment account | FR-AU-05, FR-PA-01, FR-PA-02, FR-PA-03, FR-PA-04, FR-PA-05, FR-PA-06, FR-PA-07, FR-PA-08 | BR-05, BR-08, BR-09, BR-10 |
@@ -2156,6 +2201,7 @@ realize, as the [System Requirements Document](System%20Requirements%20Document.
 | UC-42: Delete records past their retention | FR-CU-09, FR-CU-10 | BR-53 |
 | UC-43: See what was charged, what failed and what is due | FR-AU-05, FR-RP-01, FR-RP-02, FR-RP-03 | BR-05 |
 | UC-44: Review the change history | FR-AU-05, FR-RP-04, FR-RP-05, FR-RP-06 | BR-05, BR-54 |
+| UC-45: Recover a forgotten password | FR-AU-15, FR-AU-16 | BR-04 |
 
 Every functional requirement of the System Requirements Document §3 is cited by at least one use case:
 all 240 of them.

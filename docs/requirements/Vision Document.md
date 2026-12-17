@@ -184,7 +184,7 @@ C4Context
 
     System(moneta, "Moneta", "Billing as a SaaS: moneta-api and moneta-ui")
 
-    System_Ext(heimdall, "Heimdall", "Signs in the platform admin and members; sends registration invitations")
+    System_Ext(heimdall, "Heimdall", "Signs in and registers the platform admin and members, behind Moneta's pages")
     System_Ext(hermes, "Hermes", "Delivers Moneta's emails")
     System_Ext(tabularius, "Tabularius", "Issues and cancels NFS-e")
     System_Ext(companies, "Payment companies", "Stripe, Pagar.me, PagBank, PayPal: move the money")
@@ -320,6 +320,9 @@ through verified notifications, Moneta's calls, or Moneta's own schedule.
   application of that scope; this needed a change in Heimdall: letting an application of an invite-only
   scope send registration invitations to it when the scope's owner allows it in Heimdall's UI, delivered
   by [artur-rios/heimdall-api#341](https://git.techcraftsmen.net/artur-rios/heimdall-api/issues/341) in heimdall-api 8.4.0.
+- Heimdall stays out of the person's sight: they get one email, Moneta's, and create their account, sign in and
+  recover their password on Moneta's pages. Heimdall gives Moneta the registration code instead of mailing it,
+  and the email it still sends Moneta's members comes from Moneta's sender (heimdall-api#356).
 - No card data reaches Moneta's servers, logs or database; cards are typed only into the payment companies'
   own fields or libraries (BR-13). Whether Pagar.me and PagBank host their card fields decides whether the
   checkout page is in the seller's PCI DSS scope, and is confirmed while building their adapters.

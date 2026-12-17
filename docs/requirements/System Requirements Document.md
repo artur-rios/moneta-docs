@@ -147,14 +147,17 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-AU-11 | The API shall end a customer session after 30 minutes without a request, or when the customer signs out. | UC-39 |
 | FR-AU-12 | The API shall let a customer session reach only its own customer's records. | UC-28, UC-29, UC-30, UC-31, UC-32, UC-33, UC-39 |
 | FR-AU-13 | The API shall serve a checkout to anyone holding its public identifier, and that checkout only. | UC-20, UC-21, UC-22, UC-23, UC-24 |
+| FR-AU-14 | The API shall let the holder of an open seller or member invitation create their account in Moneta's scope from it, with a name and a password: in one request it asks Heimdall, as Moneta's application, for a registration code delivered to Moneta rather than mailed (one hour), registers the invitation's address with it, and signs the person in. It shall store no password and no code, and log neither. | UC-02, UC-05 |
+| FR-AU-15 | The API shall relay a password-recovery request for Moneta's scope to Heimdall and answer it the same way whether or not the address has an account. | UC-45 |
+| FR-AU-16 | The API shall relay the setting of a new password with a recovery token to Heimdall, answering Heimdall's refusals of the token or the password. | UC-45 |
 
 ### 3.2 Platform and Sellers (PL)
 
 | ID | Requirement | Use cases |
 | --- | --- | --- |
 | FR-PL-01 | The system shall let the platform admin invite a person, by email, to create a seller. | UC-01 |
-| FR-PL-02 | The API shall, for every seller and member invitation, ask Heimdall, as Moneta's application in its scope, to send the address a registration invitation to Moneta's scope, and shall carry on when Heimdall answers that the address is already registered. | UC-01, UC-04 |
-| FR-PL-03 | The API shall email every seller and member invitation through Hermes, with a single-use link valid for 7 days. | UC-01, UC-04 |
+| FR-PL-02 | Withdrawn 2026-12-17: Moneta no longer asks Heimdall at invitation time; see FR-AU-14. | — |
+| FR-PL-03 | The API shall email every seller and member invitation through Hermes, with a single-use link valid for 7 days to the invitation's page in moneta-ui, where the person creates their account (FR-AU-14) or signs in, and accepts. It is the only email the invitation sends. | UC-01, UC-04 |
 | FR-PL-04 | The API shall refuse a seller invitation to an address that already has an open seller invitation. | UC-01 |
 | FR-PL-05 | The system shall let the platform admin list the seller invitations with their state, and revoke an open one. | UC-01 |
 | FR-PL-06 | The API shall create a seller, with the name and country the invitee gives, only when a signed-in person accepts an open seller invitation sent to their Heimdall email. | UC-02 |
@@ -570,7 +573,7 @@ by it (FR-AU-06).
 | Role | text | Member invitations only: Owner, Admin or Viewer | The role given on acceptance |
 | TokenHash | bytea | Required, unique | Hash of the link's single-use token |
 | State | text | Required: Open, Accepted, Revoked or Expired | The invitation's state |
-| HeimdallResult | text | Required: Sent or AlreadyRegistered | Heimdall's answer to the registration invitation (FR-PL-02) |
+| HeimdallResult | text | Required: Sent, AlreadyRegistered or NotAsked | Heimdall's answer to the registration invitation the API asked for before FR-PL-02 was withdrawn; NotAsked for every invitation since |
 | InvitedBy | uuid | Required | Heimdall identity of the platform admin or Owner who sent it |
 | ExpiresAt | timestamptz | Required, 7 days after creation | When the link stops working |
 | AcceptedAt | timestamptz | Set when accepted | When it was accepted |
@@ -959,6 +962,9 @@ caller's memberships (FR-AU-04, FR-AU-05).
 | GET | /api/me/sellers | The sellers the person is a member of, with their role | FR-AU-04 |
 | GET | /api/invitations/{token} | Read a seller or member invitation before accepting | FR-PL-08 |
 | POST | /api/invitations/{token}/accept | Accept it: create the seller, or join it | FR-PL-06, FR-PL-07, FR-MB-05 |
+| POST | /api/invitations/{token}/account | Create the invitee's account in Moneta's scope and sign them in | FR-AU-14 |
+| POST | /api/auth/password-recovery | Relay a request for a password-reset email | FR-AU-15 |
+| POST | /api/auth/password-reset | Relay a new password with the email's token | FR-AU-16 |
 
 One sign-in form serves members and the platform admin: the API relays it for Moneta's scope first and, when
 Heimdall refuses that, once without a scope, which is how Heimdall signs its admins in; it answers with a token only
@@ -986,6 +992,29 @@ after the same checks of token, state, and the person's email, a person already 
 transaction, answering `201` with the membership. Each sign-in copies the person's name and email from Heimdall
 to their members (§4.4) when Heimdall gives them, and signs them in all the same when it does not.
 
+Creating the account from an invitation (FR-AU-14) needs no sign-in and is limited per address like sign-in. It takes
+`name` and `password` and checks, in order: that the token exists (`404`) and the invitation is open and unexpired
+(`409`, as reading it). It then asks Heimdall, as Moneta's application, for a registration invitation of the
+invitation's address to Moneta's scope with `delivery: caller` and a one-hour lifetime, and with the code Heimdall
+answers relays `POST /api/auth/register` for Moneta's scope with the address, the name and the password, and on
+success relays a sign-in and answers as `POST /api/auth/sign-in` does, a two-step challenge included. The code and
+the password live only in that request. An address that already has an account, by Heimdall's `AlreadyRegistered`
+or registration's `409`, answers `409` — "This address already has an account. Sign in instead."; registration's
+field errors (the name, the password rules) answer `400` with Heimdall's messages, and the next attempt gets a fresh
+code, which revokes the unused one; a code Heimdall no longer accepts answers `409` — "This invitation can no longer
+create an account. Ask for a new one."; Heimdall refusing Moneta's application, unreachable, or limiting it answers
+`503`. The invitation stays open: accepting it is the next step, as before.
+
+Password recovery (FR-AU-15) takes `email`, relays Heimdall's `POST /api/auth/password-recovery` for Moneta's scope,
+and answers `202` — "If the address has an account, a link to reset its password is on its way." for every address,
+an unknown or unreadable one included; only a Heimdall that cannot be reached answers `503`, and one that limits the
+caller `429`, neither of which says anything about the address. Heimdall mails the link from Moneta's sender to moneta-ui's `/reset-password`
+(the scope's password-reset link, Operations & Infrastructure). Password reset (FR-AU-16) takes `token` and
+`password`, relays Heimdall's `POST /api/auth/password-reset`, and answers its outcome: `200` once set, `400` with
+Heimdall's messages for an invalid, expired or used token or a password that breaks its rules, `503` when Heimdall
+cannot be reached. Both are anonymous
+and limited per address.
+
 `GET /api/me/sellers` answers each seller's public identifier, name, country, state and the person's role, by name.
 
 ### 5.2 Platform
@@ -1010,7 +1039,7 @@ admin's identity, the kind `SellerState`, the seller's public identifier, and `{
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
 | GET | /api/sellers/{sellerId}/members | List members and open invitations | FR-MB-03 |
-| POST | /api/sellers/{sellerId}/member-invitations | Invite a member | FR-MB-01, FR-MB-02, FR-PL-02, FR-PL-03 |
+| POST | /api/sellers/{sellerId}/member-invitations | Invite a member | FR-MB-01, FR-MB-02, FR-PL-03 |
 | DELETE | /api/sellers/{sellerId}/member-invitations/{id} | Revoke a member invitation | FR-MB-04 |
 | PUT | /api/sellers/{sellerId}/members/{id}/role | Change a member's role | FR-MB-06, FR-MB-09 |
 | DELETE | /api/sellers/{sellerId}/members/{id} | Remove a member | FR-MB-07, FR-MB-09 |
@@ -1411,12 +1440,15 @@ What each company serves, and how its notifications are verified:
 
 **Heimdall.** The API relays the sign-in of the platform admin and members to Heimdall for Moneta's scope,
 as a client system of Heimdall does, and validates Heimdall's access tokens (FR-AU-01, FR-AU-02). Moneta is
-an application of its own scope in Heimdall. To invite sellers and members it calls Heimdall's
-registration invitations for Moneta's scope as that application (FR-PL-02). **This depends on a change in
-Heimdall**, which let only a scope's owners and System Admins send registration invitations: an
-application of an invite-only scope can send them to its scope when the scope's owner allows it in
-Heimdall's UI, delivered by [artur-rios/heimdall-api#341](https://git.techcraftsmen.net/artur-rios/heimdall-api/issues/341) in heimdall-api 8.4.0. Moneta's scope points its registration invitation address at Moneta's UI. When Moneta
-no longer needs invitations, its scope opens and people register from Moneta's UI through Heimdall.
+an application of its own scope in Heimdall. When an invitee creates their account it asks Heimdall, as that
+application, for a registration code delivered to Moneta (`delivery: caller`), and spends it at once (FR-AU-14):
+Heimdall never emails Moneta's invitees, and nobody sees Heimdall's pages. This needs Heimdall 8.4.0's UC-83 (an
+application may send its scope's invitations when an owner allows it, [artur-rios/heimdall-api#341](https://git.techcraftsmen.net/artur-rios/heimdall-api/issues/341))
+and the release after it, which brings caller delivery and the scope's sender
+([artur-rios/heimdall-api#356](https://git.techcraftsmen.net/artur-rios/heimdall-api/pulls/356)). The email
+Heimdall still sends Moneta's members — password reset, two-step codes — comes from Moneta's sender and links to
+moneta-ui. When Moneta no longer needs invitations, its scope opens and people register from Moneta's UI through
+Heimdall.
 
 **Hermes.** Every email goes through Hermes, with Moneta's own API key there (FR-EM-01).
 
@@ -1616,7 +1648,7 @@ flowchart TD
 
 | Feature | Requirements |
 | --- | --- |
-| F-01 Sign-in and access | FR-AU-01 through FR-AU-13 |
+| F-01 Sign-in and access | FR-AU-01 through FR-AU-16 |
 | F-02 Sellers by invitation | FR-PL-01 through FR-PL-14 |
 | F-03 Seller teams | FR-MB-01 through FR-MB-10 |
 | F-04 Seller settings | FR-ST-01 through FR-ST-07 |
