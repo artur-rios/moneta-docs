@@ -52,5 +52,5 @@ um email do Moneta traz um link para criar uma nova senha; o link vale uma vez. 
 Sua sessão dura uma hora. Quando ela termina, o Moneta pede que você entre de novo. Sair apaga a sessão naquele
 navegador.
 
-O Moneta recusa uma conta do Heimdall que não é do Moneta, como a conta de outro produto no Heimdall, e uma conta
-cujo tratamento de dados está restrito: gerencie isso no Heimdall.
+O Moneta recusa a entrada de uma conta que não foi criada para o Moneta, e de uma conta cujo tratamento de dados
+está restrito.
