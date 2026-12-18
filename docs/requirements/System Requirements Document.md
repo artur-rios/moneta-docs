@@ -1320,8 +1320,13 @@ reduces a change's bill, and a change's bill uses up none of the coupon's period
 once and bills nothing. The bill (`reason` `Change`) is charged once, on the default method: declined, it is voided and
 the change is refused with `402`; pending, the answer is `202` and the change applies when the payment settles, a
 second change meanwhile being a `409`. A coupon set through the App API or the seller area applies from the next bill,
-for its periods, and counts a use; setting the coupon a subscription already has changes nothing. The seller area's
-endpoint gets its page with UC-40's customer page.
+for its periods, and counts a use; setting the coupon a subscription already has changes nothing. In the seller area,
+UC-40's customer page offers the change on each Trialing, Active or PastDue subscription to its Owners and Admins:
+the prices are the seller's plan prices of `GET /api/sellers/{sellerId}/products` that are not archived, of products
+not archived, with an interval and an amount in the subscription's currency, the set the customer area's list gives;
+one request carries the price and seats, sent only when they change or when the coupon is left as it is (the current
+terms alone drop a scheduled change), with `couponCode` or `removeCoupon`. A change of plan with a coupon is answered
+with both messages, the plan's first, which sets the status.
 
 A cancellation (UC-29) works the same from the customer area, the App API and the seller area, and its `timing` is
 `AtPeriodEnd` when the body is left out. At the end of the period the subscription keeps its access, `CanceledAt`
