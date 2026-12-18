@@ -15,9 +15,29 @@ Seus apps se conectam por integrações, cada uma com suas chaves de API e seu e
 ## As assinaturas dos seus clientes
 
 **Clientes** encontra um cliente por e-mail, nome ou referência. A página dele lista cada assinatura com o estado, o
-dia em que o período atual termina, ou "Cancela em" esse dia quando ela está marcada para terminar com o período, e o
-ID: copie-o para o suporte, ou para [cancelar pela App API](../../developers/app-api/#cancelando-uma-assinatura). Em
-seguida vêm as cobranças, com os pagamentos e reembolsos de cada uma.
+preço, os assentos e o cupom, o preço e os assentos que ela assume na próxima renovação ("A partir de" esse dia) quando
+uma mudança está agendada, o dia em que o período atual termina, ou "Cancela em" esse dia quando ela está marcada para
+terminar com o período, e o ID: copie-o para o suporte, ou para
+[cancelar pela App API](../../developers/app-api/#cancelando-uma-assinatura). Em seguida vêm as cobranças, com os
+pagamentos e reembolsos de cada uma.
+
+Um Proprietário ou Administrador pode mudar uma assinatura em período de teste, ativa ou com pagamento atrasado.
+**Mudar plano** lista os preços dos seus planos na moeda da assinatura, mensais ou anuais, o dela marcado como atual.
+Ele pede o número de assentos num preço por assento, e aceita um código de cupom para aplicar, ou, quando a assinatura
+tem cupom, oferece removê-lo. Uma só confirmação pode mudar o preço, os assentos e o cupom juntos.
+
+- **Um preço maior, ou mais assentos**, vale na hora: o cartão padrão do cliente é cobrado pela diferença do resto do
+  período atual, proporcionalmente. Se a empresa do cartão demorar a confirmar o pagamento, a página avisa que a
+  mudança espera por ele, e ela vale assim que for confirmado.
+- **Um preço menor, ou menos assentos**, espera a próxima renovação: a página dá a data, e a assinatura a mostra até
+  lá. Confirmar de novo o preço e os assentos atuais a cancela.
+- **Um cupom** vale a partir da próxima cobrança, e substitui qualquer outro; um cupom removido deixa de valer na
+  próxima cobrança.
+
+Se o cartão for recusado, ou a assinatura não tiver cartão, nada muda: o cliente adiciona um cartão na
+[área do cliente](../../customers/customer-area/). Um preço que não pode mais ser escolhido, um cupom desconhecido,
+arquivado, expirado, esgotado, de outros produtos ou em outra moeda, ou uma assinatura em que uma mudança ainda espera
+o pagamento, é recusado com o motivo, e nada muda.
 
 Um Proprietário ou Administrador pode cancelar uma assinatura que ainda não foi cancelada. **Cancelar assinatura**
 pergunta quando:
@@ -30,7 +50,8 @@ pergunta quando:
 Uma assinatura suspensa, ou uma já marcada para terminar com o período, só pode ser cancelada agora. Quando a
 assinatura termina, seu app é avisado e o cliente recebe um e-mail. Se um pagamento da assinatura ainda estiver sendo
 confirmado, aguarde alguns minutos e tente de novo; nada muda até lá. Uma assinatura cancelada não pode ser
-reiniciada: o cliente compra de novo por um novo checkout. Um Leitor vê as assinaturas, mas não pode cancelá-las.
+reiniciada: o cliente compra de novo por um novo checkout. Um Leitor vê as assinaturas, mas não pode mudá-las nem
+cancelá-las.
 
 ## Se seu vendedor for suspenso
 
