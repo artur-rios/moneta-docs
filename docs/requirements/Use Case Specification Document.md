@@ -1970,8 +1970,11 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 
 1. A member searches the seller's customers by email, name or reference.
 2. The API answers only customers of the acting seller.
-3. The member opens a customer and sees their details, subscriptions, bills and payments.
+3. The member opens a customer and sees their details, their subscriptions with each one's state, current period
+   end, pending cancellation and public identifier, and their bills and payments.
 4. On the customer's request, an Owner or Admin exports the customer's data as one file.
+5. From the same page, an Owner or Admin cancels a subscription, at the end of its period or at once, or undoes a
+   cancellation at the end of the period (UC-29), and refunds a payment (UC-34).
 
 **Main Flow (App API)**
 

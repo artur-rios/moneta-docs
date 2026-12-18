@@ -12,6 +12,26 @@ histórico de cada mudança feita pelos membros.
 Seus apps se conectam por integrações, cada uma com suas chaves de API e seu endereço de webhook: veja
 [Para desenvolvedores](../../developers/).
 
+## As assinaturas dos seus clientes
+
+**Clientes** encontra um cliente por e-mail, nome ou referência. A página dele lista cada assinatura com o estado, o
+dia em que o período atual termina, ou "Cancela em" esse dia quando ela está marcada para terminar com o período, e o
+ID: copie-o para o suporte, ou para [cancelar pela App API](../../developers/app-api/#cancelando-uma-assinatura). Em
+seguida vêm as cobranças, com os pagamentos e reembolsos de cada uma.
+
+Um Proprietário ou Administrador pode cancelar uma assinatura que ainda não foi cancelada. **Cancelar assinatura**
+pergunta quando:
+
+- **No fim do período**, o padrão: o cliente mantém o acesso até o período acabar, e nada mais é cobrado. Até lá,
+  **Desfazer cancelamento** a traz de volta, para renovar como antes.
+- **Agora**: o cliente perde o acesso na hora, e as cobranças em aberto da assinatura são anuladas. Nada é
+  reembolsado: reembolse um pagamento você mesmo, se for o caso.
+
+Uma assinatura suspensa, ou uma já marcada para terminar com o período, só pode ser cancelada agora. Quando a
+assinatura termina, seu app é avisado e o cliente recebe um e-mail. Se um pagamento da assinatura ainda estiver sendo
+confirmado, aguarde alguns minutos e tente de novo; nada muda até lá. Uma assinatura cancelada não pode ser
+reiniciada: o cliente compra de novo por um novo checkout. Um Leitor vê as assinaturas, mas não pode cancelá-las.
+
 ## Se seu vendedor for suspenso
 
 O operador do Moneta pode suspender um vendedor e reativá-lo depois. Enquanto seu vendedor estiver suspenso, a área

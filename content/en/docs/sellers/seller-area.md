@@ -12,6 +12,25 @@ due, and the history of every change your members made.
 Your apps connect through integrations, each with its API keys and its webhook address: see
 [For developers](../../developers/).
 
+## Your customers' subscriptions
+
+**Customers** finds a customer by email, name or reference. Their page lists each subscription with its state, the day
+its current period ends, or "Cancels on" that day when it is set to end with its period, and its ID: copy it for
+support, or to [cancel through the App API](../../developers/app-api/#canceling-a-subscription). Their bills follow,
+with the payments and refunds of each.
+
+An Owner or Admin can cancel a subscription that is not canceled yet. **Cancel subscription** asks when:
+
+- **At the end of the period**, the default: the customer keeps access until the period ends, and nothing more is
+  charged. Until then, **Undo cancellation** takes it back, so it renews as before.
+- **Now**: the customer loses access at once, and the subscription's open bills are voided. Nothing is refunded:
+  refund a payment yourself if you mean to.
+
+A suspended subscription, or one already set to end with its period, can only be canceled now. When the subscription
+ends, your app is told and the customer gets an email. If a payment of the subscription is still being confirmed, wait
+a few minutes and try again; nothing changes until then. A canceled subscription cannot be restarted: the customer
+buys again through a new checkout. A Viewer sees the subscriptions but cannot cancel them.
+
 ## If your seller is suspended
 
 Moneta's operator can suspend a seller, and reactivate it later. While your seller is suspended, its area says so:
