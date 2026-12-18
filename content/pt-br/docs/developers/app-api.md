@@ -58,8 +58,10 @@ Para vender, seu app abre um checkout e manda o cliente para a página dele.
    - `priceId`, `successUrl` e `cancelUrl` são obrigatórios. Os dois endereços devem ser absolutos e `https`.
    - `quantity` é 1, a menos que o preço seja por assento.
    - Indique o cliente por `customerId`, um dos seus clientes, ou por `email`, nunca os dois. Com um email, o Moneta
-     usa o seu cliente com esse email, sem distinguir maiúsculas, ou cria um quando o checkout é pago. Sem nenhum, a
-     página pede o email.
+     usa o seu cliente com esse email, sem distinguir maiúsculas, ou cria um quando o checkout é pago. A página mantém
+     o email que você informou, ou o do seu cliente, e quem paga não pode mudá-lo; por isso, informe só um email que
+     o seu app verificou pertencer a quem paga. Sem nenhum, a página pede o email, e um email que já é de um dos seus
+     clientes precisa ser confirmado com um código que o Moneta envia a ele antes de o pagamento começar.
    - `reference` é o seu identificador do cliente, com no máximo 200 caracteres. Ele fica guardado no cliente.
    - `metadata` tem no máximo 20 entradas, com chaves de 1 a 40 caracteres e valores de no máximo 500. O Moneta a
      guarda sem ler e a copia para a assinatura que o checkout cria.
