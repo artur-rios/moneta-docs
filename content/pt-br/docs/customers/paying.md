@@ -14,6 +14,10 @@ Você informa e-mail, nome e país de cobrança, que define a moeda: reais (BRL)
 demais países. Quando o vendedor emite notas fiscais e você está no Brasil, a página também pede seu CPF ou CNPJ. Se o
 produto não tem preço na sua moeda, o checkout avisa que ele não pode ser comprado do seu país.
 
+Se o app que levou você ao checkout já informou seu e-mail, a página o mostra e você não pode alterá-lo. Se você digitar
+um e-mail que já tem conta com o vendedor, a página pede o código de seis dígitos que envia a esse e-mail, para que
+ninguém pague como se fosse você; o código vale por 15 minutos, e você pode pedir um novo.
+
 Quando o vendedor permite, você pode digitar um código de cupom; o total mostra o desconto, e você pode remover o cupom.
 
 ## Seu cartão

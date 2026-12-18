@@ -337,6 +337,9 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-CK-33 | The UI shall show each company's card fields through one widget per company, behind one Dart interface, chosen by the company the API names for the payment account. | UC-20, UC-31 |
 | FR-CK-34 | The App API shall accept optional metadata on a checkout, refusing more than 20 entries, a key that is empty or longer than 40 characters, or a value longer than 500 characters, and shall store it without reading it. | UC-19 |
 | FR-CK-35 | The API shall copy a checkout's metadata to the subscription the checkout creates, and return the metadata in every checkout and subscription the App API returns or sends. | UC-19, UC-20 |
+| FR-CK-36 | The API shall keep the email of a checkout an app opened with a customer or an email (the customer's own, for a customer), and refuse a different one from the page, ignoring case and surrounding spaces. | UC-19, UC-20 |
+| FR-CK-37 | The API shall, on a checkout opened with neither, when the email the page gives is a customer's of the seller, email that address a six-digit code, valid for 15 minutes and for 5 tries, and start no payment until the page sends the code back; a new email clears the confirmation, giving the details again sends a new code, and the codes sent to one email are rate-limited as session links are (NFR-11). | UC-20 |
+| FR-CK-38 | The UI shall show a kept email (FR-CK-36) without letting it be changed, and ask for the code when one was sent (FR-CK-37), with a way to send a new one. | UC-20 |
 
 ### 3.12 Subscriptions (SB)
 
@@ -742,7 +745,12 @@ A card being added (UC-31) is a MethodSetup until the company confirms it:
 | Quantity | integer | Required, at least 1; 1 unless per seat | FR-CK-03 |
 | CouponId | bigint | Optional | The coupon applied |
 | CustomerId | bigint | Set when a payment starts | The customer (FR-CK-22) |
-| Email | text | Optional, a valid email of at most 254 characters | The email the app gave or the customer typed |
+| Email | text | Optional, a valid email of at most 254 characters | The email the app gave (the customer's own, for a customer the app named) or the customer typed |
+| EmailFixed | boolean | Required; true when the app named a customer or gave an email | The page cannot change the email (FR-CK-36) |
+| EmailCodeHash | text | Optional | The SHA-256 of the last code sent to a customer's email typed on the page; cleared when confirmed or the email changes (FR-CK-37) |
+| EmailCodeExpiresAt | timestamptz | Set with the code, 15 minutes after it | FR-CK-37 |
+| EmailCodeTriesLeft | integer | 5 when a code is sent; the code is spent at 0 | FR-CK-37 |
+| EmailConfirmedAt | timestamptz | Set when the page sends the right code; cleared when the email changes | A payment may join the customer with that email (FR-CK-37) |
 | CustomerName | text | Set from the page, at most 200 characters | The name the customer typed (FR-CK-07) |
 | BillingCountry | char(2) | Set from the page, ISO 3166-1 | Sets the currency (FR-CK-08) |
 | TaxNumber | text | Optional, a valid CPF or CNPJ, digits only | Asked in Brazil when the seller issues invoices (FR-CK-07) |
@@ -1234,7 +1242,8 @@ UC-28's.
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
 | GET | /api/checkouts/{publicId} | The checkout: product, price, amounts, state, methods | FR-AU-13, FR-CK-06, FR-CK-09 |
-| PUT | /api/checkouts/{publicId}/customer | The customer's email, name, country and tax number | FR-CK-07, FR-CK-08 |
+| PUT | /api/checkouts/{publicId}/customer | The customer's email, name, country and tax number; on a checkout opened without an email, an email that is a customer's is sent a code | FR-CK-07, FR-CK-08, FR-CK-36, FR-CK-37 |
+| POST | /api/checkouts/{publicId}/email-code | Confirm the email with the code sent to it | FR-CK-37 |
 | PUT | /api/checkouts/{publicId}/coupon | Apply a typed coupon code | FR-CP-04, FR-CP-08 |
 | DELETE | /api/checkouts/{publicId}/coupon | Take the coupon off | FR-CP-08 |
 | POST | /api/checkouts/{publicId}/card-entry | The card fields of the first card account that has not failed the checkout: the company, its public key and options, and whether the card pays, is saved, or both | FR-CK-10, FR-CK-11, FR-CK-25, FR-CK-33 |
@@ -1247,11 +1256,12 @@ Every answer carries the checkout as the page shows it, refusals included. The s
 | --- | --- |
 | 200 | Done, or paid |
 | 202 | The bank asks the customer to confirm (with the step for the company's widget), or the company has not settled the payment yet |
-| 400 | A field of the customer's details, or a coupon code, is not valid; each error names its reason |
+| 400 | A field of the customer's details, or a coupon code, is not valid, the email differs from the one the app gave (FR-CK-36), or the email code is wrong or expired (FR-CK-37); each error names its reason |
 | 402 | The card was declined (FR-CK-13), or a card issued in Brazil was used on a USD checkout (`billing.card_currency_mismatch`, FR-CK-32) |
 | 403 | The seller cannot take payments now, or does not take coupon codes |
 | 404 | No checkout has that identifier |
-| 409 | The checkout can no longer be paid, the customer's details are missing, the price has no amount in the currency, no card account takes it, nothing is due, or the card fields were not loaded |
+| 409 | The checkout can no longer be paid, the customer's details are missing, the email waits for its code (FR-CK-37), the price has no amount in the currency, no card account takes it, nothing is due, or the card fields were not loaded |
+| 429 | Too many codes were sent to the email (FR-CK-37) |
 | 503 | The company failed without acting: the card is entered again, at the next account; or no card account is left (FR-CK-10) |
 
 ### 5.8 Customer Area
@@ -1662,7 +1672,7 @@ flowchart TD
 | F-07 Webhooks to apps | FR-EV-01 through FR-EV-14 |
 | F-08 Catalogue | FR-CT-01 through FR-CT-10 |
 | F-09 Coupons | FR-CP-01 through FR-CP-08 |
-| F-10 Checkout | FR-CK-01 through FR-CK-35 |
+| F-10 Checkout | FR-CK-01 through FR-CK-38 |
 | F-11 Subscriptions and renewals | FR-SB-01 through FR-SB-31 |
 | F-12 Payment methods | FR-PM-01 through FR-PM-11 |
 | F-13 Refunds and disputes | FR-RF-01 through FR-RF-14 |
@@ -1753,3 +1763,4 @@ flowchart TD
 | BR-55 | FR-GW-15, FR-CK-32, FR-PM-05, FR-PM-10 |
 | BR-56 | FR-CK-34, FR-CK-35 |
 | BR-57 | FR-EV-14 |
+| BR-58 | FR-CK-22, FR-CK-36, FR-CK-37, FR-CK-38 |

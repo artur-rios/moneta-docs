@@ -14,6 +14,10 @@ You give your email, your name and your billing country, which sets the currency
 US dollars (USD) elsewhere. When the seller issues invoices and you are in Brazil, the page also asks for your CPF or
 CNPJ. If the product has no price in your currency, the checkout says it cannot be bought from your country.
 
+If the app that sent you to the checkout already gave your email, the page shows it and you cannot change it. If you
+type an email that already has an account with the seller, the page asks for the six-digit code it sends to that
+email, so nobody else can pay as you; the code works for 15 minutes, and you can ask for a new one.
+
 When the seller allows it, you can type a coupon code; the total shows the discount, and you can take the coupon off.
 
 ## Your card
