@@ -70,15 +70,15 @@ Pinned at the versions `heimdall-api` runs.
 | **ArturRios.Data.Relational.Core** | `5.0.4` | Domain, Command, Query, Shared | Entities, repositories and the EF Core context base |
 | **ArturRios.Data.PostgreSql** | `4.0.4` | Data | PostgreSQL binding for the relational core, which brings the Npgsql EF Core provider |
 | **ArturRios.Util.Test** | `6.1.3` | every test project | Test attributes, `WebApiTest<TEntryPoint>`, repository fakes, `CustomAssert` |
-| **ArturRios.Billing.Gateway** | `0.1.0` | Shared, Application, Infrastructure | The payment-gateway interface (FR-GW-01): `IPaymentGateway`, `ICardGateway`, `IPixGateway`, `IPaymentGatewayFactory`, the gateway records and results. Released with `ArturRios.Billing`, from `dotnet-billing` |
-| **ArturRios.Billing.Stripe.Gateway** | `0.1.0` | Infrastructure (registration only) | Stripe's adapter (FR-GW-02), with `StripePaymentGatewayFactory`; from `dotnet-billing-stripe`. Pagar.me's, PagBank's and PayPal's packages come in later releases |
+| **ArturRios.Billing.Gateway** | `0.3.0` | Shared, Application, Infrastructure | The payment-gateway interface (FR-GW-01): `IPaymentGateway`, `ICardGateway`, `IPixGateway`, `IPaymentGatewayFactory`, the gateway records and results. Released with `ArturRios.Billing`, from `dotnet-billing` |
+| **ArturRios.Billing.Stripe.Gateway** | `0.4.0` | Infrastructure (registration only) | Stripe's adapter (FR-GW-02), with `StripePaymentGatewayFactory`; from `dotnet-billing-stripe`. Pagar.me's, PagBank's and PayPal's packages come in later releases |
 | **ArturRios.Billing.Testing** | `0.2.0` | the API's test projects | `FakePaymentGateway` and `FakePaymentGatewayFactory`, standing in for the companies; two fakes for fallback |
 
 ### 3.2 Back end (`moneta-api`): third-party libraries
 
 | Package | Version | Used by | Role |
 | --- | --- | --- | --- |
-| **Stripe.net** | `53.2.1` | `ArturRios.Billing.Stripe.Gateway`, not Moneta | Stripe's official .NET library, used inside the Stripe gateway package; `moneta-api` references no Stripe.net type |
+| **Stripe.net** | `53.3.0` | `ArturRios.Billing.Stripe.Gateway`, not Moneta | Stripe's official .NET library, used inside the Stripe gateway package; `moneta-api` references no Stripe.net type |
 | **Microsoft.Extensions.Http** | `10.0.16` | Infrastructure | `IHttpClientFactory` for the typed clients of Heimdall, Hermes, Tabularius and the payment companies |
 | **Microsoft.IdentityModel.JsonWebTokens** | `8.25.0` | WebApi | Token handling under `ArturRios.Jwt` |
 | **Swashbuckle.AspNetCore** | `11.0.1` | WebApi | The OpenAPI document from which `moneta-ui`'s API client is generated |
@@ -166,7 +166,7 @@ project, with one implementation each in Infrastructure.
 | Result / error model | `DataOutput<T>` | see §3.1 | Handlers return success, errors and data; `ToActionResult` maps it to HTTP, with Moneta's message codes |
 | API documentation | **OpenAPI** through `ArturRios.Util.WebApi` and Swashbuckle | see §3.2 | Generated in the environments that allow it, committed, and the source of `moneta-ui`'s client |
 | Webhooks to apps | **Standard Webhooks** specification | the specification's current version | HMAC-SHA256 over `id.timestamp.body` under the integration's secret, in the `webhook-id`, `webhook-timestamp` and `webhook-signature` headers; Moneta's own signer over the base library |
-| Stripe | **Stripe API** through `ArturRios.Billing.Stripe.Gateway` | the version that package pins (`2026-11-18.endive` for Stripe.net `53.2.1`) | Cards (Payment Element on the checkout, confirmation tokens, SetupIntents, off-session PaymentIntents), Pix, refunds, disputes; webhooks verified with the endpoint's secret. A Brazilian card is charged in BRL only. Pix Automático is not offered to Brazilian accounts (later release) |
+| Stripe | **Stripe API** through `ArturRios.Billing.Stripe.Gateway` | the version that package pins (`2026-12-16.endive` for Stripe.net `53.3.0`) | Cards (Payment Element on the checkout, confirmation tokens, SetupIntents, off-session PaymentIntents), Pix, refunds, disputes; webhooks verified with the endpoint's secret. A Brazilian card is charged in BRL only. Pix Automático is not offered to Brazilian accounts (later release) |
 | Pagar.me *(later release)* | **Pagar.me API v5**, REST | API v5 | Card tokenization in the browser with the account's public key, the customer's wallet, charges by saved card, Pix orders, cancellations as refunds, disputes; notifications read back from the API before they are acted on, since no notification signature was verified in its documentation |
 | PagBank *(later release)* | **PagBank Orders API**, REST | latest stable at implementation time | Card encryption in the browser with PagBank's JavaScript SDK, stored cards charged as recurring, Pix orders, cancellations as refunds, chargeback notifications; notifications checked with the `x-authenticity-token` header (SHA-256 of the token and the body) |
 | PayPal *(later release)* | **PayPal REST APIs**: Orders v2, Payments v2 (captures and refunds), Webhooks | Orders v2, Payments v2 | Payment with the customer's PayPal account through PayPal's JavaScript SDK on the checkout; refunds; disputes; webhooks verified by PayPal's verification endpoint or its certificate-based check. Saving a PayPal account for later charges (Payment Method Tokens) is confirmed for a Brazilian account at implementation time |
@@ -234,10 +234,10 @@ list of the tools.
 | Metrics | OpenTelemetry.Extensions.Hosting | `1.21.0` |
 | Metrics | OpenTelemetry.Instrumentation.AspNetCore, OpenTelemetry.Instrumentation.Http | `1.21.0` |
 | Metrics | OpenTelemetry.Exporter.Prometheus.AspNetCore | `1.21.0-beta.1` |
-| Payments | ArturRios.Billing.Gateway, ArturRios.Billing.Stripe.Gateway | `0.1.0` |
+| Payments | ArturRios.Billing.Gateway, ArturRios.Billing.Stripe.Gateway | `0.3.0`, `0.4.0` |
 | Payments | ArturRios.Billing.Testing | `0.2.0` |
-| Payments | Stripe.net (inside the Stripe gateway package) | `53.2.1` |
-| Payments | Stripe API | `2026-11-18.endive`, as Stripe.net pins it |
+| Payments | Stripe.net (inside the Stripe gateway package) | `53.3.0` |
+| Payments | Stripe API | `2026-12-16.endive`, as Stripe.net pins it |
 | Payments | Pagar.me API *(later release)* | v5 |
 | Payments | PagBank Orders API *(later release)* | latest stable at implementation time |
 | Payments | PayPal Orders and Payments APIs *(later release)* | v2 |
