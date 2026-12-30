@@ -159,7 +159,7 @@ project, with one implementation each in Infrastructure.
 | --- | --- | --- | --- |
 | Input validation | **FluentValidation** | `12.2.0` | One `IValidator<TCommand>` per command, invoked in the handlers |
 | Logging | **Serilog** (`Serilog`, `Serilog.AspNetCore`) | `4.4.2`; `Serilog.AspNetCore` `10.0.0` | Structured JSON logs; directory and retention from environment variables |
-| Metrics | **OpenTelemetry**: `OpenTelemetry.Extensions.Hosting`, `OpenTelemetry.Instrumentation.AspNetCore`, `OpenTelemetry.Instrumentation.Http`, and the Prometheus exporter `OpenTelemetry.Exporter.Prometheus.AspNetCore` | `1.22.0`; the exporter `1.21.0-beta.1`, which has no stable release | ASP.NET Core, HTTP client, runtime, EF Core and Npgsql meters and Moneta's own, on the private metrics port |
+| Metrics | **OpenTelemetry**: `OpenTelemetry.Extensions.Hosting`, `OpenTelemetry.Instrumentation.AspNetCore`, `OpenTelemetry.Instrumentation.Http`, and the Prometheus exporter `OpenTelemetry.Exporter.Prometheus.AspNetCore` | `1.22.0`; the exporter `1.22.0-beta.1`, which has no stable release | ASP.NET Core, HTTP client, runtime, EF Core and Npgsql meters and Moneta's own, on the private metrics port |
 | Identity | **Heimdall** | the deployed Heimdall | Members and the platform admin sign in through Heimdall in Moneta's scope; Moneta validates Heimdall's ES256 tokens against its published keys, and calls Heimdall as an application of the scope, with an application token from its secret, to send registration invitations |
 | Customer sessions | **JWT** through `ArturRios.Jwt` | see §3.1 | Short-lived tokens Moneta signs for one customer of one seller, after a single-use link |
 | App authentication | API keys | — | A random key with a seller-visible prefix, sent in the `Authorization` header as a bearer token, matched by its SHA-256 |
@@ -213,7 +213,7 @@ list of the tools.
 | Language | Dart | SDK `^3.13.5` |
 | Website | Hugo (extended) | `0.173.2` |
 | Website | Docsy | `0.19.0` |
-| Website | Go | `1.27` |
+| Website | Go | `1.27` in the image; `go.mod` asks for `1.26.7` or newer |
 | Website | sass-embedded, postcss, postcss-cli, autoprefixer | `^1.108.2`, `^8.5.33`, `^12.0.0`, `^10.6.2` |
 | Website | Node.js | LTS |
 | Database | PostgreSQL | `19` |
@@ -233,7 +233,7 @@ list of the tools.
 | Logging | Serilog, Serilog.AspNetCore | `4.4.2`, `10.0.0` |
 | Metrics | OpenTelemetry.Extensions.Hosting | `1.22.0` |
 | Metrics | OpenTelemetry.Instrumentation.AspNetCore, OpenTelemetry.Instrumentation.Http | `1.22.0` |
-| Metrics | OpenTelemetry.Exporter.Prometheus.AspNetCore | `1.21.0-beta.1` |
+| Metrics | OpenTelemetry.Exporter.Prometheus.AspNetCore | `1.22.0-beta.1` |
 | Payments | ArturRios.Billing.Gateway, ArturRios.Billing.Stripe.Gateway | `0.3.0`, `0.4.0` |
 | Payments | ArturRios.Billing.Testing | `0.4.0` |
 | Payments | Stripe.net (inside the Stripe gateway package) | `53.3.0` |
