@@ -1,4 +1,26 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["local>artur-rios/yggdrasil//renovate/default"]
+  "extends": [
+    "local>artur-rios/yggdrasil//renovate/default"
+  ],
+  "enabledManagers": [
+    "nuget",
+    "npm",
+    "github-actions",
+    "dockerfile",
+    "docker-compose",
+    "custom.regex",
+    "gomod"
+  ],
+  "packageRules": [
+    {
+      "description": "The theme is a Hugo Module (go.mod, github.com/docsy/docsy/theme), which no manager of the shared preset reads: Docsy 0.19.0 was out and nothing proposed it. Weekly, like the preset's nuget and npm. When Renovate moves it, run `hugo mod npm pack` and `npm install` too (the theme's npm packages are written into packages/hugoautogen), and check the Hugo version it asks for against the Dockerfile's.",
+      "matchManagers": [
+        "gomod"
+      ],
+      "schedule": [
+        "on monday"
+      ]
+    }
+  ]
 }
