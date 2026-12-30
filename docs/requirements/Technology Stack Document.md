@@ -46,11 +46,11 @@ belongs to.
 
 | Concern | Choice | Notes |
 | --- | --- | --- |
-| Back-end runtime | **.NET 10** (`net10.0`): SDK `10.0.404` (`global.json`, `rollForward: latestFeature`), ASP.NET Core runtime `10.0.16` | ASP.NET Core; the Web API uses `Microsoft.NET.Sdk.Web`, libraries `Microsoft.NET.Sdk` |
+| Back-end runtime | **.NET 10** (`net10.0`): SDK `10.0.405` (`global.json`, `rollForward: latestFeature`), ASP.NET Core runtime `10.0.16` | ASP.NET Core; the Web API uses `Microsoft.NET.Sdk.Web`, libraries `Microsoft.NET.Sdk` |
 | Back-end language | **C# 14** | The framework default, not set explicitly; `Nullable` and `ImplicitUsings` enabled in `Directory.Build.props` |
-| Front-end framework | **Flutter `3.50.1`** (stable), pinned in `ci/flutter-env.sh` as in `fortuna-ui` | Built for the web in the first version; Android later from the same repository |
-| Front-end language | **Dart**, SDK constraint `^3.13.2` | The Dart that ships with the pinned Flutter |
-| Website | **Hugo `0.165.0`** (extended) with the **Docsy** theme `0.18.1` as a Hugo module, **Go `1.26`** for modules | As `fortuna-docs`; Dart Sass and PostCSS from npm (§3.4) |
+| Front-end framework | **Flutter `3.50.4`** (stable), pinned in `ci/flutter-env.sh` as in `fortuna-ui` | Built for the web in the first version; Android later from the same repository |
+| Front-end language | **Dart**, SDK constraint `^3.13.5` | The Dart that ships with the pinned Flutter |
+| Website | **Hugo `0.173.2`** (extended) with the **Docsy** theme `0.19.0` as a Hugo module, **Go `1.27`** for modules | As `fortuna-docs`; Dart Sass and PostCSS from npm (§3.4) |
 | Node.js | **Node.js LTS** | Only for the website's Sass and PostCSS tools |
 
 ---
@@ -72,7 +72,7 @@ Pinned at the versions `heimdall-api` runs.
 | **ArturRios.Util.Test** | `6.1.3` | every test project | Test attributes, `WebApiTest<TEntryPoint>`, repository fakes, `CustomAssert` |
 | **ArturRios.Billing.Gateway** | `0.3.0` | Shared, Application, Infrastructure | The payment-gateway interface (FR-GW-01): `IPaymentGateway`, `ICardGateway`, `IPixGateway`, `IPaymentGatewayFactory`, the gateway records and results. Released with `ArturRios.Billing`, from `dotnet-billing` |
 | **ArturRios.Billing.Stripe.Gateway** | `0.4.0` | Infrastructure (registration only) | Stripe's adapter (FR-GW-02), with `StripePaymentGatewayFactory`; from `dotnet-billing-stripe`. Pagar.me's, PagBank's and PayPal's packages come in later releases |
-| **ArturRios.Billing.Testing** | `0.2.0` | the API's test projects | `FakePaymentGateway` and `FakePaymentGatewayFactory`, standing in for the companies; two fakes for fallback |
+| **ArturRios.Billing.Testing** | `0.4.0` | the API's test projects | `FakePaymentGateway` and `FakePaymentGatewayFactory`, standing in for the companies; two fakes for fallback |
 
 ### 3.2 Back end (`moneta-api`): third-party libraries
 
@@ -80,7 +80,7 @@ Pinned at the versions `heimdall-api` runs.
 | --- | --- | --- | --- |
 | **Stripe.net** | `53.3.0` | `ArturRios.Billing.Stripe.Gateway`, not Moneta | Stripe's official .NET library, used inside the Stripe gateway package; `moneta-api` references no Stripe.net type |
 | **Microsoft.Extensions.Http** | `10.0.16` | Infrastructure | `IHttpClientFactory` for the typed clients of Heimdall, Hermes, Tabularius and the payment companies |
-| **Microsoft.IdentityModel.JsonWebTokens** | `8.25.0` | WebApi | Token handling under `ArturRios.Jwt` |
+| **Microsoft.IdentityModel.JsonWebTokens** | `8.26.0` | WebApi | Token handling under `ArturRios.Jwt` |
 | **Swashbuckle.AspNetCore** | `11.0.1` | WebApi | The OpenAPI document from which `moneta-ui`'s API client is generated |
 
 *(Later release.)* Pagar.me, PagBank and PayPal publish no .NET library that was verified for this stack. Their adapters, gateway packages of the `dotnet-billing` family like Stripe's, call
@@ -116,7 +116,7 @@ Pinned at the constraints `fortuna-ui` and `heimdall-ui` use.
 
 | Package | Version | Role |
 | --- | --- | --- |
-| **Docsy** (`github.com/docsy/docsy/theme`) | `0.18.1` | The theme: home page and documentation sections |
+| **Docsy** (`github.com/docsy/docsy/theme`) | `0.19.0` | The theme: home page and documentation sections |
 | **sass-embedded** | `^1.108.2` | Dart Sass, first on `PATH` when Hugo builds |
 | **postcss**, **postcss-cli**, **autoprefixer** | `^8.5.33`, `^12.0.0`, `^10.6.2` | Docsy's CSS pipeline |
 
@@ -159,7 +159,7 @@ project, with one implementation each in Infrastructure.
 | --- | --- | --- | --- |
 | Input validation | **FluentValidation** | `12.2.0` | One `IValidator<TCommand>` per command, invoked in the handlers |
 | Logging | **Serilog** (`Serilog`, `Serilog.AspNetCore`) | `4.4.2`; `Serilog.AspNetCore` `10.0.0` | Structured JSON logs; directory and retention from environment variables |
-| Metrics | **OpenTelemetry**: `OpenTelemetry.Extensions.Hosting`, `OpenTelemetry.Instrumentation.AspNetCore`, `OpenTelemetry.Instrumentation.Http`, and the Prometheus exporter `OpenTelemetry.Exporter.Prometheus.AspNetCore` | `1.21.0`; the exporter `1.21.0-beta.1`, which has no stable release | ASP.NET Core, HTTP client, runtime, EF Core and Npgsql meters and Moneta's own, on the private metrics port |
+| Metrics | **OpenTelemetry**: `OpenTelemetry.Extensions.Hosting`, `OpenTelemetry.Instrumentation.AspNetCore`, `OpenTelemetry.Instrumentation.Http`, and the Prometheus exporter `OpenTelemetry.Exporter.Prometheus.AspNetCore` | `1.22.0`; the exporter `1.21.0-beta.1`, which has no stable release | ASP.NET Core, HTTP client, runtime, EF Core and Npgsql meters and Moneta's own, on the private metrics port |
 | Identity | **Heimdall** | the deployed Heimdall | Members and the platform admin sign in through Heimdall in Moneta's scope; Moneta validates Heimdall's ES256 tokens against its published keys, and calls Heimdall as an application of the scope, with an application token from its secret, to send registration invitations |
 | Customer sessions | **JWT** through `ArturRios.Jwt` | see §3.1 | Short-lived tokens Moneta signs for one customer of one seller, after a single-use link |
 | App authentication | API keys | — | A random key with a seller-visible prefix, sent in the `Authorization` header as a bearer token, matched by its SHA-256 |
@@ -188,8 +188,8 @@ list of the tools.
 | Concern | Technology | Version | How it is used |
 | --- | --- | --- | --- |
 | Back-end test framework | **xUnit v3** (`xunit.v3.mtp-off`, `xunit.runner.visualstudio`) | `4.0.4`, `4.0.2` | Every back-end test project, run through `dotnet test` |
-| Back-end test SDK | `Microsoft.NET.Test.Sdk` | `18.12.0` | Test host integration |
-| Back-end coverage | `coverlet.collector` and ReportGenerator (`dotnet-reportgenerator-globaltool`) | `10.1.1`, `5.6.0` | Merged line coverage, gated at 90% |
+| Back-end test SDK | `Microsoft.NET.Test.Sdk` | `18.13.0` | Test host integration |
+| Back-end coverage | `coverlet.collector` and ReportGenerator (`dotnet-reportgenerator-globaltool`) | `10.1.1`, `5.6.5` | Merged line coverage, gated at 90% |
 | Back-end helpers and doubles | **ArturRios.Util.Test** | see §3.1 | `[UnitFact]`, `[FunctionalFact]`, `WebApiTest<TEntryPoint>`, repository fakes |
 | Back-end mocking | **Moq** | `4.21.0` | The single mocking library for non-repository collaborators |
 | Back-end test data | **Bogus** | `35.6.5` | `Faker<T>` for entities, commands and payloads |
@@ -207,16 +207,16 @@ list of the tools.
 
 | Category | Package / Tool | Version |
 | --- | --- | --- |
-| Platform | .NET | `10` (`net10.0`): SDK `10.0.404`, runtime `10.0.16` |
-| Platform | Flutter | `3.50.1` (stable) |
+| Platform | .NET | `10` (`net10.0`): SDK `10.0.405`, runtime `10.0.16` |
+| Platform | Flutter | `3.50.4` (stable) |
 | Language | C# | `14` (framework default) |
-| Language | Dart | SDK `^3.13.2` |
-| Website | Hugo (extended) | `0.165.0` |
-| Website | Docsy | `0.18.1` |
-| Website | Go | `1.26` |
+| Language | Dart | SDK `^3.13.5` |
+| Website | Hugo (extended) | `0.173.2` |
+| Website | Docsy | `0.19.0` |
+| Website | Go | `1.27` |
 | Website | sass-embedded, postcss, postcss-cli, autoprefixer | `^1.108.2`, `^8.5.33`, `^12.0.0`, `^10.6.2` |
 | Website | Node.js | LTS |
-| Database | PostgreSQL | `18` |
+| Database | PostgreSQL | `19` |
 | First-party | ArturRios.Util | `2.3.2` |
 | First-party | ArturRios.Util.WebApi | `6.0.3` |
 | First-party | ArturRios.Jwt | `1.5.1` |
@@ -227,15 +227,15 @@ list of the tools.
 | Data | Entity Framework Core, Microsoft.EntityFrameworkCore.Design | `10.0.16` |
 | Data | EFCore.NamingConventions | `10.0.1` |
 | Back end | Microsoft.Extensions.Http | `10.0.16` |
-| Back end | Microsoft.IdentityModel.JsonWebTokens | `8.25.0` |
+| Back end | Microsoft.IdentityModel.JsonWebTokens | `8.26.0` |
 | Back end | Swashbuckle.AspNetCore | `11.0.1` |
 | Validation | FluentValidation | `12.2.0` |
 | Logging | Serilog, Serilog.AspNetCore | `4.4.2`, `10.0.0` |
-| Metrics | OpenTelemetry.Extensions.Hosting | `1.21.0` |
-| Metrics | OpenTelemetry.Instrumentation.AspNetCore, OpenTelemetry.Instrumentation.Http | `1.21.0` |
+| Metrics | OpenTelemetry.Extensions.Hosting | `1.22.0` |
+| Metrics | OpenTelemetry.Instrumentation.AspNetCore, OpenTelemetry.Instrumentation.Http | `1.22.0` |
 | Metrics | OpenTelemetry.Exporter.Prometheus.AspNetCore | `1.21.0-beta.1` |
 | Payments | ArturRios.Billing.Gateway, ArturRios.Billing.Stripe.Gateway | `0.3.0`, `0.4.0` |
-| Payments | ArturRios.Billing.Testing | `0.2.0` |
+| Payments | ArturRios.Billing.Testing | `0.4.0` |
 | Payments | Stripe.net (inside the Stripe gateway package) | `53.3.0` |
 | Payments | Stripe API | `2026-12-16.endive`, as Stripe.net pins it |
 | Payments | Pagar.me API *(later release)* | v5 |
@@ -253,15 +253,15 @@ list of the tools.
 | Front end | flutter_secure_storage, shared_preferences | `^11.2.0`, `^2.5.6` |
 | Front end | url_launcher | `^6.3.3` |
 | Back-end tests | xunit.v3.mtp-off, xunit.runner.visualstudio | `4.0.4`, `4.0.2` |
-| Back-end tests | Microsoft.NET.Test.Sdk | `18.12.0` |
-| Back-end tests | coverlet.collector, ReportGenerator | `10.1.1`, `5.6.0` |
+| Back-end tests | Microsoft.NET.Test.Sdk | `18.13.0` |
+| Back-end tests | coverlet.collector, ReportGenerator | `10.1.1`, `5.6.5` |
 | Back-end tests | Moq | `4.21.0` |
 | Back-end tests | Bogus | `35.6.5` |
 | Back-end tests | Testcontainers.PostgreSql | `4.17.0` (image `postgres:19-alpine`) |
 | Front-end tests | mocktail, fake_async | `^1.0.5`, `^1.3.3` |
 | Front-end build | build_runner, json_serializable, retrofit_generator, swagger_parser | `^2.17.1`, `^6.15.2`, `^10.3.3`, `^2.3.0` |
 | Front-end lints | flutter_lints | `^6.0.0` |
-| Images | Back-end build and runtime | `mcr.microsoft.com/dotnet/sdk:10.0.404`, `mcr.microsoft.com/dotnet/aspnet:10.0.16` |
+| Images | Back-end build and runtime | `mcr.microsoft.com/dotnet/sdk:10.0.405`, `mcr.microsoft.com/dotnet/aspnet:10.0.16` |
 | Images | Front-end runtime | `nginxinc/nginx-unprivileged:1.31.7-alpine` |
-| Images | Front-end CI | `ghcr.io/cirruslabs/flutter:3.44.0`, with Flutter `3.50.1` fetched by `ci/flutter-env.sh` |
-| Images | Website build and runtime | `hugomods/hugo:debian-node-lts-0.165.0`, `joseluisq/static-web-server:2.44.1` |
+| Images | Front-end CI | `ghcr.io/cirruslabs/flutter:3.44.0`, with Flutter `3.50.4` fetched by `ci/flutter-env.sh` |
+| Images | Website build and runtime | `node:26.15.1-bookworm`, with Hugo `0.173.2` fetched from its release by the Dockerfile and Go copied from `golang:1.27.5-bookworm`; `joseluisq/static-web-server:2.44.4` |

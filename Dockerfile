@@ -1,5 +1,5 @@
 # The docs site of Moneta (the catalog's moneta-docs, once the `moneta` system of IR-26 adds it, with its host and path): a Hugo site
-# with the Docsy theme, built in a pinned Hugo image, checked, and served by static-web-server. It is the
+# with the Docsy theme, built with a pinned Hugo release, checked, and served by static-web-server. It is the
 # templates/site-hugo Dockerfile of yggdrasil, with the differences marked below. It is fortuna-docs' Dockerfile with the
 # names changed. The repository has no other image, so this is the `Dockerfile` its stack builds by default.
 #
