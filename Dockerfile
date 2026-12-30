@@ -12,12 +12,17 @@
 #                    only allows names that start with HUGO_). The site does not read them today.
 #
 # Different from the template:
-#   1. The theme (Docsy) is a Hugo Module (go.mod, github.com/docsy/docsy/theme), so the build needs the Go toolchain.
-#      The hugomods images have no variant with both Go and Node, and the theme's npm packages need Node (below), so the
-#      Go toolchain is copied from the pinned golang image into the Node variant. go.mod asks for Go 1.26.7 or newer,
-#      which is newer than the Go of the hugomods images. The image has no git, so Hugo fetches the module from
-#      proxy.golang.org (HUGO_MODULE_PROXY) and go.sum pins its hash. Nothing in the site reads the git history
-#      (enableGitInfo is off), so .git is not in the build context.
+#   1. Hugo is the release from github.com/gohugoio/hugo (the extended build), fetched by version and checked against
+#      the release's checksum, on the pinned Node image. The template's hugomods/hugo images stopped at Hugo 0.165.0
+#      (their last tag is from 2026-08), and Docsy 0.19 needs Hugo 0.173.1 or newer. Hugo's own image
+#      (ghcr.io/gohugoio/hugo) is Alpine: its bundled Dart Sass (1.79.3) is too old for Docsy's SCSS, and the sass-
+#      embedded of package.json does not run there. Renovate follows the version (the comment above it), not the
+#      checksums: when it moves Hugo, copy the sha256 of the release's two linux archives into this file by hand.
+#
+#      The theme (Docsy) is a Hugo Module (go.mod, github.com/docsy/docsy/theme), so the build needs the Go toolchain,
+#      copied from the pinned golang image (go.mod asks for Go 1.26.7 or newer). Hugo fetches the module from
+#      proxy.golang.org (HUGO_MODULE_PROXY), which needs no git, and go.sum pins its hash. Nothing in the site reads the
+#      git history (enableGitInfo is off), so .git is not in the build context.
 #
 #      Bootstrap and Font Awesome are npm packages of the theme, which `hugo mod npm pack` writes into the
 #      packages/hugoautogen workspace of package.json, and Docsy compiles its SCSS with Dart Sass, which Hugo runs as
@@ -30,11 +35,29 @@
 
 FROM golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS go
 
-FROM hugomods/hugo:debian-node-lts-0.165.0@sha256:eef6a12572c8cf3fea72fb034606f3e6a0821368682139378608eabc94e67c87 AS build
+FROM node:26.15.1-bookworm@sha256:46b1474ea201f33d5e7e48161021d9951de265d886ec0e638ebfb430ac3e84be AS build
+
+# renovate: datasource=github-releases depName=gohugoio/hugo
+ARG HUGO_VERSION=v0.173.2
+ARG HUGO_SHA256_AMD64=39c0e752107a8c38249cc44d5202c702b449a691619f977c4d011bec052c8d02
+ARG HUGO_SHA256_ARM64=403364b52817f753c4e14915b3f847e6ec4ece5c8628b21b8801c0cf1f7c7048
+ARG TARGETARCH
+RUN set -eu; \
+    case "$TARGETARCH" in \
+        amd64) sha256=$HUGO_SHA256_AMD64 ;; \
+        arm64) sha256=$HUGO_SHA256_ARM64 ;; \
+        *) echo "no pinned Hugo build for $TARGETARCH" >&2; exit 1 ;; \
+    esac; \
+    curl --fail --silent --show-error --location --retry 3 -o /tmp/hugo.tar.gz \
+        "https://github.com/gohugoio/hugo/releases/download/${HUGO_VERSION}/hugo_extended_${HUGO_VERSION#v}_linux-${TARGETARCH}.tar.gz"; \
+    echo "$sha256  /tmp/hugo.tar.gz" | sha256sum --check --strict -; \
+    tar -xzf /tmp/hugo.tar.gz -C /usr/local/bin hugo; \
+    rm /tmp/hugo.tar.gz; \
+    hugo version
 
 COPY --from=go /usr/local/go /usr/local/go
 ENV PATH="/usr/local/go/bin:${PATH}"
-# Hugo downloads modules with git unless told to use a module proxy (its default is "direct"), and the image has no git.
+# Hugo downloads modules with git unless told to use a module proxy (its default is "direct"): the proxy it is.
 ENV HUGO_MODULE_PROXY=https://proxy.golang.org
 
 WORKDIR /src
