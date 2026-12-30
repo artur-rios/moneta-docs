@@ -12,10 +12,11 @@ the roadmap below) and, from the foundation on, its website. The code is in
 [moneta-api](https://git.techcraftsmen.net/artur-rios/moneta-api), the back end, and
 [moneta-ui](https://git.techcraftsmen.net/artur-rios/moneta-ui), the front end.
 
-> **Status:** M-01 to M-07 are built, and the first release, 0.1.0, runs in production: the foundation, sellers
-> and teams, payment setup and catalogue, apps and checkout, subscriptions with the customer area, refunds,
-> disputes and receipts, and customers, privacy and insight (see [Releases](#releases)). IR-28, `moneta-ui`'s
-> public home page, was added after it and ships as a fix to the first release, outside the milestones.
+> **Status:** M-01 to M-07 are built and run in production since the first release, 0.1.0 (production is now on
+> `moneta-api` 0.3.0 and `moneta-ui` 0.4.0): the foundation, sellers and teams, payment setup and catalogue, apps
+> and checkout, subscriptions with the customer area, refunds, disputes and receipts, and customers, privacy and
+> insight (see [Releases](#releases)). IR-28, `moneta-ui`'s public home page, was added after it and shipped as a
+> fix to the first release, outside the milestones.
 
 ## What it does
 
@@ -142,7 +143,7 @@ Brasil account, through the `dotnet-billing` family's `ArturRios.Billing.Stripe.
 - **Later releases:** Pix, through Stripe (UC-21) or manual (UC-11, UC-24); invoices through Tabularius
   (UC-12, UC-36's invoice steps); PayPal (UC-23); Pix Automático (UC-22, which Stripe does not offer to
   Brazilian accounts); and Pagar.me and PagBank.
-- Moneta's first production release is cut once M-01 to M-07 are done; Heimdall starts charging after it.
+- Moneta's first production release was cut once M-01 to M-07 were done; Heimdall started charging after it.
 - Before each release, the release checklist runs Stripe's test mode by hand.
 
 The System Requirements Document §1.2, *Releases*, lists the requirements of each.

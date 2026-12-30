@@ -20,7 +20,8 @@ the [Development Workflow Document](docs/requirements/Development%20Workflow%20D
 ## Build and check the site
 
 Requires Hugo 0.173.2 (extended), Go 1.27 and Node.js LTS, the versions of the
-[Technology Stack Document](docs/requirements/Technology%20Stack%20Document.md).
+[Technology Stack Document](docs/requirements/Technology%20Stack%20Document.md). An older Go works down to
+1.26.7, the floor `go.mod` sets.
 
 ```bash
 npm ci
