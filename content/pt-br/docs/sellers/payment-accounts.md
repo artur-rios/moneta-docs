@@ -52,3 +52,23 @@ a empresa antes e mantém as antigas se elas forem recusadas. **Remover** tira a
 avisar de cada forma de pagamento e moeda que só ela atende, que seus checkouts deixarão de oferecer. Os pagamentos já
 feitos por ela são mantidos, e você pode conectar de novo uma conta nessa empresa depois. Só os Owners substituem ou
 removem contas.
+
+## Pix manual
+
+O Pix vem numa versão seguinte, e o Pix manual com ele: nenhum checkout o oferece ainda. Ele é o último recurso de um
+checkout em BRL quando nenhuma das suas contas de pagamento pode receber por Pix. Seu cliente paga direto na sua chave
+Pix, fora de qualquer empresa de pagamento, então o Moneta não vê o dinheiro chegar: cada pagamento fica aguardando até
+um Owner ou um Admin confirmar manualmente.
+
+Para configurar, abra **Pix manual** na página de contas de pagamento e informe três valores:
+
+| Campo | O que é |
+| --- | --- |
+| **Chave Pix** | A sua própria chave: CPF, CNPJ, email, telefone com o código do país (`+5511987654321`) ou chave aleatória. O Moneta aceita CPF, CNPJ ou telefone com ou sem pontuação e mostra sem. |
+| **Nome do recebedor** | O nome que o banco do seu cliente mostra no pagamento, com no máximo 25 caracteres. |
+| **Cidade do recebedor** | A cidade do recebedor, com no máximo 15 caracteres. |
+
+O nome e a cidade vão no QR code do pagamento, que não leva mais do que isso. **Ativar** salva os três valores e ativa
+o Pix manual; enquanto ele está ativado, você pode alterá-los e salvar. **Desativar** faz os novos checkouts deixarem
+de oferecer o Pix manual e mantém a chave, o nome e a cidade para a próxima vez. Todos os membros veem se o Pix manual
+está ativado e qual é a chave; só os Owners ativam, alteram ou desativam.

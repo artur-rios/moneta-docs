@@ -214,7 +214,7 @@ customer's browser to the company, and only the company's token reaches the API.
 | FR-PA-11 | The system shall let an Owner remove a payment account, taking it out of every payment order and marking its saved payment methods unusable. | UC-10 |
 | FR-PA-12 | The API shall, when a subscription's default method becomes unusable, make its backup the default, or, without a backup, email its bills to be paid. | UC-10, UC-32 |
 | FR-PA-13 | The API shall keep the records of payments made through a removed payment account. | UC-10 |
-| FR-PA-14 | **(later release)** The system shall let an Owner turn manual Pix on, with a valid Pix key, the receiver's name and city, and turn it off. | UC-11 |
+| FR-PA-14 | **(later release)** The system shall let an Owner turn manual Pix on, with a valid Pix key, the receiver's name (at most 25 characters) and city (at most 15, the BR Code's limits), and turn it off, and let every member read whether it is on, with its key, name and city. | UC-11 |
 
 ### 3.6 Payment Gateway (GW)
 
@@ -618,10 +618,10 @@ by it (FR-AU-06).
 | PaymentOrderEntry.PaymentAccountId | bigint | Required; unique with Method and Currency | The account |
 | PaymentOrderEntry.Position | integer | Required, from 1, unique with SellerId, Method and Currency | Its place in the order (FR-PA-09) |
 | ManualPix.SellerId | bigint | Primary key | The seller |
-| ManualPix.PixKey | text | Required, a valid Pix key | The seller's Pix key |
-| ManualPix.ReceiverName | text | Required | Name in the BR Code |
-| ManualPix.ReceiverCity | text | Required | City in the BR Code |
-| ManualPix.On | boolean | Required | Whether manual Pix is offered (FR-PA-14) |
+| ManualPix.PixKey | text | Required, a valid Pix key | The seller's Pix key, without punctuation |
+| ManualPix.ReceiverName | text | Required, at most 25 characters | Name in the BR Code |
+| ManualPix.ReceiverCity | text | Required, at most 15 characters | City in the BR Code |
+| ManualPix.On | boolean | Required | Whether manual Pix is offered (FR-PA-14); turning it off keeps the row |
 
 ### 4.6 Integration, ApiKey and WebhookEndpoint
 
@@ -1101,6 +1101,7 @@ records the settings before and after in the change history.
 | DELETE | /api/sellers/{sellerId}/payment-accounts/{id} | Remove an account | FR-PA-11 – FR-PA-13 |
 | GET | /api/sellers/{sellerId}/payment-orders | Read the payment orders | FR-PA-09 |
 | PUT | /api/sellers/{sellerId}/payment-orders | Change the payment orders | FR-PA-09 |
+| GET | /api/sellers/{sellerId}/manual-pix | Read manual Pix: whether it is on, its key, name and city | FR-PA-14 |
 | PUT | /api/sellers/{sellerId}/manual-pix | Turn manual Pix on, with its key | FR-PA-14 |
 | DELETE | /api/sellers/{sellerId}/manual-pix | Turn manual Pix off | FR-PA-14 |
 | GET | /api/sellers/{sellerId}/manual-pix-payments | List pending manual Pix payments | FR-CK-20 |
@@ -1145,6 +1146,20 @@ account alone serves (AF-05). Saved payment methods and subscriptions are built 
 then, a saved method of a `Removed` account is unusable (FR-PA-11), the subscriptions it was the default of fall back
 as FR-PA-12 sets out, the removal dialog counts them (UC-10 step 3), and a notification at a removed account's address
 is answered without changing anything (AF-06, §5.10).
+
+Manual Pix (later release, FR-PA-14) is one setting of the seller. `GET /api/sellers/{sellerId}/manual-pix`, for any
+member, of a suspended seller too (`404` to a non-member), answers `on`, `pixKey`, `receiverName` and `receiverCity`; a
+seller that never turned it on is off, with the other three `null`. `PUT` takes `pixKey`, `receiverName` and
+`receiverCity` and turns it on, or changes them while it is on; `DELETE` turns it off and keeps the three, so only
+whether it is on changes and nothing a manual Pix payment needs is lost (UC-11 AF-03). Both answer the setting as the
+`GET` does, and are allowed to an Owner of an active seller (`403`, or `404` to a non-member). The key is a CPF or a
+CNPJ with valid check digits, an email, a phone with its plus sign and country code (`+5511987654321`) or a random key
+(a UUID); it is taken with or without punctuation and kept without it, an email or a random key in lower case. The
+receiver's name is at most 25 characters and the city at most 15, what a BR Code carries of them. A key that is none of
+those, a missing key, name or city, and a name or a city too long are each named in one `400`. A `DELETE` when manual
+Pix is already off, or was never on, answers the current state and changes nothing. Each change is recorded once in the
+change history, as a payment-account change of the seller with the setting before and after; a `PUT` of the same
+values records nothing.
 
 ### 5.5 Integrations and Webhooks
 

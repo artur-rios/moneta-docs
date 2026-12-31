@@ -735,22 +735,25 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 
 **Main Flow**
 
-1. The Owner opens **Payment accounts → Manual Pix**; the UI explains that the payments must be confirmed by
-   hand.
+1. The Owner opens **Payment accounts → Manual Pix**; the UI reads the setting
+   (`GET /api/sellers/{sellerId}/manual-pix`), shows whether manual Pix is on, with its key, name and city, and
+   explains that the payments must be confirmed by hand.
 2. The Owner enters the Pix key, the receiver's name and the city, and turns manual Pix on
    (`PUT /api/sellers/{sellerId}/manual-pix`).
 3. The API allows it only to an Owner (FR-AU-05), checks that the key is a valid CPF, CNPJ, email, phone or
    random key, and saves it (FR-PA-14).
-4. To turn it off, the Owner chooses **Turn off** (`DELETE /api/sellers/{sellerId}/manual-pix`, FR-PA-14).
+4. To turn it off, the Owner chooses **Turn off** (`DELETE /api/sellers/{sellerId}/manual-pix`, FR-PA-14); the
+   key, the name and the city are kept for the next time it is turned on.
 
 **Alternative Flows**
 
 | ID | Condition | Outcome |
 | --- | --- | --- |
-| AF-01 | The caller is an Admin or a Viewer | The API answers 403 |
-| AF-02 | The Pix key is not valid, or the receiver's name or city is missing | The API answers 400 with the field errors |
+| AF-01 | The caller is an Admin or a Viewer | The API answers 403; the UI shows the setting read-only |
+| AF-02 | The Pix key is not valid, the receiver's name or city is missing, or the name is over 25 characters or the city over 15 (the BR Code's limits) | The API answers 400 with the field errors |
 | AF-03 | Manual Pix is turned off while manual Pix payments are pending | The pending payments stay listed and can still be confirmed or rejected (UC-24); no new checkout offers manual Pix |
-| AF-04 | The seller is suspended | The API answers 403 |
+| AF-04 | The seller is suspended | The API answers 403; its members still read the setting |
+| AF-05 | The Owner turns off manual Pix that is already off, or was never on | Nothing changes; the API answers with the current state |
 
 ---
 
