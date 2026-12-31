@@ -55,9 +55,9 @@ accounts.
 
 ## Manual Pix
 
-Pix comes in a later release, and manual Pix with it: no checkout offers it yet. It is the last resort of a checkout in
-BRL when none of your payment accounts can take Pix. Your customer pays to your own Pix key, outside any payment
-company, so Moneta cannot see the money arrive: each payment waits until an Owner or an Admin confirms it by hand.
+Pix comes in a later release, and manual Pix with it. It is the last resort of a checkout in BRL when none of your
+payment accounts can take Pix. Your customer pays to your own Pix key, outside any payment company, so Moneta cannot
+see the money arrive: each payment waits until an Owner or an Admin confirms it by hand.
 
 To set it up, open **Manual Pix** from the payment accounts page and give three values:
 
@@ -71,3 +71,31 @@ The name and the city go in the payment's QR code, which carries no more of them
 and turns manual Pix on; while it is on you can change them and save. **Turn off** stops new checkouts from offering
 manual Pix and keeps the key, the name and the city for the next time. Every member can see whether manual Pix is on
 and what its key is; only Owners turn it on, change it or turn it off.
+
+### Confirming manual Pix payments
+
+A checkout offers manual Pix when it is on, the checkout is in BRL, none of your payment accounts takes Pix and there
+is an amount to pay now: not with a free trial still to start, nor when a coupon makes the total zero. Your customer
+then sees a QR code and a code to copy, which carry your key, the amount and a reference Moneta generates: 10 letters
+and digits, which your bank shows with the payment as its identifier. The receiver's name and city are written in the
+code without accents.
+
+Open **Manual Pix payments** in the seller area to see the payments waiting, the one waiting longest first, each with
+its amount, its reference, the customer and the product. Look for the money in your bank account by the amount and the
+reference, then:
+
+- **Confirm** when it arrived: the checkout is paid, the subscription starts or the product's bill is recorded as
+  paid, and your app is told, as for any payment.
+- **Reject** when it did not: the payment fails, your app is told, and your customer can pay again while the checkout
+  is still open.
+
+Either answer is final. Every member sees the list; only Owners and Admins confirm or reject, and nobody can while
+your seller is suspended. Each answer is kept in your change history, with who gave it.
+
+A payment keeps waiting after its checkout expires or is canceled, and after you turn manual Pix off; the list says
+when a payment's checkout has ended. If you confirm such a payment, Moneta records it and starts nothing: the page
+tells you to return the money to your customer yourself, through your bank. Moneta never refunds a manual Pix payment,
+because the money never passed through a payment company.
+
+A subscription paid by manual Pix has no saved payment method. When it renews, your customer gets the email with the
+link to pay the bill, as any customer whose card cannot be charged.

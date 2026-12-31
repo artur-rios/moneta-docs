@@ -44,6 +44,25 @@ from the app.
 
 In the first release, the checkout takes cards. Pix, Pix Automático and PayPal come in later releases.
 
+## Pix to the seller's key
+
+Pix comes in a later release. With it, a checkout in reais may offer **Pay with Pix** when the seller receives Pix on
+their own key. The checkout then shows a QR code and a code to copy: scan the QR code with your bank's app, or paste
+the code into it, and check the amount and the receiver's name before you pay. The payment goes straight from your
+bank to the seller; no payment company takes part.
+
+Because of that, the seller confirms the payment by hand, when they see it in their bank account. This can take some
+time. The checkout says it is waiting and checks again on its own; you can leave the page open or come back to it
+later.
+
+- **The seller confirms the payment**: the checkout says so, the seller's app is told, and you go back to the app.
+- **The seller does not find the payment**: the checkout says so, and you can pay again, by Pix with a new code or by
+  card. If you did pay, contact the seller with the proof from your bank.
+- **The checkout runs out of time before the seller confirms**: it can no longer be paid. If you had paid, the seller
+  returns your money themselves, through their bank; Moneta cannot refund a Pix it never received.
+
+A plan paid this way saves no payment method: when it renews, you get an email with a link to pay the bill.
+
 ## Renewals
 
 At the end of each period, monthly or yearly, Moneta bills the next one and charges your saved card for it: the price

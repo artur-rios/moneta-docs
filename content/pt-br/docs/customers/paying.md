@@ -43,6 +43,26 @@ recomeça pelo app.
 
 Na primeira versão, o checkout aceita cartões. Pix, Pix Automático e PayPal vêm em versões seguintes.
 
+## Pix na chave do vendedor
+
+O Pix vem numa versão seguinte. Com ele, um checkout em reais pode oferecer **Pagar com Pix** quando o vendedor recebe
+por Pix na própria chave. O checkout mostra então um QR code e um código para copiar: leia o QR code com o app do seu
+banco, ou cole o código nele, e confira o valor e o nome do recebedor antes de pagar. O pagamento vai direto do seu
+banco para o vendedor; nenhuma empresa de pagamento participa.
+
+Por isso, o vendedor confirma o pagamento manualmente, quando o vê na conta bancária dele. Isso pode levar algum
+tempo. O checkout avisa que está aguardando e verifica de novo sozinho; você pode deixar a página aberta ou voltar a
+ela depois.
+
+- **O vendedor confirma o pagamento**: o checkout avisa, o app do vendedor é informado e você volta ao app.
+- **O vendedor não encontra o pagamento**: o checkout avisa, e você pode pagar de novo, por Pix com um novo código ou
+  com cartão. Se você pagou, fale com o vendedor com o comprovante do seu banco.
+- **O prazo do checkout acaba antes de o vendedor confirmar**: ele não pode mais ser pago. Se você tinha pago, o
+  próprio vendedor devolve o seu dinheiro, pelo banco dele; o Moneta não pode reembolsar um Pix que nunca recebeu.
+
+Um plano pago assim não salva meio de pagamento: quando ele se renova, você recebe um email com o link para pagar a
+cobrança.
+
 ## Renovações
 
 Ao fim de cada período, mensal ou anual, o Moneta fatura o seguinte e o cobra no seu cartão salvo: o preço vezes os

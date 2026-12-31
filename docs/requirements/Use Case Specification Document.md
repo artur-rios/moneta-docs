@@ -1334,29 +1334,34 @@ Owners may do everything Admins may, so the Owner's arrows to Admin use cases ar
 **Main Flow**
 
 1. The customer opens the checkout and gives their details; the currency is BRL.
-2. The API finds no Pix payment account available and manual Pix on, and offers Pix as manual Pix.
-3. The customer chooses it; the API creates a Pending manual Pix payment with a BR Code carrying the seller's
-   Pix key, the amount and a reference the API generates.
+2. The API finds no Pix payment account available and manual Pix on, and offers Pix as manual Pix: the page
+   it answers has `manualPixOffered`.
+3. The customer chooses it (`POST /api/checkouts/{publicId}/payments` with `method` `ManualPix`); the API
+   creates a Pending manual Pix payment with a BR Code carrying the seller's Pix key, the amount and a
+   reference the API generates, and the checkout is Processing while it waits.
 4. The checkout page shows the QR code and the copy-and-paste code, and says that the seller confirms the
    payment by hand.
 5. The customer pays from their bank's app.
-6. An Owner or Admin opens the pending manual Pix payments in the seller area, finds the payment in the
-   seller's bank account by its amount and reference, and confirms it.
+6. An Owner or Admin opens the pending manual Pix payments in the seller area
+   (`GET /api/sellers/{sellerId}/manual-pix-payments`, which every member reads), finds the payment in the
+   seller's bank account by its amount and reference, and confirms it
+   (`POST /api/sellers/{sellerId}/manual-pix-payments/{id}/confirm`).
 7. The API marks the payment Succeeded and the checkout Paid, and creates the subscription or records the
-   paid bill, as for any paid checkout.
+   paid bill, as for any paid checkout; the confirmation is kept in the change history with the member.
 8. The checkout page, which keeps reading the checkout's state, shows the payment made.
 
 **Alternative Flows**
 
 | ID | Condition | Outcome |
 | --- | --- | --- |
-| AF-01 | Manual Pix is off, the currency is USD, or a Pix payment account is available | Manual Pix is not offered; Pix, where offered, goes through the payment account (UC-21) |
-| AF-02 | The Owner or Admin does not find the money and rejects the payment | The payment is Failed; the checkout may be paid again until it expires |
-| AF-03 | A Viewer tries to confirm or reject | The API answers 403 |
+| AF-01 | Manual Pix is off, the currency is USD, or a Pix payment account is available | Manual Pix is not offered, and choosing it is answered 409; Pix, where offered, goes through the payment account (UC-21). Nor is it offered when nothing is due now: with a trial the customer can still have, or a total of zero |
+| AF-02 | The Owner or Admin does not find the money and rejects the payment (`POST /api/sellers/{sellerId}/manual-pix-payments/{id}/reject`) | The payment is Failed and the checkout Failed, with the failure code `manual_pix_rejected`; the app is sent `checkout.failed`, and the checkout may be paid again, under a new reference, until it expires |
+| AF-03 | A Viewer tries to confirm or reject | The API answers 403 and changes nothing; the UI shows the list read-only |
 | AF-04 | The payment named belongs to another seller, or does not exist | The API answers 404 |
-| AF-05 | The payment was already confirmed or rejected | The API answers 409 and changes nothing |
-| AF-06 | The checkout expired before the confirmation | The confirmation is recorded, and the money is returned to the customer outside Moneta and recorded as a manual refund (UC-34) |
-| AF-07 | The seller is suspended | The API refuses the payment on the checkout, and refuses the confirmation, since a suspended seller's members change nothing |
+| AF-05 | The payment was already confirmed or rejected, or two answers arrive at once | The API answers 409 and changes nothing; of two answers at once, one is kept |
+| AF-06 | The checkout expired or was canceled before the confirmation | The payment stayed Pending and listed. The confirmation is recorded (FR-CK-31): the payment is Succeeded and kept as owed back, the checkout stays as it ended, nothing is created and no event is sent, and the seller area shows that the money must be returned to the customer outside Moneta, which never refunds it itself; the return is then recorded as a manual refund (UC-34). A rejection only fails the payment |
+| AF-07 | The seller is suspended | The API refuses the payment on the checkout, and refuses the confirmation and the rejection with 403, since a suspended seller's members change nothing; they still read the list |
+| AF-08 | Manual Pix is turned off while a payment is Pending | The payment keeps its code, and is still listed, confirmed or rejected (UC-11 AF-03) |
 
 ---
 

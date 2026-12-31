@@ -835,7 +835,7 @@ A card being added (UC-31) is a MethodSetup until the company confirms it:
 | Payment.PaymentAccountId | bigint | Optional; absent for manual Pix | The account that took it (FR-RF-04) |
 | Payment.Method | text | Required: Card, Pix, PixAutomatico, PayPal or ManualPix | |
 | Payment.PaymentMethodId | bigint | Optional | The saved method charged |
-| Payment.CompanyReference | text | Optional, at most 255 characters; unique with PaymentAccountId when set | The company's identifier |
+| Payment.CompanyReference | text | Optional, at most 255 characters; unique with PaymentAccountId when set | The company's identifier; for manual Pix, the reference its BR Code carries (FR-CK-19) |
 | Payment.IdempotencyKey | uuid | Required, unique | Sent to the company (FR-GW-06) |
 | Payment.Amount | bigint | Required, minor units | |
 | Payment.State | text | Required: Pending, Succeeded or Failed | |
@@ -844,7 +844,7 @@ A card being added (UC-31) is a MethodSetup until the company confirms it:
 | Payment.Attempt | integer | Required, from 0; unique with BillId and PaymentMethodId when a method is set and it is above 0; at most one Pending at 0 per bill | Retry number (FR-SB-11), 0 for the customer's own payment of an overdue bill (UC-30); the uniqueness keeps two scheduler instances from charging one method twice in an attempt |
 | Payment.ConfirmedBy | uuid | Manual Pix only | The member who confirmed or rejected it (FR-CK-20) |
 | Payment.CreatedAt, Payment.SettledAt | timestamptz | | |
-| Payment.RefundDueAt | timestamptz | Set when the payment succeeded after its checkout expired or was canceled, or after its bill was paid another way | It is refunded in full automatically (FR-CK-30) |
+| Payment.RefundDueAt | timestamptz | Set when the payment succeeded after its checkout expired or was canceled, or after its bill was paid another way | It is refunded in full automatically (FR-CK-30); a manual Pix payment is not, and is returned outside Moneta (FR-CK-31, FR-RF-14) |
 
 ### 4.12 Refund, Dispute, Receipt and Invoice
 
@@ -1105,7 +1105,7 @@ records the settings before and after in the change history.
 | PUT | /api/sellers/{sellerId}/manual-pix | Turn manual Pix on, with its key | FR-PA-14 |
 | DELETE | /api/sellers/{sellerId}/manual-pix | Turn manual Pix off | FR-PA-14 |
 | GET | /api/sellers/{sellerId}/manual-pix-payments | List pending manual Pix payments | FR-CK-20 |
-| POST | /api/sellers/{sellerId}/manual-pix-payments/{id}/confirm | Confirm one | FR-CK-20 |
+| POST | /api/sellers/{sellerId}/manual-pix-payments/{id}/confirm | Confirm one | FR-CK-20, FR-CK-31 |
 | POST | /api/sellers/{sellerId}/manual-pix-payments/{id}/reject | Reject one | FR-CK-20 |
 | PUT | /api/sellers/{sellerId}/invoices | Turn invoices on or off | FR-IV-01, FR-IV-02 |
 
@@ -1160,6 +1160,24 @@ those, a missing key, name or city, and a name or a city too long are each named
 Pix is already off, or was never on, answers the current state and changes nothing. Each change is recorded once in the
 change history, as a payment-account change of the seller with the setting before and after; a `PUT` of the same
 values records nothing.
+
+Manual Pix payments (later release, FR-CK-20, FR-CK-31) wait for a member's answer.
+`GET /api/sellers/{sellerId}/manual-pix-payments`, for any member, of a suspended seller too (`404` to a non-member),
+lists the seller's Pending manual Pix payments, the one waiting longest first, at most 200 with `more` when others wait
+behind them: each has its `id`, `amount`, `currency`, the `reference` its BR Code carries, its customer and product,
+and `checkoutState` with `checkoutExpiresAt`. A payment started before manual Pix was turned off stays listed (UC-11
+AF-03), and so does one whose checkout expired or was canceled. `POST .../{id}/confirm` and `POST .../{id}/reject` are
+allowed to an Owner or Admin of an active seller (`403`, or `404` to a non-member) and answer the payment as it now
+is. A confirmation makes the payment Succeeded and its checkout Paid, with what FR-CK-22 to FR-CK-24 create and the
+events of any paid checkout; the subscription has no default payment method. A rejection makes the payment Failed and
+its checkout Failed with the failure code `manual_pix_rejected` and the `checkout.failed` event, and the checkout may be
+paid again until it expires. When the checkout had already expired or been canceled, it stays so: a confirmation only
+records the payment as Succeeded and owed back, answers `returnOutsideMoneta` and says that the money must be returned
+to the customer outside Moneta, creating nothing and sending no event, and a rejection only fails the payment. `404`
+when the seller has no manual Pix payment with that identifier; `409` when it was already confirmed or rejected, or
+changed while this was answered, so that of two answers at once one is kept; nothing changes on a `403`, `404` or
+`409`. Each confirmation and rejection is recorded in the change history as a manual Pix payment change, with the
+member, the state before and after, the amount and the reference.
 
 ### 5.5 Integrations and Webhooks
 
@@ -1256,7 +1274,7 @@ UC-28's.
 
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
-| GET | /api/checkouts/{publicId} | The checkout: product, price, amounts, state, methods | FR-AU-13, FR-CK-06, FR-CK-09 |
+| GET | /api/checkouts/{publicId} | The checkout: product, price, amounts, state, methods, and whether manual Pix is offered | FR-AU-13, FR-CK-06, FR-CK-09, FR-CK-19 |
 | PUT | /api/checkouts/{publicId}/customer | The customer's email, name, country and tax number; on a checkout opened without an email, an email that is a customer's is sent a code | FR-CK-07, FR-CK-08, FR-CK-36, FR-CK-37 |
 | POST | /api/checkouts/{publicId}/email-code | Confirm the email with the code sent to it | FR-CK-37 |
 | PUT | /api/checkouts/{publicId}/coupon | Apply a typed coupon code | FR-CP-04, FR-CP-08 |
@@ -1270,14 +1288,26 @@ Every answer carries the checkout as the page shows it, refusals included. The s
 | Status | When |
 | --- | --- |
 | 200 | Done, or paid |
-| 202 | The bank asks the customer to confirm (with the step for the company's widget), or the company has not settled the payment yet |
+| 202 | The bank asks the customer to confirm (with the step for the company's widget), the company has not settled the payment yet, or a manual Pix payment waits for the seller's confirmation (with its BR Code) |
 | 400 | A field of the customer's details, or a coupon code, is not valid, the email differs from the one the app gave (FR-CK-36), or the email code is wrong or expired (FR-CK-37); each error names its reason |
 | 402 | The card was declined (FR-CK-13), or a card issued in Brazil was used on a USD checkout (`billing.card_currency_mismatch`, FR-CK-32) |
 | 403 | The seller cannot take payments now, or does not take coupon codes |
 | 404 | No checkout has that identifier |
-| 409 | The checkout can no longer be paid, the customer's details are missing, the email waits for its code (FR-CK-37), the price has no amount in the currency, no card account takes it, nothing is due, or the card fields were not loaded |
+| 409 | The checkout can no longer be paid, the customer's details are missing, the email waits for its code (FR-CK-37), the price has no amount in the currency, no card account takes it, nothing is due, the card fields were not loaded, manual Pix is not offered, or the method is not taken yet |
 | 429 | Too many codes were sent to the email (FR-CK-37) |
 | 503 | The company failed without acting: the card is entered again, at the next account; or no card account is left (FR-CK-10) |
+
+Manual Pix (later release, FR-CK-19) is offered on the page as `manualPixOffered`, apart from `methods`, which are the
+methods a payment account takes. It is true when the seller's manual Pix is on, the currency is BRL, no active account
+is in the seller's Pix order for BRL, the seller is active, the checkout can still be paid and money is due now: not
+with a trial the customer can still have, nor with a total of zero. `POST /api/checkouts/{publicId}/payments` takes
+`method`: `Card`, which leaving it out also means, or `ManualPix`, which creates the Pending payment and answers `202`
+with the checkout Processing and its `manualPix`: the `code` (the BR Code, shown as a QR code and as text to copy), the
+`reference` (10 letters and digits) and the `amount`. The code is a static BR Code with the seller's key, the amount
+and the reference as its transaction identifier; the receiver's name and city are written without accents, in the
+standard's character set. The page keeps answering `manualPix` while the checkout waits, also after manual Pix is
+turned off. The customer's details and, for a customer's email the app did not vouch for, its code (FR-CK-37) come
+first, as for a card; a CPF or CNPJ is asked only when the seller issues invoices.
 
 ### 5.8 Customer Area
 
