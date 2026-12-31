@@ -52,3 +52,22 @@ the company first and keeps the old ones if they are refused. **Remove** takes t
 warning you of any method and currency it alone serves, which your checkouts will stop offering. The payments already
 made through it are kept, and you can connect an account at that company again later. Only Owners replace or remove
 accounts.
+
+## Manual Pix
+
+Pix comes in a later release, and manual Pix with it: no checkout offers it yet. It is the last resort of a checkout in
+BRL when none of your payment accounts can take Pix. Your customer pays to your own Pix key, outside any payment
+company, so Moneta cannot see the money arrive: each payment waits until an Owner or an Admin confirms it by hand.
+
+To set it up, open **Manual Pix** from the payment accounts page and give three values:
+
+| Field | What it is |
+| --- | --- |
+| **Pix key** | Your own key: a CPF, a CNPJ, an email, a phone with its country code (`+5511987654321`) or a random key. Moneta takes a CPF, a CNPJ or a phone with or without punctuation and shows it without. |
+| **Receiver's name** | The name your customer's bank shows for the payment, at most 25 characters. |
+| **Receiver's city** | The receiver's city, at most 15 characters. |
+
+The name and the city go in the payment's QR code, which carries no more of them than that. **Turn on** saves the three
+and turns manual Pix on; while it is on you can change them and save. **Turn off** stops new checkouts from offering
+manual Pix and keeps the key, the name and the city for the next time. Every member can see whether manual Pix is on
+and what its key is; only Owners turn it on, change it or turn it off.
