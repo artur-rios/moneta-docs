@@ -55,10 +55,10 @@ removem contas.
 
 ## Pix manual
 
-O Pix vem numa versão seguinte, e o Pix manual com ele: nenhum checkout o oferece ainda. Ele é o último recurso de um
-checkout em BRL quando nenhuma das suas contas de pagamento pode receber por Pix. Seu cliente paga direto na sua chave
-Pix, fora de qualquer empresa de pagamento, então o Moneta não vê o dinheiro chegar: cada pagamento fica aguardando até
-um Owner ou um Admin confirmar manualmente.
+O Pix vem numa versão seguinte, e o Pix manual com ele. Ele é o último recurso de um checkout em BRL quando nenhuma
+das suas contas de pagamento pode receber por Pix. Seu cliente paga direto na sua chave Pix, fora de qualquer empresa
+de pagamento, então o Moneta não vê o dinheiro chegar: cada pagamento fica aguardando até um Owner ou um Admin
+confirmar manualmente.
 
 Para configurar, abra **Pix manual** na página de contas de pagamento e informe três valores:
 
@@ -72,3 +72,31 @@ O nome e a cidade vão no QR code do pagamento, que não leva mais do que isso. 
 o Pix manual; enquanto ele está ativado, você pode alterá-los e salvar. **Desativar** faz os novos checkouts deixarem
 de oferecer o Pix manual e mantém a chave, o nome e a cidade para a próxima vez. Todos os membros veem se o Pix manual
 está ativado e qual é a chave; só os Owners ativam, alteram ou desativam.
+
+### Confirmando pagamentos por Pix manual
+
+Um checkout oferece o Pix manual quando ele está ativado, o checkout é em BRL, nenhuma das suas contas de pagamento
+recebe por Pix e há um valor a pagar agora: não com um período grátis ainda por começar, nem quando um cupom zera o
+total. Seu cliente vê então um QR code e um código para copiar, que levam a sua chave, o valor e uma referência gerada
+pelo Moneta: 10 letras e dígitos, que o seu banco mostra junto do pagamento como o identificador dele. O nome e a
+cidade do recebedor vão no código sem acentos.
+
+Abra **Pagamentos por Pix manual** na área do vendedor para ver os pagamentos aguardando, o que espera há mais tempo
+primeiro, cada um com o valor, a referência, o cliente e o produto. Procure o dinheiro na sua conta bancária pelo valor
+e pela referência, e então:
+
+- **Confirmar** quando ele chegou: o checkout fica pago, a assinatura começa ou a cobrança do produto é registrada
+  como paga, e seu app é avisado, como em qualquer pagamento.
+- **Rejeitar** quando não chegou: o pagamento falha, seu app é avisado, e seu cliente pode pagar de novo enquanto o
+  checkout ainda estiver aberto.
+
+Qualquer das duas respostas é definitiva. Todos os membros veem a lista; só Owners e Admins confirmam ou rejeitam, e
+ninguém pode enquanto o seu vendedor está suspenso. Cada resposta fica no seu histórico de alterações, com quem a deu.
+
+Um pagamento continua aguardando depois que o checkout expira ou é cancelado, e depois que você desativa o Pix manual;
+a lista avisa quando o checkout de um pagamento já terminou. Se você confirmar um pagamento assim, o Moneta o registra
+e não inicia nada: a página avisa que você mesmo deve devolver o dinheiro ao cliente, pelo seu banco. O Moneta nunca
+reembolsa um pagamento por Pix manual, porque o dinheiro nunca passou por uma empresa de pagamento.
+
+Uma assinatura paga por Pix manual não tem meio de pagamento salvo. Quando ela se renova, seu cliente recebe o email
+com o link para pagar a cobrança, como qualquer cliente cujo cartão não pode ser cobrado.

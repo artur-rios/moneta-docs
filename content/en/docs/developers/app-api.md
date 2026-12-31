@@ -104,6 +104,14 @@ A checkout also ends while the customer's bank is asking them to confirm the pay
 afterwards and the card is charged, the checkout stays ended, nothing is created, and Moneta records the payment as
 owed back to the customer in full.
 
+With manual Pix, which comes in a later release, the customer pays to the seller's own Pix key and a member of the
+seller confirms the payment by hand. The checkout is `Processing` from the moment the customer chooses Pix until that
+answer, for as long as it takes; it still expires at its `expiresAt`, and you can cancel it meanwhile. When the seller
+confirms the payment, your app is sent what any paid checkout sends, and the subscription it creates has no default
+payment method. When the seller rejects it, your app is sent `checkout.failed`, with the checkout `Failed`, and the
+customer may pay again until the checkout expires. A payment the seller confirms after the checkout ended creates
+nothing and sends no event: the seller returns the money outside Moneta.
+
 ## Changing a subscription
 
 Your app changes a subscription's price, its seats or both, with an `Idempotency-Key` to repeat it safely:

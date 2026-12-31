@@ -105,6 +105,14 @@ Um checkout também termina enquanto o banco do cliente pede que ele confirme o 
 depois e o cartão for cobrado, o checkout continua terminado, nada é criado, e o Moneta registra que o pagamento deve
 ser devolvido integralmente ao cliente.
 
+Com o Pix manual, que vem numa versão seguinte, o cliente paga na chave Pix do próprio vendedor e um membro do vendedor
+confirma o pagamento manualmente. O checkout fica `Processing` desde que o cliente escolhe o Pix até essa resposta,
+pelo tempo que ela levar; ele ainda expira no seu `expiresAt`, e você pode cancelá-lo nesse meio-tempo. Quando o
+vendedor confirma o pagamento, seu app recebe o que qualquer checkout pago envia, e a assinatura criada não tem meio de
+pagamento padrão. Quando o vendedor o rejeita, seu app recebe `checkout.failed`, com o checkout `Failed`, e o cliente
+pode pagar de novo até o checkout expirar. Um pagamento que o vendedor confirma depois que o checkout terminou não
+cria nada e não envia evento: o vendedor devolve o dinheiro fora do Moneta.
+
 ## Mudando uma assinatura
 
 Seu app muda o preço de uma assinatura, os assentos ou os dois, com uma `Idempotency-Key` para repetir com segurança:
